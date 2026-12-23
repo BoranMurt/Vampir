@@ -10,6 +10,13 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🩸 Kötü Takım Tekli / Çoklu Öldürme Opsiyonu (Tamamlandı & Doğrulandı)
+- [x] **Kötü Takım Tekli / Çoklu Öldürme (`singleBadKill`) (`lib/gameEngine.js`, `public/index.html`, `public/app.js`):**
+  - Lobi **Süre ve Kurallar** menüsüne **`Kötüler gece toplam 1 kişi öldürebilsin (ortak çoğunluk oyu)`** seçeneği eklendi (kapalıyken bağımsız çoklu öldürme; açıkken özet rozetinde **`Tekli Kötü`** görünür).
+  - Açıkken tüm Kötü `kill` seçimleri çoğunluk oyuyla 1 hedefe iner (eşitlikte rastgele 1 kişi; özel yetenekler yine bağımsız çalışır).
+  - Gece kartlarında mevcut canlı **`👀 İsim`** ve **`🔒 İsim: Öldür`** rozetlerine ek olarak **`🤝 Ortak Oy: X`** sayacı görünüyor (`/app.js?v=13`).
+  - Doğrulama: **çoğunluk (2 vs 1 → 1 ölüm)**, **eşitlik (1 vs 1 → 1 ölüm)** ve **çoklu mod (2 ölüm)** testlerinin 3'ü de geçti (`SINGLE BAD KILL ALL 3 CASES PASSED`).
+
 ### 👀 Vampir / Kötü Takım Canlı Hedef Önizleme (Tamamlandı & Doğrulandı)
 - [x] **Vampir / Kötü Takım Canlı Hedef Önizleme (`lib/gameEngine.js`, `server.js`, `public/app.js`, `public/styles.css`, `public/index.html`):**
   - Gece fazında Kötü takım üyeleri kilitlemeden önce bir oyuncunun kartına dokunduğunda `night_preview` mesajı diğer Kötü takım arkadaşlarına anlık yansıyor.

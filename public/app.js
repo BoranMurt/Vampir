@@ -856,6 +856,10 @@
     if (!gameState?.me?.isHost) return;
     send({ type: 'update_settings', settings: { showVotesPublicly: e.target.checked } });
   });
+  $('setting-single-bad-kill')?.addEventListener('change', (e) => {
+    if (!gameState?.me?.isHost) return;
+    send({ type: 'update_settings', settings: { singleBadKill: e.target.checked } });
+  });
 
   // Chats
   $('form-lobby-chat').addEventListener('submit', (e) => {
@@ -1185,7 +1189,8 @@
     if (rulesSummaryEl) {
       const revealTxt = s.settings.revealRoleOnDeath ? 'Rol Açık' : 'Rol Gizli';
       const voteTxt = s.settings.showVotesPublicly !== false ? 'Oy Açık' : 'Oy Gizli';
-      rulesSummaryEl.textContent = `${s.settings.nightDuration}sn / ${s.settings.dayDuration}sn · ${revealTxt} · ${voteTxt}`;
+      const killTxt = s.settings.singleBadKill ? ' · Tekli Kötü' : '';
+      rulesSummaryEl.textContent = `${s.settings.nightDuration}sn / ${s.settings.dayDuration}sn · ${revealTxt} · ${voteTxt}${killTxt}`;
     }
 
     $('roles-config-container').querySelectorAll('[data-fixed-role]').forEach((btn) => {
@@ -1220,8 +1225,9 @@
     $('setting-survivor-shields').value = s.settings.survivorShields;
     $('setting-reveal-death').checked = s.settings.revealRoleOnDeath;
     $('setting-show-votes').checked = s.settings.showVotesPublicly !== false;
-    ['setting-night-duration', 'setting-day-duration', 'setting-survivor-shields', 'setting-reveal-death', 'setting-show-votes'].forEach((id) => {
-      $(id).disabled = !isHost;
+    if ($('setting-single-bad-kill')) $('setting-single-bad-kill').checked = Boolean(s.settings.singleBadKill);
+    ['setting-night-duration', 'setting-day-duration', 'setting-survivor-shields', 'setting-reveal-death', 'setting-show-votes', 'setting-single-bad-kill'].forEach((id) => {
+      if ($(id)) $(id).disabled = !isHost;
     });
 
     $('btn-start-game').disabled = !matched;
@@ -1574,6 +1580,9 @@
           : blockedCooldown
             ? 'Bu oyuncuya dün yetenek kullandın — öldürebilir veya başka hedef seçebilirsin'
             : me.actionLabel || 'Oyuncuya dokun: Öldür veya Yetenek';
+        if (s.settings.singleBadKill && !submitted) {
+          hintText = 'Tekli Saldırı: Kötüler çoğunluk oyuyla 1 kişi öldürür (yetenekler bağımsız)';
+        }
         actionConfig = {
           html: `
             <button data-act="kill" class="btn btn-primary btn-sm" type="button" ${!canKillTarget ? 'disabled' : ''}>🩸 Öldür</button>
@@ -1770,6 +1779,18 @@
           const lockedVamps = s.players.filter(
             (x) => x.id !== me.id && x.alive && x.vampTargetId === p.id
           );
+          if (s.settings.singleBadKill) {
+            const totalKillVotes = s.players.filter((x) => {
+              if (!x.alive) return false;
+              const isSelfX = x.id === me.id;
+              const actType = isSelfX ? myNightAct?.type : x.vampActionType;
+              const actTarget = isSelfX ? myNightAct?.targetId : x.vampTargetId;
+              return actTarget === p.id && (actType === 'kill' || (actType === 'target' && (isSelfX ? me.roleId === 'vampir' : x.revealedRole === 'vampir')));
+            }).length;
+            if (totalKillVotes > 0) {
+              tags.push(`<span class="tag tag-vamp-lock">🤝 Ortak Oy: ${totalKillVotes}</span>`);
+            }
+          }
           lockedVamps.forEach((lv) => {
             const actWord = lv.vampActionType === 'ability' ? 'Yetenek' : 'Öldür';
             tags.push(`<span class="tag tag-vamp-lock">🔒 ${escapeHtml(lv.name)}: ${actWord}</span>`);

@@ -392,7 +392,7 @@
 
   <!-- Hidden File Inputs for Avatar Photo (iOS Safari & Android Chrome compatible) -->
   <input id="avatar-file-input" type="file" accept="image/*" class="sr-file-input" />
-  <input id="avatar-camera-input" type="file" accept="image/*" capture="user" class="sr-file-input" />
+  <input id="avatar-camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="user" class="sr-file-input" />
 
   <!-- Profil Fotoğrafı Kaynak Seçimi Modalı -->
   <div id="photo-source-modal" class="photo-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="photo-source-title">
@@ -408,6 +408,30 @@
         <label id="btn-choose-camera" for="avatar-camera-input" class="btn btn-primary btn-lg full-width">📸 Kamera ile Çek</label>
         <label id="btn-choose-gallery" for="avatar-file-input" class="btn btn-secondary btn-lg full-width">🖼️ Galeriden Seç</label>
         <button id="btn-remove-photo" class="btn btn-danger-ghost btn-lg full-width hidden" type="button">🗑️ Fotoğrafı Kaldır</button>
+      </div>
+      <p id="photo-http-hint" class="photo-http-hint hidden">Yerel ağ (HTTP) bağlantısında harici kamera açılır; canlı sitede (Render.com HTTPS) uygulama içi canlı kamera kullanılır.</p>
+    </div>
+  </div>
+
+  <!-- Uygulama İçi Canlı Kamera Modalı (Android/iOS bellek taşmasını önler) -->
+  <div id="photo-camera-modal" class="photo-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="photo-camera-title">
+    <div class="photo-modal-card photo-crop-card">
+      <div class="photo-modal-header">
+        <div>
+          <h2 id="photo-camera-title">Canlı Kamera</h2>
+          <p class="panel-sub">Yüzünü dairenin içine alıp çek.</p>
+        </div>
+        <button id="btn-close-photo-camera" class="btn btn-ghost btn-sm" type="button" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="crop-stage-wrap camera-stage-wrap">
+        <video id="photo-camera-video" class="camera-preview-video is-mirrored" playsinline autoplay muted></video>
+        <div class="crop-ring-mask" aria-hidden="true"></div>
+      </div>
+
+      <div class="photo-modal-footer">
+        <button id="btn-flip-camera" class="btn btn-secondary btn-sm" type="button">🔄 Çevir</button>
+        <button id="btn-capture-camera" class="btn btn-primary btn-sm" type="button">📸 Çek</button>
       </div>
     </div>
   </div>

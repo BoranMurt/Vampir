@@ -548,18 +548,23 @@
   function saveSession() {
     try {
       sessionStorage.setItem('vampir_session', JSON.stringify(session));
-    } catch (_) {
-      // ignore
-    }
+    } catch (_) {}
+    try {
+      if (session.roomCode && session.token) {
+        localStorage.setItem(`vampir_room_${session.roomCode}`, JSON.stringify(session));
+      }
+    } catch (_) {}
   }
 
   function clearSession() {
+    const prevCode = session.roomCode || urlRoom;
     session = { roomCode: null, playerId: null, token: null };
     try {
       sessionStorage.removeItem('vampir_session');
-    } catch (_) {
-      // ignore
-    }
+    } catch (_) {}
+    try {
+      if (prevCode) localStorage.removeItem(`vampir_room_${prevCode}`);
+    } catch (_) {}
   }
 
   function loadSession() {
@@ -569,8 +574,15 @@
         const parsed = JSON.parse(raw);
         if (parsed && parsed.roomCode && parsed.token) return parsed;
       }
-    } catch (_) {
-      // ignore
+    } catch (_) {}
+    if (urlRoom) {
+      try {
+        const rawLocal = localStorage.getItem(`vampir_room_${urlRoom}`);
+        if (rawLocal) {
+          const parsed = JSON.parse(rawLocal);
+          if (parsed && parsed.roomCode && parsed.token) return parsed;
+        }
+      } catch (_) {}
     }
     return null;
   }
@@ -1885,7 +1897,7 @@
     showEventStageItem(list[0]);
   }
 
-  // --- PROFİL FOTOĞRAFI DAİRESEL KIRPMA & SIKIŞTIRMA (iOS + Android + Masaüstü) ---
+  // --- PROFİL FOTOĞRAFI: CANLI KAMERA (Android/iOS) + DÜŞÜK BELLEKLİ KIRPMA ---
   const cropState = {
     img: null,
     scale: 1,
@@ -1896,6 +1908,125 @@
     lastX: 0,
     lastY: 0
   };
+
+  let liveStream = null;
+  let liveFacingMode = 'user';
+
+  function hasLiveCameraApi() {
+    return Boolean(
+      window.isSecureContext &&
+      navigator.mediaDevices &&
+      typeof navigator.mediaDevices.getUserMedia === 'function'
+    );
+  }
+
+  function stopLiveCamera() {
+    if (liveStream) {
+      liveStream.getTracks().forEach((t) => {
+        try { t.stop(); } catch (_) {}
+      });
+      liveStream = null;
+    }
+    const video = $('photo-camera-video');
+    if (video) video.srcObject = null;
+  }
+
+  function releaseCropBuffer() {
+    if (cropState.img) {
+      try {
+        cropState.img.width = 0;
+        cropState.img.height = 0;
+      } catch (_) {}
+      cropState.img = null;
+    }
+  }
+
+  function showLoadedSourceInCropper(sourceImg, width, height) {
+    const canvas = $('photo-crop-canvas');
+    if (!canvas) return;
+    const maxDim = 512;
+    const ratio = Math.min(1, maxDim / Math.max(width, height));
+    const off = document.createElement('canvas');
+    off.width = Math.max(1, Math.round(width * ratio));
+    off.height = Math.max(1, Math.round(height * ratio));
+    off.getContext('2d').drawImage(sourceImg, 0, 0, off.width, off.height);
+
+    releaseCropBuffer();
+    cropState.img = off;
+    cropState.baseScale = Math.max(canvas.width / off.width, canvas.height / off.height);
+    cropState.scale = 1;
+    cropState.offsetX = 0;
+    cropState.offsetY = 0;
+    const zoomEl = $('photo-zoom-range');
+    if (zoomEl) zoomEl.value = '1';
+    drawCropCanvas();
+    $('photo-crop-modal')?.classList.remove('hidden');
+  }
+
+  async function openLiveCameraModal() {
+    closePhotoSourceModal();
+    if (!hasLiveCameraApi()) return false;
+    stopLiveCamera();
+    const modal = $('photo-camera-modal');
+    const video = $('photo-camera-video');
+    if (!modal || !video) return false;
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: liveFacingMode },
+          width: { ideal: 640 },
+          height: { ideal: 640 }
+        },
+        audio: false
+      });
+      liveStream = stream;
+      video.classList.toggle('is-mirrored', liveFacingMode === 'user');
+      video.srcObject = stream;
+      await video.play().catch(() => {});
+      modal.classList.remove('hidden');
+      return true;
+    } catch (err) {
+      stopLiveCamera();
+      const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+      showToast(
+        denied
+          ? 'Kamera izni reddedildi — Galeriden seçebilirsin.'
+          : 'Canlı kamera açılamadı — Galeriden seçebilirsin.'
+      );
+      return false;
+    }
+  }
+
+  function closeLiveCameraModal() {
+    stopLiveCamera();
+    $('photo-camera-modal')?.classList.add('hidden');
+  }
+
+  function captureLiveCameraFrame() {
+    const video = $('photo-camera-video');
+    if (!video || !video.videoWidth || !video.videoHeight) {
+      showToast('Kamera henüz hazır değil, tekrar dene.');
+      return;
+    }
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    const maxDim = 512;
+    const ratio = Math.min(1, maxDim / Math.max(vw, vh));
+    const snap = document.createElement('canvas');
+    snap.width = Math.max(1, Math.round(vw * ratio));
+    snap.height = Math.max(1, Math.round(vh * ratio));
+    const ctx = snap.getContext('2d');
+    if (liveFacingMode === 'user') {
+      ctx.translate(snap.width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(video, 0, 0, snap.width, snap.height);
+    closeLiveCameraModal();
+    showLoadedSourceInCropper(snap, snap.width, snap.height);
+    snap.width = 0;
+    snap.height = 0;
+  }
 
   function clampCropOffsets() {
     if (!cropState.img) return;
@@ -1935,6 +2066,7 @@
     const meFull = gameState.players.find((p) => p.id === gameState.me.id);
     const hasPhoto = Boolean(meFull && meFull.photoVer > 0);
     $('btn-remove-photo')?.classList.toggle('hidden', !hasPhoto);
+    $('photo-http-hint')?.classList.toggle('hidden', hasLiveCameraApi());
     $('photo-source-modal')?.classList.remove('hidden');
   }
 
@@ -1945,55 +2077,60 @@
   function closePhotoCropModal() {
     $('photo-crop-modal')?.classList.add('hidden');
     cropState.dragging = false;
+    releaseCropBuffer();
   }
 
-  function openPhotoCropper(file) {
+  async function openPhotoCropper(file) {
     if (!file) return;
     showToast('Fotoğraf hazırlanıyor...', 'success');
     closePhotoSourceModal();
-    const canvas = $('photo-crop-canvas');
-    if (!canvas) return;
 
-    function showLoadedSource(sourceImg, width, height) {
-      const maxDim = 900;
-      const ratio = Math.min(1, maxDim / Math.max(width, height));
-      const off = document.createElement('canvas');
-      off.width = Math.max(1, Math.round(width * ratio));
-      off.height = Math.max(1, Math.round(height * ratio));
-      off.getContext('2d').drawImage(sourceImg, 0, 0, off.width, off.height);
-
-      cropState.img = off;
-      cropState.baseScale = Math.max(canvas.width / off.width, canvas.height / off.height);
-      cropState.scale = 1;
-      cropState.offsetX = 0;
-      cropState.offsetY = 0;
-      const zoomEl = $('photo-zoom-range');
-      if (zoomEl) zoomEl.value = '1';
-      drawCropCanvas();
-      $('photo-crop-modal')?.classList.remove('hidden');
+    // 1) Android Chrome & iOS Safari 15+: Düşük bellekli native downsample decode (512px)
+    //    Büyük 12-50MP kamera fotoğraflarının RAM'i şişirip sekmeyi çökertmesini önler.
+    if (window.createImageBitmap) {
+      try {
+        const bmp = await createImageBitmap(file, {
+          resizeWidth: 512,
+          resizeQuality: 'medium',
+          imageOrientation: 'from-image'
+        });
+        try {
+          showLoadedSourceInCropper(bmp, bmp.width, bmp.height);
+          return;
+        } finally {
+          if (bmp.close) bmp.close();
+        }
+      } catch (_) {
+        // Eski tarayıcılar için ObjectURL fallback'ine geç
+      }
     }
 
-    // ObjectURL + Image: hem iOS Safari hem Android Chrome'da EXIF dikey/yatay yönünü doğru korur
+    // 2) Güvenli ObjectURL + Image fallback (EXIF yönü korunur, sonra bellek temizlenir)
     const objUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = async () => {
       try {
         if (img.decode) await img.decode().catch(() => {});
-        showLoadedSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+        showLoadedSourceInCropper(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
       } finally {
+        img.src = '';
         URL.revokeObjectURL(objUrl);
       }
     };
     img.onerror = async () => {
+      img.src = '';
       URL.revokeObjectURL(objUrl);
-      try {
-        if (window.createImageBitmap) {
+      if (window.createImageBitmap) {
+        try {
           const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-          showLoadedSource(bmp, bmp.width, bmp.height);
-          if (bmp.close) bmp.close();
-          return;
-        }
-      } catch (_) {}
+          try {
+            showLoadedSourceInCropper(bmp, bmp.width, bmp.height);
+            return;
+          } finally {
+            if (bmp.close) bmp.close();
+          }
+        } catch (_) {}
+      }
       showToast('Fotoğraf açılamadı, lütfen başka bir görsel seç.');
     };
     img.src = objUrl;
@@ -2005,7 +2142,10 @@
     out.width = 240;
     out.height = 240;
     out.getContext('2d').drawImage(srcCanvas, 0, 0, 240, 240);
-    return out.toDataURL('image/jpeg', 0.82);
+    const dataUrl = out.toDataURL('image/jpeg', 0.82);
+    out.width = 0;
+    out.height = 0;
+    return dataUrl;
   }
 
   function bindAvatarControls() {
@@ -2014,7 +2154,26 @@
     const cameraInput = $('avatar-camera-input');
     const sourceModal = $('photo-source-modal');
     const cropModal = $('photo-crop-modal');
+    const cameraModal = $('photo-camera-modal');
     const zoomRange = $('photo-zoom-range');
+
+    // HTTPS (Render.com) / localhost üzerinde harici kamera yerine uygulama içi canlı kamera aç
+    $('btn-choose-camera')?.addEventListener('click', (e) => {
+      if (hasLiveCameraApi()) {
+        e.preventDefault();
+        openLiveCameraModal();
+      }
+    });
+
+    $('btn-close-photo-camera')?.addEventListener('click', closeLiveCameraModal);
+    cameraModal?.addEventListener('click', (e) => {
+      if (e.target === cameraModal) closeLiveCameraModal();
+    });
+    $('btn-flip-camera')?.addEventListener('click', () => {
+      liveFacingMode = liveFacingMode === 'user' ? 'environment' : 'user';
+      openLiveCameraModal();
+    });
+    $('btn-capture-camera')?.addEventListener('click', captureLiveCameraFrame);
 
     if (cropCanvas) {
       cropCanvas.addEventListener('pointerdown', (e) => {
@@ -2089,6 +2248,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeLiveCameraModal();
         closePhotoSourceModal();
         closePhotoCropModal();
       }

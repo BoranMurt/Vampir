@@ -3877,3 +3877,29 @@ button.avatar-dot.is-self-editable .avatar-photo-img {
   justify-content: space-between;
   gap: 10px;
 }
+
+.photo-http-hint {
+  margin: 12px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: rgba(253, 230, 138, 0.85);
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.camera-stage-wrap {
+  background: #000;
+}
+
+.camera-preview-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.camera-preview-video.is-mirrored {
+  transform: scaleX(-1);
+}

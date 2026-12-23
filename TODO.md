@@ -5,12 +5,18 @@
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
 - [x] **GitHub & Render.com Hazırlığı (Oyunu İnternete Açma):**
-  - `render.yaml` (`name: kizil-gece`, `healthCheckPath: /health`, `autoDeploy: true`), `.gitignore` ve `package.json` hazırlandı; değişiklikler GitHub (`origin/master`) push edilecek.
+  - `render.yaml` (`name: kizil-gece`, `healthCheckPath: /health`, `autoDeploy: true`), `.gitignore` ve `package.json` hazırlandı; değişiklikler GitHub (`origin/master`) push edildi.
 - [ ] **Render.com Canlı Servis Kurulumu:** `https://github.com/BoranMurt/Vampir` reposu Render.com'a bağlanıp Blueprint/Web Service olarak yayına alınacak.
 
 ---
 
 ## ✅ Son Tamamlananlar (Referans)
+
+### 📱 Android & iOS Kamera Bellek Yetersizliği (OOM) & Lobiye Dönüş Düzeltmesi (Tamamlandı & Doğrulandı)
+- [x] **Android & iOS Kamera Bellek Yetersizliği (OOM) & Lobiye Dönüş Hatası Düzeltmesi:**
+  - `sessionStorage` yanına **`localStorage` (`vampir_room_<ODA>`)** yedeği eklendi; Android OS harici kameradayken sekmeyi arka planda yeniden yüklese bile `?room=<ODA>` açıldığında oyuncu ana ekrana düşmeden aynı lobiye otomatik bağlanıyor (boş `sessionStorage`'lı yeni sekme testiyle doğrulandı).
+  - HTTPS (**Render.com**) ve `localhost` üzerinde harici kamera uygulamasını açmayan **uygulama içi canlı kamera modalı (`getUserMedia`, ön/arka geçişi, dairesel rehber, anlık `512px` çekim)** eklendi; HTTP yerel ağda bilgilendirici not + native fallback devrede.
+  - Galeriden veya HTTP kameradan gelen yüksek çözünürlüklü fotoğraflarda **`createImageBitmap(file, { resizeWidth: 512, resizeQuality: 'medium', imageOrientation: 'from-image' })`** ile düşük bellekli decode kullanılıyor ve iş bitince canvas/ObjectURL bellekleri anında temizleniyor (`900px → 512px`).
 
 ### 📷 Lobi & Oyun Oyuncu Avatarlarına Fotoğraf Ekleme (Tamamlandı & Doğrulandı)
 - [x] **Lobi & Oyun Oyuncu Avatarlarına Fotoğraf Ekleme (Galeri / Kamera + Hizalama/Kırpma):**

@@ -10,6 +10,15 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 💥 Bombacı Ortak Patlama Ekranı, Patlama Sesi & Sarsıntı (Tamamlandı & Doğrulandı)
+- [x] **Bombacı Patlama Ortak Ekranı (`lib/gameEngine.js`, `public/app.js`, `public/styles.css`, `public/sfx.js`, `public/demo.html`):**
+  - Bombacı gece bombalarını patlattığında (`explosionOccurred === true`), sabah ölüm açıklamasından **önce** herkeste eşzamanlı **`BOMBA PATLADI!`** (`BOOM!`) ekranı açılıyor; `TIMING.EXPLOSION_MS` (`4200ms`) faz sayacından düşmeyecek şekilde sunucuda rezerve ediliyor.
+  - **Derin patlama sesi (`_playBombExplosion`):** Alt bas darbe, şok dalgası blast ve sıcak yankılı enkaz düşüşü (cızırtısız, telefon hoparlörüne uygun).
+  - **Görsel şok & titreşim:** 60FPS `died_bomb` ateş/patlama canvas efekti + parlayan şok dalgası flash'ı + güçlü **`shake-explosion` (`1.15sn`)** ekran sarsıntısı + mobil **`navigator.vibrate`** titreşim desteği.
+  - `/demo.html` galerisindeki **Sesli Ortak Ekranlar (`12 Kart`)** bölümüne **`💥 Bomba Patladı! (Ortak BOOM!)`** kartı eklendi (`/styles.css?v=9`, `/sfx.js?v=9`, `/app.js?v=9`).
+
+## ✅ Son Tamamlananlar (Referans)
+
 ### 🏆 Yeni Oyun Sonu Ekranı Tasarımı (Tamamlandı & Doğrulandı)
 - [x] **Net Kazanan Başlığı (`lib/gameEngine.js`, `public/app.js`, `public/demo.html`):** Takım zafer başlıkları **`İyiler Kazandı!`** ve **`Kötüler Kazandı!`** olarak sadeleştirildi.
 - [x] **Kazananların Fotoğrafları (`public/index.html`, `public/app.js`, `public/styles.css`):** `#winner-banner` içinde sadece düz metin yerine her kazananın profil fotoğrafı (yoksa renkli baş harfleri), ismi ve rol etiketiyle takım renkli parlayan kart/avatar galerisi (`#winner-avatars`) oluşturuldu.

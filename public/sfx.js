@@ -829,6 +829,7 @@
       // Strictly public, simultaneous village-wide cues ONLY:
       switch (mode) {
         case 'night': return this._playNightfall();
+        case 'bomb_explosion': return this._playBombExplosion();
         case 'morning_safe': return this.playMorningBirds();
         case 'suspense': return this._playSuspense(item.durationMs || 2200);
         case 'morning_bam': return this._playMorningBam();
@@ -1017,6 +1018,21 @@
       this._noiseBurst(t, 0.72, { filterType: 'bandpass', freq: 1150, endFreq: 320, q: 1.0, gain: 0.24, attack: 0.003, wet: 0.72 });
       this._tone(146.83, t + 0.01, 2.2, { type: 'sine', gain: 0.16, endFreq: 144, attack: 0.008, wet: 0.85 });
       this._tone(220.0, t + 0.03, 1.9, { type: 'triangle', gain: 0.09, attack: 0.01, wet: 0.85 });
+    }
+
+    _playBombExplosion() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      // Cinema-grade deep detonation (warm punchy sub-bass + lowpass shockwave + echoing rumble, zero shrill static!)
+      this._tone(168, t, 1.15, { type: 'sine', gain: 0.56, endFreq: 26, attack: 0.003, wet: 0.45 });
+      this._tone(92, t, 1.75, { type: 'triangle', gain: 0.34, endFreq: 24, attack: 0.006, wet: 0.52, lpfFreq: 260 });
+      this._tone(58, t + 0.02, 2.1, { type: 'sine', gain: 0.4, endFreq: 22, attack: 0.012, wet: 0.55 });
+      // Initial shockwave blast (heavily lowpass-filtered so it thumps warmly on phones!)
+      this._noiseBurst(t, 1.45, { filterType: 'lowpass', freq: 1450, endFreq: 110, q: 0.8, gain: 0.36, attack: 0.004, wet: 0.62 });
+      // Secondary echoing debris rumbles
+      this._noiseBurst(t + 0.22, 1.05, { filterType: 'lowpass', freq: 620, endFreq: 120, q: 0.9, gain: 0.18, attack: 0.04, wet: 0.68 });
+      this._tone(74, t + 0.28, 0.9, { type: 'sine', gain: 0.18, endFreq: 28, attack: 0.02, wet: 0.5 });
+      this._noiseBurst(t + 0.58, 0.9, { filterType: 'lowpass', freq: 380, endFreq: 95, q: 0.8, gain: 0.12, attack: 0.06, wet: 0.72 });
     }
 
     _playLynchToll() {

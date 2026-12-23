@@ -138,6 +138,7 @@
     ended_bad: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 14c0 0-24 27-24 44a24 24 0 0 0 48 0C74 41 50 14 50 14Z" fill="#dc2645" stroke="#fda4af" stroke-width="2.5"/></g></svg>`,
     ended_good: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 12l28 11v21c0 20-12 34-28 42-16-8-28-22-28-42V23l28-11Z" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="3.2"/><path d="M36 50l10 10 19-20" stroke="#fde68a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
     ended_neutral: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M18 70l8-34 24 18 24-18 8 34H18Z" fill="rgba(245,158,11,0.34)" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="30" r="4.5" fill="#fde68a"/><circle cx="50" cy="22" r="5.5" fill="#fbbf24"/><circle cx="74" cy="30" r="4.5" fill="#fde68a"/><rect x="20" y="74" width="60" height="7" rx="3.5" fill="#f59e0b"/></g></svg>`,
+    bomb_blast: `<svg class="bomb-blast-svg" viewBox="0 0 100 100" width="98" height="98" fill="none"><circle cx="50" cy="52" r="42" fill="rgba(249,115,22,0.28)"/><path d="M50 6l9 22 24-11-10 23 23 11-24 8 10 24-24-11-8 22-9-22-24 11 10-24-23-8 23-11-10-23 24 11Z" fill="#f97316" stroke="#fde047" stroke-width="2.2" stroke-linejoin="round"/><circle cx="50" cy="52" r="18" fill="#fef08a"/><circle cx="50" cy="52" r="9" fill="#ffffff"/></svg>`,
     no_lynch: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><line x1="50" y1="18" x2="50" y2="78" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/><line x1="30" y1="78" x2="70" y2="78" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="30" x2="80" y2="30" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/><path d="M20 30l-9 22h18l-9-22Z" stroke="#fde68a" stroke-width="2.4" fill="rgba(253,230,138,0.16)"/><path d="M80 30l-9 22h18l-9-22Z" stroke="#fde68a" stroke-width="2.4" fill="rgba(253,230,138,0.16)"/></g></svg>`
   };
 
@@ -190,6 +191,7 @@
   const DEFAULT_TIMING = {
     NIGHT_FALL_MS: 4400,
     PERSONAL_FEEDBACK_MS: 5400,
+    EXPLOSION_MS: 4200,
     SUSPENSE_MS: 2200,
     MORNING_REVEAL_MS: 5400,
     DAY_DECISION_MS: 4800
@@ -254,6 +256,7 @@
     const barEl = $('event-stage-bar');
     const dismissBtn = $('btn-dismiss-event');
 
+    const isExplosion = item.mode === 'bomb_explosion';
     const shouldShake =
       item.mode === 'died_murder' ||
       item.mode === 'died_bomb' ||
@@ -261,7 +264,10 @@
       item.mode === 'lynch' ||
       item.mode === 'morning_bam' ||
       item.mode === 'attack_strike';
-    stage.className = `event-stage mode-${item.mode}${shouldShake ? ' shake-impact' : ''}`;
+    stage.className = `event-stage mode-${item.mode}${isExplosion ? ' shake-explosion' : shouldShake ? ' shake-impact' : ''}`;
+    if (isExplosion && navigator.vibrate) {
+      try { navigator.vibrate([120, 45, 220, 60, 140]); } catch (_) {}
+    }
     card.classList.remove('card-swapping');
     kickerEl.textContent = item.kicker || '';
     titleEl.textContent = item.title || '';
@@ -302,6 +308,7 @@
     const stampMap = {
       died_murder: 'KATLEDİLDİ',
       died_bomb: 'PATLADI',
+      bomb_explosion: 'BOOM!',
       lynch: 'İNFAZ',
       blocked_police: 'ENGELLENDİ',
       police_arrest: 'ENGELLENDİ',
@@ -335,6 +342,7 @@
       doctor_tea: 'day',
       morning_safe: 'day',
       morning_bam: 'died_murder',
+      bomb_explosion: 'died_bomb',
       suspense: 'night',
       attack_strike: 'died_murder',
       thief_fail: 'protected_shield',
@@ -490,6 +498,17 @@
     // Helper to enqueue the shared Suspense -> BAM! Morning Reveal (used for BOTH normal Day AND Final Night before Victory!)
     const enqueueMorningReveal = (revealMs) => {
       const deaths = state.lastMorningSummary?.deaths || [];
+
+      if (state.lastMorningSummary?.explosionOccurred) {
+        cinematicQueue.push({
+          mode: 'bomb_explosion',
+          art: 'bomb_blast',
+          kicker: `${state.round}. GÜN — ŞAFAKTA ŞOK`,
+          title: 'BOMBA PATLADI!',
+          sub: 'Gece köyde şiddetli bir patlama yankılandı!',
+          durationMs: T.EXPLOSION_MS || 4200
+        });
+      }
 
       cinematicQueue.push({
         mode: 'suspense',
@@ -1947,6 +1966,7 @@
       no_lynch: [{ mode: 'day', art: 'no_lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'KİMSE ASILMADI', sub: 'Oylar eşit çıktı — kimse asılmadı, gece başlıyor.', durationMs: 4800 }],
       lynch: [{ mode: 'lynch', art: 'lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'Kerem ASILDI', singleRoleBadge: 'Vampir', singleRoleTeam: 'bad', singleRoleText: 'Vampir · Kötü', sub: '', durationMs: 4800 }],
       died_bomb: [{ mode: 'died_bomb', art: 'skull', kicker: 'BOMBALI PATLAMA', title: 'PATLAMA!', sub: 'Evine yerleştirilen dinamit gece yarısı infilak etti!', durationMs: 5200 }],
+      bomb_explosion: [{ mode: 'bomb_explosion', art: 'bomb_blast', kicker: '2. GÜN — ŞAFAKTA ŞOK', title: 'BOMBA PATLADI!', sub: 'Gece köyde şiddetli bir patlama yankılandı!', durationMs: 4200 }],
       win_good: [{ mode: 'saved_doctor', art: 'ended_good', winTeam: 'good', kicker: 'OYUN SONA ERDİ', title: 'İyiler Kazandı!', sub: 'Tüm karanlık tehditler köyden temizlendi.', durationMs: 5200 }],
       win_bad: [{ mode: 'ended', art: 'ended_bad', winTeam: 'bad', kicker: 'OYUN SONA ERDİ', title: 'Kötüler Kazandı!', sub: 'Kötü takım köyde sayısal üstünlüğü ele geçirdi.', durationMs: 5200 }],
       win_sk: [

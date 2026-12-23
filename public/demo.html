@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KIZIL GECE — Ses &amp; Sahne Demo Galerisi</title>
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
   <style>
     body.demo-page {
       min-height: 100dvh;
@@ -342,7 +342,7 @@
     <!-- Section 1: Public Audio-Enabled Cards -->
     <div class="demo-sec-head">
       <h2>🔊 Sesli Ortak Ekranlar (Herkeste Eşzamanlı)</h2>
-      <span class="badge">11 Kart</span>
+      <span class="badge">12 Kart</span>
     </div>
     <p class="demo-sec-note">
       Bu ekranlar tüm oyuncuların telefonunda aynı saniyede açılır ve rol bilgisi sızdırmadan gotik ses efektleriyle oynar.
@@ -360,7 +360,7 @@
     <div id="grid-silent-cards" class="demo-cards-grid"></div>
   </main>
 
-  <script src="/sfx.js?v=4"></script>
+  <script src="/sfx.js?v=9"></script>
   <script src="/fx.js?v=4"></script>
   <script>
     (() => {
@@ -384,10 +384,20 @@
         ended_bad: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 14c0 0-24 27-24 44a24 24 0 0 0 48 0C74 41 50 14 50 14Z" fill="#dc2645" stroke="#fda4af" stroke-width="2.5"/></g></svg>`,
         ended_good: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 12l28 11v21c0 20-12 34-28 42-16-8-28-22-28-42V23l28-11Z" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="3.2"/><path d="M36 50l10 10 19-20" stroke="#fde68a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
         ended_neutral: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M18 70l8-34 24 18 24-18 8 34H18Z" fill="rgba(245,158,11,0.34)" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="30" r="4.5" fill="#fde68a"/><circle cx="50" cy="22" r="5.5" fill="#fbbf24"/><circle cx="74" cy="30" r="4.5" fill="#fde68a"/><rect x="20" y="74" width="60" height="7" rx="3.5" fill="#f59e0b"/></g></svg>`,
+        bomb_blast: `<svg class="bomb-blast-svg" viewBox="0 0 100 100" width="98" height="98" fill="none"><circle cx="50" cy="52" r="42" fill="rgba(249,115,22,0.28)"/><path d="M50 6l9 22 24-11-10 23 23 11-24 8 10 24-24-11-8 22-9-22-24 11 10-24-23-8 23-11-10-23 24 11Z" fill="#f97316" stroke="#fde047" stroke-width="2.2" stroke-linejoin="round"/><circle cx="50" cy="52" r="18" fill="#fef08a"/><circle cx="50" cy="52" r="9" fill="#ffffff"/></svg>`,
         no_lynch: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><line x1="50" y1="18" x2="50" y2="78" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/><line x1="30" y1="78" x2="70" y2="78" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="30" x2="80" y2="30" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/><path d="M20 30l-9 22h18l-9-22Z" stroke="#fde68a" stroke-width="2.4" fill="rgba(253,230,138,0.16)"/><path d="M80 30l-9 22h18l-9-22Z" stroke="#fde68a" stroke-width="2.4" fill="rgba(253,230,138,0.16)"/></g></svg>`
       };
 
       const AUDIO_CARDS = [
+        {
+          id: 'bomb_explosion',
+          icon: '💥',
+          tone: 'tone-bad',
+          title: 'Bomba Patladı! (Ortak BOOM!)',
+          soundText: 'Derin bomba patlaması + şok dalgası yankısı + güçlü ekran sarsıntısı & titreşim',
+          durationText: '4.2 sn',
+          steps: [{ mode: 'bomb_explosion', art: 'bomb_blast', kicker: '2. GÜN — ŞAFAKTA ŞOK', title: 'BOMBA PATLADI!', sub: 'Gece köyde şiddetli bir patlama yankılandı!', durationMs: 4200 }]
+        },
         {
           id: 'night',
           icon: '🌙',
@@ -585,8 +595,12 @@
         const rosterEl = $('event-death-roster');
         const barEl = $('event-stage-bar');
 
+        const isExplosion = item.mode === 'bomb_explosion';
         const shouldShake = ['died_murder', 'died_bomb', 'blocked_police', 'lynch', 'morning_bam', 'attack_strike'].includes(item.mode);
-        stage.className = `event-stage mode-${item.mode}${shouldShake ? ' shake-impact' : ''}`;
+        stage.className = `event-stage mode-${item.mode}${isExplosion ? ' shake-explosion' : shouldShake ? ' shake-impact' : ''}`;
+        if (isExplosion && navigator.vibrate) {
+          try { navigator.vibrate([120, 45, 220, 60, 140]); } catch (_) {}
+        }
         card.classList.remove('card-swapping');
         $('event-stage-kicker').textContent = item.kicker || '';
         $('event-stage-title').textContent = item.title || '';
@@ -610,7 +624,7 @@
         }
 
         const stampMap = {
-          died_murder: 'KATLEDİLDİ', died_bomb: 'PATLADI', lynch: 'İNFAZ',
+          died_murder: 'KATLEDİLDİ', died_bomb: 'PATLADI', bomb_explosion: 'BOOM!', lynch: 'İNFAZ',
           police_arrest: 'ENGELLENDİ', saved_doctor: 'KURTARILDI', doctor_heal: 'KURTARILDI',
           survivor_shield: 'KALKAN', thief_fail: 'BAŞARISIZ', intel_positive: 'VAMPİR!', morning_bam: 'KAYIP'
         };
@@ -628,7 +642,7 @@
         const fxModeMap = {
           police_arrest: 'blocked_police', police_quiet: 'night', doctor_heal: 'saved_doctor',
           doctor_tea: 'day', morning_safe: 'day', morning_bam: 'died_murder',
-          suspense: 'night', attack_strike: 'died_murder', thief_fail: 'protected_shield',
+          suspense: 'night', bomb_explosion: 'died_bomb', attack_strike: 'died_murder', thief_fail: 'protected_shield',
           wizard_cast: 'protected_shield', survivor_shield: 'protected_shield', intel_negative: 'day'
         };
         if (fxEngine) fxEngine.start(fxModeMap[item.mode] || item.mode);

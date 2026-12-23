@@ -1518,13 +1518,19 @@
     let hintText = '';
 
     if (s.phase === 'night') {
-      $('village-heading').textContent = 'Gece — Hedef Seç';
+      const promptHeading =
+        me.actionType === 'bomb_or_detonate'
+          ? 'Bomba yerleştir veya patlat'
+          : me.roleId === 'ispiyoncu' && (me.spyUsesLeft ?? 0) <= 0
+            ? 'Rol öğrenme hakkın bitti'
+            : me.actionLabel || 'Bir oyuncu seç';
+      $('village-heading').textContent = `🌙 ${promptHeading}`;
       const submitted = me.currentNightAction;
 
       if (me.actionType === 'shield_or_skip') {
         hintText = submitted
           ? `Kilitlendi: ${submitted.type === 'shield' ? 'Kalkan' : 'Pas'}`
-          : me.actionLabel;
+          : '';
         actionConfig = {
           html: `
             <button data-act="shield" class="btn btn-primary btn-sm" type="button" ${me.shieldsLeft <= 0 ? 'disabled' : ''}>🛡️ Kalkan (${me.shieldsLeft})</button>
@@ -1539,7 +1545,7 @@
         const aliveBombedCount = (me.plantedBombs || []).filter((id) => s.players.find((p) => p.id === id && p.alive)).length;
         hintText = submitted
           ? `Kilitlendi: ${submitted.type === 'detonate' ? 'PATLAT' : s.players.find((p) => p.id === submitted.targetId)?.name || 'Bomba'}`
-          : 'Oyuncuya dokun (bomba) veya patlat';
+          : '';
         actionConfig = {
           html: `
             <button data-act="bomb" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>💣 Bomba</button>
@@ -1578,11 +1584,10 @@
             ? 'Kilitlendi: Pas geçtin'
             : `Kilitlendi: ${chosenName} (${submitted.type === 'ability' ? (me.abilityLabel || 'Yetenek') : '🩸 Öldür'})`
           : blockedCooldown
-            ? 'Bu oyuncuya dün yetenek kullandın — öldürebilir veya başka hedef seçebilirsin'
-            : me.actionLabel || 'Oyuncuya dokun: Öldür veya Yetenek';
-        if (s.settings.singleBadKill && !submitted) {
-          hintText = 'Tekli Saldırı: Kötüler çoğunluk oyuyla 1 kişi öldürür (yetenekler bağımsız)';
-        }
+            ? 'Dün yetenek kullandın — öldürebilir veya başka hedef seçebilirsin'
+            : s.settings.singleBadKill
+              ? 'Tekli Saldırı: Kötüler çoğunluk oyuyla 1 kişi öldürür'
+              : '';
         actionConfig = {
           html: `
             <button data-act="kill" class="btn btn-primary btn-sm" type="button" ${!canKillTarget ? 'disabled' : ''}>🩸 Öldür</button>
@@ -1598,9 +1603,7 @@
           }
         };
       } else if (me.roleId === 'ispiyoncu' && (me.spyUsesLeft ?? 0) <= 0) {
-        hintText = submitted
-          ? 'Kilitlendi: Pas geçtin'
-          : 'Rol öğrenme hakkını bu oyunda kullandın — pas geçebilirsin.';
+        hintText = submitted ? 'Kilitlendi: Pas geçtin' : '';
         actionConfig = {
           html: `<button data-act="skip" class="btn btn-secondary btn-sm" type="button">Pas (Hakkın bitti)</button>`,
           bindings: {
@@ -1615,7 +1618,9 @@
           ? submitted.type === 'skip'
             ? 'Kilitlendi: Pas geçtin'
             : `Kilitlendi: ${chosenName}`
-          : me.actionLabel || 'Bir oyuncu seç';
+          : s.settings.singleBadKill && me.roleTeam === 'bad'
+            ? 'Tekli Saldırı: Kötüler çoğunluk oyuyla 1 kişi öldürür'
+            : '';
 
         const allowSkip =
           me.actionType === 'optional_target_other' ||
@@ -1636,14 +1641,14 @@
       }
     } else if (s.phase === 'day') {
       const secretVotes = s.settings.showVotesPublicly === false;
-      $('village-heading').textContent = secretVotes ? 'Oylama (Gizli) — Kimi Asalım?' : 'Oylama — Kimi Asalım?';
+      $('village-heading').textContent = secretVotes ? '⚖️ Gizli Oylama — Kimi Asalım?' : '⚖️ Kimi Asalım?';
       const myVote = me.currentVote;
       const votedName = myVote && myVote !== 'skip' ? s.players.find((p) => p.id === myVote)?.name : null;
       hintText = myVote
         ? myVote === 'skip'
           ? 'Oyun: Pas (Kimseyi asma)'
           : `Oyun: ${votedName}`
-        : 'Şüpheliye dokun veya Pas geç';
+        : '';
 
       const aliveTotal = s.players.filter((p) => p.alive).length;
       const skipCount = secretVotes
@@ -1669,6 +1674,7 @@
       renderActionButtonsInto(deskBar, actionConfig);
       renderActionButtonsInto(mobBar, actionConfig);
       mobHint.textContent = hintText;
+      mobHint.classList.toggle('hidden', !hintText);
       mobDock.classList.remove('hidden');
     }
   }

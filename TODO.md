@@ -10,6 +10,11 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🌙 Gece / Gündüz Yönlendirme Başlığı Sadeleştirmesi (Tamamlandı & Doğrulandı)
+- [x] **Yönlendirme Sorularını İsimlerin Üstüne Taşıma (`public/app.js`, `public/index.html`):**
+  - Gece `🌙 Kimi sorgulayacaksın?`, `🌙 Kimi koruyacaksın?`, `🌙 Kimi öldüreceksin?`, `🌙 Kimi kurtaracaksın?`, `🌙 Kimi engelleyeceksin?` vb. ve gündüz `⚖️ Kimi Asalım?` başlıkları doğrudan `#village-heading` alanına taşındı.
+  - Alt buton çubuğunun (`#mobile-action-dock`) üzerindeki soru satırı kaldırıldı; `#mobile-dock-hint` artık yalnızca kilitlenme/oy/tekli saldırı gibi durum bilgisi olduğunda görünüyor, aksi halde gizlenerek alt çubuğu tertemiz bırakıyor (`/app.js?v=14`).
+
 ### 🩸 Kötü Takım Tekli / Çoklu Öldürme Opsiyonu (Tamamlandı & Doğrulandı)
 - [x] **Kötü Takım Tekli / Çoklu Öldürme (`singleBadKill`) (`lib/gameEngine.js`, `public/index.html`, `public/app.js`):**
   - Lobi **Süre ve Kurallar** menüsüne **`Kötüler gece toplam 1 kişi öldürebilsin (ortak çoğunluk oyu)`** seçeneği eklendi (kapalıyken bağımsız çoklu öldürme; açıkken özet rozetinde **`Tekli Kötü`** görünür).

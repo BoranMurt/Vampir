@@ -367,6 +367,11 @@ function createVampirServer() {
         broadcastRoom(room.code);
         break;
 
+      case 'night_preview':
+        room.setNightPreview(meta.playerId, msg.targetId ?? null);
+        broadcastRoom(room.code);
+        break;
+
       case 'leave_room':
         room.removePlayer(meta.playerId);
         detachSocket(ws);

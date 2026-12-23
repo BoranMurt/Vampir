@@ -10,6 +10,12 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 👀 Vampir / Kötü Takım Canlı Hedef Önizleme (Tamamlandı & Doğrulandı)
+- [x] **Vampir / Kötü Takım Canlı Hedef Önizleme (`lib/gameEngine.js`, `server.js`, `public/app.js`, `public/styles.css`, `public/index.html`):**
+  - Gece fazında Kötü takım üyeleri kilitlemeden önce bir oyuncunun kartına dokunduğunda `night_preview` mesajı diğer Kötü takım arkadaşlarına anlık yansıyor.
+  - Hedef kart üzerinde diğer Kötülerin **baktığı (`👀 İsim`, sarı kesik çerçeve)** ve **kilitlediği (`🔒 İsim: Öldür / Yetenek`, kırmızı çerçeve)** seçimler netçe görünüyor.
+  - **İyi ve Tarafsız oyunculara** sunucudan hiçbir önizleme verisi gönderilmiyor (`NIGHT PREVIEW TEST PASSED`). Vampir sohbeti aktif kalmaya devam ediyor (`/styles.css?v=12`, `/app.js?v=12`).
+
 ### 💬 Oyuncu Lobisi Sohbet Sırası & Canlı `Pas (X/Y)` Sayacı (Tamamlandı)
 - [x] **Oyuncu Lobisi Modül Sırası (`public/index.html`, `public/app.js`):** Misafir oyuncu lobisinde **Lobi Sohbeti** (`.lobby-chat-box`) üst sıraya, **"Oyun Nasıl İşler?"** (`#guest-how-to-play`) bilgi kartı ise sohbetin altına taşındı (`/app.js?v=11`). Kurucu lobisinde bilgi kartı gizli kalıyor.
 - [x] **Gündüz Oylaması `Pas (X/Y)` Canlı Sayacı (`public/app.js`):** Açık oylama açıkken `Pas` butonunun üzerinde anlık **`Pas (pas sayısı / yaşayan oyuncu)`** (örn. `Pas (2/6)`) gösteriliyor; gizli oylamada (`showVotesPublicly === false`) gizlilik korunarak yalnızca `Pas` yazıyor.

@@ -1762,10 +1762,26 @@
         if (s.phase === 'night' && p.alive && me?.lastBlockedTargetId === p.id) {
           tags.push('<span class="tag tag-cooldown">⏳ Dün engellendi</span>');
         }
-        if (p.vampTargetId && s.phase === 'night') {
-          const vt = s.players.find((x) => x.id === p.vampTargetId)?.name;
-          const actTag = p.vampActionType === 'ability' ? 'Yetenek' : 'Hedef';
-          if (vt) tags.push(`<span class="tag" style="background:rgba(239,68,68,0.22);color:#fca5a5">${actTag}: ${escapeHtml(vt)}</span>`);
+        if (s.phase === 'night' && me?.roleTeam === 'bad') {
+          // Show fellow Bad-team players currently eyeing OR locked onto THIS target card!
+          const lookingVamps = s.players.filter(
+            (x) => x.id !== me.id && x.alive && !x.vampTargetId && x.vampPreviewTargetId === p.id
+          );
+          const lockedVamps = s.players.filter(
+            (x) => x.id !== me.id && x.alive && x.vampTargetId === p.id
+          );
+          lockedVamps.forEach((lv) => {
+            const actWord = lv.vampActionType === 'ability' ? 'Yetenek' : 'Öldür';
+            tags.push(`<span class="tag tag-vamp-lock">🔒 ${escapeHtml(lv.name)}: ${actWord}</span>`);
+          });
+          lookingVamps.forEach((lp) => {
+            tags.push(`<span class="tag tag-vamp-preview">👀 ${escapeHtml(lp.name)}</span>`);
+          });
+          if (lockedVamps.length > 0 && !fxClasses.length) {
+            fxClasses.push('fx-vamp-teammate-lock');
+          } else if (lookingVamps.length > 0 && !fxClasses.length) {
+            fxClasses.push('fx-vamp-teammate-preview');
+          }
         }
 
         const deliLine =
@@ -1809,6 +1825,9 @@
     grid.querySelectorAll('.house-card[data-selectable="1"]').forEach((card) => {
       card.addEventListener('click', () => {
         selectedTargetId = card.dataset.playerId;
+        if (gameState?.phase === 'night' && gameState?.me?.roleTeam === 'bad' && gameState?.me?.alive) {
+          send({ type: 'night_preview', targetId: selectedTargetId });
+        }
         renderStatusAndActions();
         renderVillageGrid(false);
       });

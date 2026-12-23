@@ -4,11 +4,17 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
-- [ ] **Yeni Oyun Sonu Tasarımı *(detay bekleniyor)*:** Sesli konuşmada bahsedilen yeni oyun sonu tasarımı detayı bu oturuma ulaşmadı; kullanıcıdan detay alınınca tasarlanıp push edilecek.
+- *(Şu an bekleyen madde yok — tüm notlar tamamlandı!)*
 
 ---
 
 ## ✅ Son Tamamlananlar (Referans)
+
+### 🏆 Yeni Oyun Sonu Ekranı Tasarımı (Tamamlandı & Doğrulandı)
+- [x] **Net Kazanan Başlığı (`lib/gameEngine.js`, `public/app.js`, `public/demo.html`):** Takım zafer başlıkları **`İyiler Kazandı!`** ve **`Kötüler Kazandı!`** olarak sadeleştirildi.
+- [x] **Kazananların Fotoğrafları (`public/index.html`, `public/app.js`, `public/styles.css`):** `#winner-banner` içinde sadece düz metin yerine her kazananın profil fotoğrafı (yoksa renkli baş harfleri), ismi ve rol etiketiyle takım renkli parlayan kart/avatar galerisi (`#winner-avatars`) oluşturuldu.
+- [x] **Üstteki Gereksiz Kartları Gizle:** Oyun sonu (`phase === 'ended'`) ekranında kişisel rol şeridi (`#my-role-card`) ve **`Dün Gece Özeti`** (`#compact-status-strip`) gizlendi; yalnızca aşağıdaki **Gerçek Roller** köy kartları görünüyor.
+- [x] **`Lobiye Dön` Butonunu En Alta Taşı:** `#btn-return-lobby` üstteki zafer kartından alınıp **Gerçek Roller** listesinin en altındaki `#winner-bottom-actions` alanına taşındı (`/styles.css?v=8`, `/app.js?v=8`).
 
 ### 📸 Büyük Oyun Kartı Fotoğrafları & Ana Sayfa Fotoğraf Seçimi (Tamamlandı & Doğrulandı)
 - [x] **Oylama & Gece Kartlarında Fotoğrafları Büyütme (`public/styles.css`):** `.house-avatar` mobilde `38px → 74px` (fotoğraflı `80px`), masaüstünde `48px → 84px` (fotoğraflı `90px`) ve `.house-role-frame` `90px` (mobilde `80px`) yapıldı; kart boşluğu ve isim (`0.8rem`) kompaktlaştırılarak fotoğraflar çok daha belirgin ve işlevsel hale getirildi.

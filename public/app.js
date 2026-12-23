@@ -1232,18 +1232,54 @@
     }
 
     const winBanner = $('winner-banner');
+    const winBottomActions = $('winner-bottom-actions');
     if (s.phase === 'ended' && s.winner) {
-      winBanner.classList.remove('hidden', 'team-good', 'team-bad', 'team-neutral');
+      winBanner.classList.remove('hidden', 'team-good', 'team-bad', 'team-neutral', 'team-draw');
       winBanner.classList.add(`team-${s.winner.team}`);
-      $('winner-title').textContent = s.winner.title;
+      const emblemEl = $('winner-emblem');
+      if (emblemEl) {
+        emblemEl.textContent = s.winner.team === 'good' ? '🛡️' : s.winner.team === 'bad' ? '🩸' : s.winner.team === 'neutral' ? '👑' : '⚖️';
+      }
+      const cleanTitle =
+        s.winner.team === 'good'
+          ? 'İyiler Kazandı!'
+          : s.winner.team === 'bad'
+            ? 'Kötüler Kazandı!'
+            : s.winner.title;
+      $('winner-title').textContent = cleanTitle;
       $('winner-reason').textContent = s.winner.reason;
-      const winNames = s.winner.winners
-        .map((id) => s.players.find((p) => p.id === id)?.name)
+
+      const winPlayers = (s.winner.winners || [])
+        .map((id) => s.players.find((p) => p.id === id))
         .filter(Boolean);
-      $('winner-names').textContent = winNames.length ? `Kazananlar: ${winNames.join(', ')}` : '';
+      const avatarsEl = $('winner-avatars');
+      if (avatarsEl) {
+        avatarsEl.innerHTML = winPlayers.length
+          ? winPlayers
+              .map((wp) => {
+                const initials = escapeHtml(wp.name.slice(0, 2).toUpperCase());
+                const photoUrl = playerAvatarUrl(wp);
+                const roleDef = wp.revealedRole ? (s.roleDefs || FALLBACK_ROLES)[wp.revealedRole] : null;
+                const inner = photoUrl
+                  ? `<img class="avatar-photo-img" src="${photoUrl}" alt="${escapeHtml(wp.name)}" onerror="this.remove()" />`
+                  : initials;
+                return `
+                  <div class="winner-avatar-card">
+                    <div class="winner-avatar-circle ${photoUrl ? 'has-photo' : ''}" style="background:${wp.color}">${inner}</div>
+                    <span class="winner-avatar-name">${escapeHtml(wp.name)}</span>
+                    ${roleDef ? `<span class="winner-avatar-role team-pill ${roleDef.team}">${escapeHtml(roleDef.name)}</span>` : ''}
+                  </div>`;
+              })
+              .join('')
+          : '<span class="winner-empty-note">Bu oyunda kazanan yok.</span>';
+      }
+
+      if (winBottomActions) winBottomActions.classList.toggle('hidden', !isHost);
       $('btn-return-lobby').classList.toggle('hidden', !isHost);
     } else {
       winBanner.classList.add('hidden');
+      if (winBottomActions) winBottomActions.classList.add('hidden');
+      $('btn-return-lobby').classList.add('hidden');
     }
 
     $('council-badge').classList.toggle('hidden', s.phase !== 'day');
@@ -1259,7 +1295,11 @@
     if (!me) return;
 
     const card = $('my-role-card');
-    card.classList.remove('team-good', 'team-bad', 'team-neutral', 'role-just-dealt');
+    if (s.phase === 'ended') {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden', 'team-good', 'team-bad', 'team-neutral', 'role-just-dealt');
     if (me.roleTeam) card.classList.add(`team-${me.roleTeam}`);
     if (justDealt) {
       void card.offsetWidth;
@@ -1371,7 +1411,7 @@
     const summaryBadges = [];
     let stripHeading = '';
 
-    if (s.lastMorningSummary && (s.phase === 'day' || s.phase === 'ended')) {
+    if (s.lastMorningSummary && s.phase === 'day') {
       stripHeading = '☀️ Dün Gece Özeti';
       const m = s.lastMorningSummary;
       if (m.deaths.length === 0) {
@@ -1907,8 +1947,8 @@
       no_lynch: [{ mode: 'day', art: 'no_lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'KİMSE ASILMADI', sub: 'Oylar eşit çıktı — kimse asılmadı, gece başlıyor.', durationMs: 4800 }],
       lynch: [{ mode: 'lynch', art: 'lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'Kerem ASILDI', singleRoleBadge: 'Vampir', singleRoleTeam: 'bad', singleRoleText: 'Vampir · Kötü', sub: '', durationMs: 4800 }],
       died_bomb: [{ mode: 'died_bomb', art: 'skull', kicker: 'BOMBALI PATLAMA', title: 'PATLAMA!', sub: 'Evine yerleştirilen dinamit gece yarısı infilak etti!', durationMs: 5200 }],
-      win_good: [{ mode: 'saved_doctor', art: 'ended_good', winTeam: 'good', kicker: 'OYUN SONA ERDİ', title: 'Masumlar (Köy) Kazandı!', sub: 'Tüm karanlık tehditler köyden temizlendi.', durationMs: 5200 }],
-      win_bad: [{ mode: 'ended', art: 'ended_bad', winTeam: 'bad', kicker: 'OYUN SONA ERDİ', title: 'Kötüler (Vampirler) Kazandı!', sub: 'Kötü takım köyde sayısal üstünlüğü ele geçirdi.', durationMs: 5200 }],
+      win_good: [{ mode: 'saved_doctor', art: 'ended_good', winTeam: 'good', kicker: 'OYUN SONA ERDİ', title: 'İyiler Kazandı!', sub: 'Tüm karanlık tehditler köyden temizlendi.', durationMs: 5200 }],
+      win_bad: [{ mode: 'ended', art: 'ended_bad', winTeam: 'bad', kicker: 'OYUN SONA ERDİ', title: 'Kötüler Kazandı!', sub: 'Kötü takım köyde sayısal üstünlüğü ele geçirdi.', durationMs: 5200 }],
       win_sk: [
         { mode: 'suspense', art: 'skull', kicker: 'SON GECE — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
         { mode: 'morning_bam', art: 'skull', kicker: 'SON GECE — HAYATINI KAYBEDEN', title: 'BORAN', singleRoleBadge: 'Bilinmiyor', singleRoleUnknown: true, sub: '', durationMs: 4400 },

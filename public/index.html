@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KIZIL GECE — Çok Oyunculu Vampir Köylü</title>
-  <link rel="stylesheet" href="/styles.css?v=7" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
 </head>
 <body data-phase="lobby">
   <div class="atmosphere-art bg-night" aria-hidden="true"></div>
@@ -278,12 +278,10 @@
     <!-- Winner Banner (only on phase === 'ended') -->
     <div id="winner-banner" class="winner-banner hidden">
       <div class="winner-content">
+        <div id="winner-emblem" class="winner-emblem" aria-hidden="true"></div>
         <div id="winner-title" class="winner-title">Oyun Bitti!</div>
         <p id="winner-reason" class="winner-reason"></p>
-        <div id="winner-names" class="winner-names"></div>
-      </div>
-      <div class="winner-actions">
-        <button id="btn-return-lobby" class="btn btn-primary host-only hidden" type="button">Lobiye Dön (Yeni Oyun)</button>
+        <div id="winner-avatars" class="winner-avatars"></div>
       </div>
     </div>
 
@@ -327,6 +325,11 @@
             <div id="action-bar-desktop" class="action-bar action-bar-desktop"></div>
           </div>
           <div id="village-grid" class="village-grid"></div>
+        </div>
+
+        <!-- Bottom Return-to-Lobby Action on Game End (Host Only) -->
+        <div id="winner-bottom-actions" class="winner-bottom-actions hidden">
+          <button id="btn-return-lobby" class="btn btn-primary btn-lg host-only hidden" type="button">↺ Lobiye Dön (Yeni Oyun)</button>
         </div>
       </div>
     </div>
@@ -479,6 +482,6 @@
 
   <script src="/sfx.js?v=4"></script>
   <script src="/fx.js?v=4"></script>
-  <script src="/app.js?v=7"></script>
+  <script src="/app.js?v=8"></script>
 </body>
 </html>

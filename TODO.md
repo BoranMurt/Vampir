@@ -4,16 +4,20 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
-- [x] **GitHub & Render.com Hazırlığı (Oyunu İnternete Açma):**
-  - `render.yaml` (`name: kizil-gece`, `healthCheckPath: /health`, `autoDeploy: true`), `.gitignore` ve `package.json` hazırlandı; değişiklikler GitHub (`origin/master`) push edildi.
-- [x] **Render.com Keep-Alive Ping (Oyun Sırasında Uyku Önleme):**
-  - Sunucu içi self-ping ([server.js](file:///c:/Users/boran/Desktop/Antigravity/Vampir/server.js)): `RENDER_EXTERNAL_URL` (veya `KEEP_ALIVE_URL`) tanımlıysa her **10 dakikada** bir `/health` uç noktasına otomatik istek atar, ayrıca `0.0.0.0` üzerinde dinler.
-  - İstemci içi aktif-oyun pingi ([app.js](file:///c:/Users/boran/Desktop/Antigravity/Vampir/public/app.js)): Oda/oyun açıkken her **4 dakikada** bir (ve sekmeye geri dönüldüğünde) `/health` isteği göndererek Render Free planının 15 dakikalık uyku sayacını sıfırlar.
-- [ ] **Render.com Canlı Servis Kurulumu:** `https://github.com/BoranMurt/Vampir` reposu Render.com'a bağlanıp Blueprint/Web Service olarak yayına alınacak.
+- [ ] **Herkese Görünür Gece Olayı Gizliliği (Teyit Bekliyor):**
+  - Ses kaydının ilk kısmı kesildiği için *"o kişi isterse paylaşsın, diğer kullanıcılara direkt söylemeyelim"* dediğin olayın hangisi olduğunu teyit et:
+    - Muhtemel aday: **`+1 kişi Doktor tarafından kurtarıldı`** (`morning_bam` / `morning_safe` alt yazısı + `Dün Gece Özeti` yeşil `💚 +1 kurtarıldı` rozeti)
+    - Veya başka bir olay mı? (Örn. `Büyücü/Kalkan korudu` veya `Polis engelledi` zaten şu an herkese gösterilmiyor, sadece kişiye özel.)
 
 ---
 
 ## ✅ Son Tamamlananlar (Referans)
+
+### 🛠️ Bağlantı Koptu, iOS Ses, Cızırtısız Ses Motoru & Takım Renkli Ölüm/İnfaz (Tamamlandı & Doğrulandı)
+- [x] **Lobide Takılı Kalan "Bağlantı Koptu" Uyarısı (`server.js`):** Eski soket (`ws1`) yeniden bağlanmadan sonra kapanınca `detachSocket` oyuncunun yeni aktif soketini (`ws2`) kontrol etmeden `connected: false` yapıyordu. Artık oyuncunun aktif soketi varken asla `"Bağlantı Koptu"` olmuyor; `HOST CONNECTED AFTER OLD SOCKET DROP: true` testiyle doğrulandı.
+- [x] **iOS Safari Ses Çalmama Hatası (`public/sfx.js?v=4`):** iOS 17+ `navigator.audioSession.type = 'playback'` (yan sessiz tuşu bypass), dokunuşta 1-sample sessiz buffer kilidi açma, `touchend`/`click` dinleyicileri ve `'interrupted'` durumundan otomatik toparlama eklendi.
+- [x] **Ana Sayfa, Lobi, Gece Geçiş Kartı & Gece Arka Plan Cızırtı Temizliği (`public/sfx.js?v=4`):** Gürültü tabanlı `ConvolverNode` reverb tamamen kaldırılıp **100% gürültüsüz stereo delay yankıya** geçildi; sert compressor (`6:1 → 2.2:1`) yumuşatıldı; Ana Sayfa rüzgar gürültüsü, Gece geçişindeki `_noiseBurst` / cırcır böceği ve ham `sawtooth` bileşenleri tamamen temizlendi (`?v=4` önbellek yenilemesi hem `index.html` hem `demo.html`'de).
+- [x] **Ölen & Asılan Kişi Ekranlarında Takıma Göre Rol Renklendirmesi (`lib/gameEngine.js`, `public/app.js`, `public/styles.css`, `public/demo.html`):** Tekli/çoklu ölüm (`morning_bam`), konsey asılma/infaz (`lynch`) ve gündüz `Dün Gece Özeti` (`ns-role`) rozetleri artık **İyi = yeşil**, **Kötü = kırmızı**, **Tarafsız = sarı/amber**, **`Bilinmiyor` = kesik gri** olarak net takım etiketiyle (`· İyi`, `· Kötü`, `· Tarafsız`) gösteriliyor.
 
 ### 📱 Android & iOS Kamera Bellek Yetersizliği (OOM) & Lobiye Dönüş Düzeltmesi (Tamamlandı & Doğrulandı)
 - [x] **Android & iOS Kamera Bellek Yetersizliği (OOM) & Lobiye Dönüş Hatası Düzeltmesi:**

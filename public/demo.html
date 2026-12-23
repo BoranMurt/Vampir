@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KIZIL GECE — Ses &amp; Sahne Demo Galerisi</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=4" />
   <style>
     body.demo-page {
       min-height: 100dvh;
@@ -360,8 +360,8 @@
     <div id="grid-silent-cards" class="demo-cards-grid"></div>
   </main>
 
-  <script src="/sfx.js"></script>
-  <script src="/fx.js"></script>
+  <script src="/sfx.js?v=4"></script>
+  <script src="/fx.js?v=4"></script>
   <script>
     (() => {
       'use strict';
@@ -393,7 +393,7 @@
           icon: '🌙',
           tone: 'tone-bad',
           title: 'Gece Çöküyor',
-          soundText: 'Derin gece yarısı çanı + soğuk rüzgar + cırcır böceği + uzak baykuş',
+          soundText: 'Derin gece yarısı katedral çanı + yumuşak bas rüzgar geçişi + uzak baykuş (cızırtısız)',
           durationText: '4.4 sn',
           steps: [{ mode: 'night', art: 'night', kicker: '1. GECE', title: 'GECE ÇÖKÜYOR', sub: 'Herkes sadece kendi ekranına baksın ve gizlice hamlesini seçsin.', durationMs: 4400 }]
         },
@@ -406,7 +406,7 @@
           durationText: '7.6 sn',
           steps: [
             { mode: 'suspense', art: 'skull', kicker: '1. GÜN — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
-            { mode: 'morning_bam', art: 'skull', kicker: '1. GÜN — GECE HAYATINI KAYBEDEN', title: 'BORAN', singleRoleBadge: 'Büyücü', singleRoleUnknown: false, sub: '', durationMs: 5400 }
+            { mode: 'morning_bam', art: 'skull', kicker: '1. GÜN — GECE HAYATINI KAYBEDEN', title: 'BORAN', singleRoleBadge: 'Büyücü · İyi', singleRoleTeam: 'good', singleRoleUnknown: false, sub: '', durationMs: 5400 }
           ]
         },
         {
@@ -433,7 +433,7 @@
             {
               mode: 'morning_bam', art: 'skull', kicker: '3. GÜN — GECE KAYIPLARI', title: '2 KİŞİ ÖLDÜ!',
               deathsList: [
-                { name: 'Alucard', roleName: 'Gözcü', roleUnknown: false },
+                { name: 'Alucard', roleName: 'Gözcü · İyi', roleTeam: 'good', roleUnknown: false },
                 { name: 'Mina', roleName: 'Bilinmiyor', roleUnknown: true }
               ],
               sub: '', durationMs: 5400
@@ -459,7 +459,7 @@
           title: 'Konsey İnfaz (Asıldı)',
           soundText: 'Ağır infaz düşüş darbesi + derin cenaze çanı',
           durationText: '4.8 sn',
-          steps: [{ mode: 'lynch', art: 'lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'Kerem ASILDI', sub: 'Gerçek Rolü: Vampir', durationMs: 4800 }]
+          steps: [{ mode: 'lynch', art: 'lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'Kerem ASILDI', singleRoleBadge: 'Vampir · Kötü', singleRoleTeam: 'bad', sub: '', durationMs: 4800 }]
         },
         {
           id: 'no_lynch',
@@ -594,11 +594,15 @@
 
         if (Array.isArray(item.deathsList) && item.deathsList.length > 1) {
           rosterEl.innerHTML = item.deathsList
-            .map((d) => `<div class="death-reveal-row"><span class="death-reveal-name">${escapeHtml(d.name)}</span><span class="death-reveal-role ${d.roleUnknown ? 'is-unknown' : ''}">${escapeHtml(d.roleName)}</span></div>`)
+            .map((d) => {
+              const cls = d.roleUnknown ? 'is-unknown' : (d.roleTeam ? `team-${d.roleTeam}` : '');
+              return `<div class="death-reveal-row"><span class="death-reveal-name">${escapeHtml(d.name)}</span><span class="death-reveal-role ${cls}">${escapeHtml(d.roleName)}</span></div>`;
+            })
             .join('');
           rosterEl.classList.remove('hidden');
         } else if (item.singleRoleBadge) {
-          rosterEl.innerHTML = `<span class="event-single-role ${item.singleRoleUnknown ? 'is-unknown' : ''}">${escapeHtml(item.singleRoleBadge)}</span>`;
+          const cls = item.singleRoleUnknown ? 'is-unknown' : (item.singleRoleTeam ? `team-${item.singleRoleTeam}` : '');
+          rosterEl.innerHTML = `<span class="event-single-role ${cls}">${escapeHtml(item.singleRoleBadge)}</span>`;
           rosterEl.classList.remove('hidden');
         } else {
           rosterEl.innerHTML = '';

@@ -15,18 +15,42 @@
       this.musicMode = 'none';
       this.activeLoop = null; // { mode, bus, stopList, timers }
       this.listeners = new Set();
+      this._unlocked = false;
       this._boundUnlock = () => this.unlock();
 
-      window.addEventListener('pointerdown', this._boundUnlock, { passive: true });
-      window.addEventListener('touchstart', this._boundUnlock, { passive: true });
-      window.addEventListener('keydown', this._boundUnlock, { passive: true });
+      // iOS 17+ Safari: allow Web Audio even when the iPhone hardware mute switch is ON
+      this._enableIosPlaybackSession();
+
+      ['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, this._boundUnlock, { passive: true });
+      });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           this._stopLoopInternal();
         } else if (this.musicMode !== 'none' && !this.muted) {
+          this._resumeIfNeeded();
           this._startLoopInternal(this.musicMode);
         }
       });
+    }
+
+    _enableIosPlaybackSession() {
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (_) {
+        // ignore unsupported browsers
+      }
+    }
+
+    _resumeIfNeeded() {
+      if (!this.ctx) return;
+      if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+        try {
+          this.ctx.resume().catch(() => {});
+        } catch (_) {}
+      }
     }
 
     _loadMuted() {
@@ -97,38 +121,69 @@
       try {
         const ctx = new AudioCtx();
         const compressor = ctx.createDynamicsCompressor();
-        compressor.threshold.value = -14;
-        compressor.knee.value = 18;
-        compressor.ratio.value = 6;
-        compressor.attack.value = 0.004;
-        compressor.release.value = 0.2;
+        // Gentle studio safety limiter only — avoids pumping quiet tails into hiss!
+        compressor.threshold.value = -6;
+        compressor.knee.value = 24;
+        compressor.ratio.value = 2.2;
+        compressor.attack.value = 0.008;
+        compressor.release.value = 0.25;
 
         const master = ctx.createGain();
         master.gain.value = this.muted ? 0 : 0.85;
 
-        // Gentle studio warmth filter on master bus to eliminate harsh phone-speaker buzz/aliasing
+        // Warm studio rolloff to eliminate phone-speaker buzz/aliasing
         const masterWarmth = ctx.createBiquadFilter();
         masterWarmth.type = 'lowpass';
-        masterWarmth.frequency.value = 5400;
+        masterWarmth.frequency.value = 4200;
         masterWarmth.Q.value = 0.5;
 
-        // Velvety dark hall reverb (heavily damped 2-pole lowpass IR = zero grainy static!)
-        const convolver = ctx.createConvolver();
-        convolver.buffer = this._createImpulseBuffer(ctx, 2.0, 3.1);
+        // 100% NOISE-FREE Algorithmic Stereo Velvet Hall Delay (zero ConvolverNode hiss/grain!)
+        const reverbSend = ctx.createGain();
+        reverbSend.gain.value = 1.0;
+
+        const delayL = ctx.createDelay(1.0);
+        delayL.delayTime.value = 0.137;
+        const delayR = ctx.createDelay(1.0);
+        delayR.delayTime.value = 0.193;
+
+        const dampL = ctx.createBiquadFilter();
+        dampL.type = 'lowpass';
+        dampL.frequency.value = 1350;
+        dampL.Q.value = 0.4;
+        const dampR = ctx.createBiquadFilter();
+        dampR.type = 'lowpass';
+        dampR.frequency.value = 1220;
+        dampR.Q.value = 0.4;
+
+        const fbL = ctx.createGain();
+        fbL.gain.value = 0.34;
+        const fbR = ctx.createGain();
+        fbR.gain.value = 0.32;
+
         const wetGain = ctx.createGain();
-        wetGain.gain.value = 0.28;
+        wetGain.gain.value = 0.24;
+
+        reverbSend.connect(delayL);
+        reverbSend.connect(delayR);
+        delayL.connect(dampL);
+        delayR.connect(dampR);
+        // Gentle cross-feedback for spacious silky hall tail (pure math, ZERO static!)
+        dampL.connect(fbL);
+        fbL.connect(delayR);
+        dampR.connect(fbR);
+        fbR.connect(delayL);
+        dampL.connect(wetGain);
+        dampR.connect(wetGain);
 
         master.connect(masterWarmth);
-        masterWarmth.connect(compressor);
-        convolver.connect(wetGain);
         wetGain.connect(masterWarmth);
+        masterWarmth.connect(compressor);
         compressor.connect(ctx.destination);
 
         this.ctx = ctx;
         this.master = master;
-        this.reverbSend = convolver;
+        this.reverbSend = reverbSend;
         this.noiseBuffer = this._createNoiseBuffer(ctx, 4.0);
-        this.windBuffer = this._createSmoothWindBuffer(ctx, 6.0);
         return ctx;
       } catch (_) {
         return null;
@@ -206,9 +261,23 @@
     }
 
     unlock() {
+      this._enableIosPlaybackSession();
       const ctx = this._ensureContext();
       if (!ctx) return;
-      if (ctx.state === 'suspended') {
+
+      // Play a 1-sample silent buffer synchronously inside gesture to unlock iOS Safari Web Audio
+      if (!this._unlocked || ctx.state !== 'running') {
+        try {
+          const silent = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = silent;
+          src.connect(ctx.destination);
+          src.start(0);
+          this._unlocked = true;
+        } catch (_) {}
+      }
+
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
         ctx.resume().then(() => {
           if (this.musicMode !== 'none' && !this.muted && !this.activeLoop) {
             this._startLoopInternal(this.musicMode);
@@ -223,9 +292,7 @@
       if (this.muted) return null;
       const ctx = this._ensureContext();
       if (!ctx) return null;
-      if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
+      this._resumeIfNeeded();
       return ctx;
     }
 
@@ -374,61 +441,68 @@
 
     _buildLandingLoop(loop, now) {
       const ctx = this.ctx;
-      // Layer 1: Ultra-smooth silky cold village night breeze (pure Brownian buffer, ZERO static hiss!)
-      const srcLow = ctx.createBufferSource();
-      srcLow.buffer = this.windBuffer;
-      srcLow.loop = true;
-      const lpLow = ctx.createBiquadFilter();
-      lpLow.type = 'lowpass';
-      lpLow.frequency.value = 340;
-      lpLow.Q.value = 0.7;
-      const bpLow = ctx.createBiquadFilter();
-      bpLow.type = 'bandpass';
-      bpLow.frequency.value = 185;
-      bpLow.Q.value = 1.1;
-      const lfoLow = ctx.createOscillator();
-      lfoLow.frequency.value = 0.09;
-      const lfoLowG = ctx.createGain();
-      lfoLowG.gain.value = 55;
-      lfoLow.connect(lfoLowG);
-      lfoLowG.connect(bpLow.frequency);
+      // 100% NOISE-FREE nocturnal village wind & velvet C-minor atmosphere (zero static/hiss!)
+      // Layer 1: Gentle harmonic night breeze swells (pure damped sine tones breathing slowly)
+      const windA = ctx.createOscillator();
+      windA.type = 'sine';
+      windA.frequency.value = 110.0; // A2 breath
+      const windLfo = ctx.createOscillator();
+      windLfo.frequency.value = 0.075;
+      const windLfoG = ctx.createGain();
+      windLfoG.gain.value = 26;
+      windLfo.connect(windLfoG);
+      windLfoG.connect(windA.frequency);
 
-      const gLow = ctx.createGain();
-      gLow.gain.value = 0.26;
-      srcLow.connect(bpLow);
-      bpLow.connect(lpLow);
-      lpLow.connect(gLow);
-      this._connect(gLow, 0.42, loop.bus);
+      const windGain = ctx.createGain();
+      windGain.gain.value = 0.022;
+      const windBreath = ctx.createOscillator();
+      windBreath.frequency.value = 0.11;
+      const windBreathG = ctx.createGain();
+      windBreathG.gain.value = 0.014;
+      windBreath.connect(windBreathG);
+      windBreathG.connect(windGain.gain);
 
-      // Layer 2: Soft breathing dark C-minor velvet drone (pure warm sine, zero grit)
+      windA.connect(windGain);
+      this._connect(windGain, 0.45, loop.bus);
+
+      // Layer 2: Soft breathing dark C-minor velvet pad (pure warm sine, zero grit)
       const drone1 = ctx.createOscillator();
       drone1.type = 'sine';
       drone1.frequency.value = 65.41; // C2
       const drone2 = ctx.createOscillator();
       drone2.type = 'sine';
       drone2.frequency.value = 98.0; // G2
+      const drone3 = ctx.createOscillator();
+      drone3.type = 'sine';
+      drone3.frequency.value = 155.56; // Eb3 (subtle moody gothic minor third)
       const gDrone = ctx.createGain();
-      gDrone.gain.value = 0.036;
+      gDrone.gain.value = 0.032;
+      const gThird = ctx.createGain();
+      gThird.gain.value = 0.25;
       drone1.connect(gDrone);
       drone2.connect(gDrone);
-      this._connect(gDrone, 0.35, loop.bus);
+      drone3.connect(gThird);
+      gThird.connect(gDrone);
+      this._connect(gDrone, 0.38, loop.bus);
 
-      srcLow.start(now);
-      lfoLow.start(now);
+      windA.start(now);
+      windLfo.start(now);
+      windBreath.start(now);
       drone1.start(now);
       drone2.start(now);
-      loop.stopList.push(srcLow, lfoLow, drone1, drone2);
+      drone3.start(now);
+      loop.stopList.push(windA, windLfo, windBreath, drone1, drone2, drone3);
 
       const scheduleBird = (delay) => {
         const tid = setTimeout(() => {
           if (this.activeLoop !== loop) return;
-          if (Math.random() < 0.82) this._playOwlHoot(loop.bus);
+          if (Math.random() < 0.85) this._playOwlHoot(loop.bus);
           else this._playGothicRaven(loop.bus);
-          scheduleBird(15000 + Math.random() * 10000);
+          scheduleBird(16000 + Math.random() * 10000);
         }, delay);
         loop.timers.push(tid);
       };
-      scheduleBird(3200);
+      scheduleBird(3500);
     }
 
     _buildLobbyMusicLoop(loop, now) {
@@ -441,10 +515,10 @@
       padOsc1.frequency.value = 110.0; // A2
       padOsc2.frequency.value = 164.81; // E3
       const padG = ctx.createGain();
-      padG.gain.value = 0.044;
+      padG.gain.value = 0.038;
       padOsc1.connect(padG);
       padOsc2.connect(padG);
-      this._connect(padG, 0.5, loop.bus);
+      this._connect(padG, 0.45, loop.bus);
       padOsc1.start(now);
       padOsc2.start(now);
       loop.stopList.push(padOsc1, padOsc2);
@@ -461,13 +535,13 @@
         if (this.activeLoop !== loop || !this.ctx || this.ctx.state !== 'running') return;
         const chord = chords[Math.floor(step / 6) % chords.length];
         const freq = chord[step % 6];
-        const t = this.ctx.currentTime + 0.04;
-        // Pure silky harp pluck: sine body + warmly filtered triangle bloom
-        this._tone(freq, t, 1.55, { type: 'sine', gain: 0.052, attack: 0.022, wet: 0.58, bus: loop.bus });
-        this._tone(freq, t, 0.9, { type: 'triangle', gain: 0.022, attack: 0.02, wet: 0.5, lpfFreq: 950, bus: loop.bus });
+        const t = this.ctx.currentTime + 0.05;
+        // Pure silky harp pluck: sine body + warmly lowpass-filtered triangle bloom
+        this._tone(freq, t, 1.55, { type: 'sine', gain: 0.048, attack: 0.032, wet: 0.52, bus: loop.bus });
+        this._tone(freq, t, 0.9, { type: 'triangle', gain: 0.016, attack: 0.03, wet: 0.42, lpfFreq: 720, bus: loop.bus });
         if (step % 6 === 0) {
           // Warm deep cello root on downbeat
-          this._tone(chord[0] * 0.5, t, 4.1, { type: 'sine', gain: 0.062, attack: 0.45, wet: 0.48, bus: loop.bus });
+          this._tone(chord[0] * 0.5, t, 4.1, { type: 'sine', gain: 0.056, attack: 0.45, wet: 0.42, bus: loop.bus });
         }
         step += 1;
       };
@@ -492,21 +566,21 @@
       cell3.frequency.value = 174.61; // F3
 
       const padBaseG = ctx.createGain();
-      padBaseG.gain.value = 0.058;
+      padBaseG.gain.value = 0.052;
       const breathLfo = ctx.createOscillator();
-      breathLfo.frequency.value = 0.12;
+      breathLfo.frequency.value = 0.11;
       const breathDepth = ctx.createGain();
-      breathDepth.gain.value = 0.018;
+      breathDepth.gain.value = 0.014;
       breathLfo.connect(breathDepth);
       breathDepth.connect(padBaseG.gain);
 
       const thirdG = ctx.createGain();
-      thirdG.gain.value = 0.28;
+      thirdG.gain.value = 0.25;
       cell1.connect(padBaseG);
       cell2.connect(padBaseG);
       cell3.connect(thirdG);
       thirdG.connect(padBaseG);
-      this._connect(padBaseG, 0.52, loop.bus);
+      this._connect(padBaseG, 0.46, loop.bus);
 
       cell1.start(now);
       cell2.start(now);
@@ -528,17 +602,17 @@
       let beat = 0;
       const tick = () => {
         if (this.activeLoop !== loop || !this.ctx || this.ctx.state !== 'running') return;
-        const t = this.ctx.currentTime + 0.04;
+        const t = this.ctx.currentTime + 0.05;
         const step = melody[beat % melody.length];
 
         // Silky muted harp / dark celesta note (pure sine + softly warm-filtered triangle, zero harshness!)
         if (step.note) {
-          this._tone(step.note, t, 1.55, { type: 'sine', gain: 0.046, attack: 0.024, wet: 0.68, bus: loop.bus });
-          this._tone(step.note * 0.5, t, 1.35, { type: 'triangle', gain: 0.018, attack: 0.025, wet: 0.55, lpfFreq: 720, bus: loop.bus });
+          this._tone(step.note, t, 1.55, { type: 'sine', gain: 0.044, attack: 0.036, wet: 0.58, bus: loop.bus });
+          this._tone(step.note * 0.5, t, 1.35, { type: 'triangle', gain: 0.014, attack: 0.036, wet: 0.45, lpfFreq: 600, bus: loop.bus });
         }
         // Soft deep double-bass stealth pulse on phrase accents
         if (step.bass) {
-          this._tone(step.bass * 0.5, t, 1.7, { type: 'sine', gain: 0.075, attack: 0.06, wet: 0.42, bus: loop.bus });
+          this._tone(step.bass * 0.5, t, 1.7, { type: 'sine', gain: 0.068, attack: 0.07, wet: 0.38, bus: loop.bus });
         }
         beat += 1;
       };
@@ -573,9 +647,10 @@
         lpf.type = 'lowpass';
         lpf.frequency.value = 720;
 
-        g.gain.setValueAtTime(0.0001, t + offset);
+        g.gain.setValueAtTime(0.0, t + offset);
         g.gain.linearRampToValueAtTime(vol, t + offset + 0.08);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + offset + dur);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + offset + dur);
+        g.gain.linearRampToValueAtTime(0.0, t + offset + dur + 0.02);
 
         const g2 = this.ctx.createGain();
         g2.gain.value = 0.14;
@@ -601,30 +676,31 @@
       const t = this.ctx.currentTime;
       const caw = (offset, dur, pitch) => {
         const osc = this.ctx.createOscillator();
-        osc.type = 'sawtooth';
+        osc.type = 'triangle';
         osc.frequency.setValueAtTime(pitch, t + offset);
-        osc.frequency.exponentialRampToValueAtTime(pitch * 0.68, t + offset + dur);
+        osc.frequency.exponentialRampToValueAtTime(pitch * 0.72, t + offset + dur);
 
         const vib = this.ctx.createOscillator();
-        vib.frequency.value = 34;
+        vib.frequency.value = 28;
         const vibG = this.ctx.createGain();
-        vibG.gain.value = 42;
+        vibG.gain.value = 24;
         vib.connect(vibG);
         vibG.connect(osc.frequency);
 
         const bp = this.ctx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.value = 1050;
-        bp.Q.value = 2.4;
+        bp.frequency.value = 920;
+        bp.Q.value = 2.0;
 
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.0001, t + offset);
-        g.gain.linearRampToValueAtTime(0.05, t + offset + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + offset + dur);
+        g.gain.setValueAtTime(0.0, t + offset);
+        g.gain.linearRampToValueAtTime(0.052, t + offset + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0005, t + offset + dur);
+        g.gain.linearRampToValueAtTime(0.0, t + offset + dur + 0.02);
 
         osc.connect(bp);
         bp.connect(g);
-        this._connect(g, 0.8, bus);
+        this._connect(g, 0.72, bus);
         osc.start(t + offset);
         vib.start(t + offset);
         osc.stop(t + offset + dur + 0.04);
@@ -659,31 +735,32 @@
       const crowStart = t + 0.55;
       const crow = (off, dur, fStart, fPeak, fEnd, vol) => {
         const osc = this.ctx.createOscillator();
-        osc.type = 'sawtooth';
+        osc.type = 'triangle';
         osc.frequency.setValueAtTime(fStart, crowStart + off);
         osc.frequency.exponentialRampToValueAtTime(fPeak, crowStart + off + dur * 0.45);
         osc.frequency.exponentialRampToValueAtTime(fEnd, crowStart + off + dur);
 
         const vib = this.ctx.createOscillator();
-        vib.frequency.value = 18;
+        vib.frequency.value = 16;
         const vibG = this.ctx.createGain();
-        vibG.gain.value = 14;
+        vibG.gain.value = 10;
         vib.connect(vibG);
         vibG.connect(osc.frequency);
 
         const bp = this.ctx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.value = 920;
-        bp.Q.value = 2.6;
+        bp.frequency.value = 840;
+        bp.Q.value = 1.9;
 
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.0001, crowStart + off);
+        g.gain.setValueAtTime(0.0, crowStart + off);
         g.gain.linearRampToValueAtTime(vol, crowStart + off + 0.05);
-        g.gain.exponentialRampToValueAtTime(0.0001, crowStart + off + dur);
+        g.gain.exponentialRampToValueAtTime(0.0005, crowStart + off + dur);
+        g.gain.linearRampToValueAtTime(0.0, crowStart + off + dur + 0.02);
 
         osc.connect(bp);
         bp.connect(g);
-        this._connect(g, 0.85);
+        this._connect(g, 0.72);
         osc.start(crowStart + off);
         vib.start(crowStart + off);
         osc.stop(crowStart + off + dur + 0.04);
@@ -775,13 +852,13 @@
           this._tone(f, t + 0.35, 2.2, { type: 'sine', gain: 0.08, attack: 0.25, wet: 0.7 });
         });
       } else if (team === 'bad') {
-        this._tone(73.42, t, 2.8, { type: 'sawtooth', gain: 0.12, endFreq: 69.3, attack: 0.18, wet: 0.75 });
+        this._tone(73.42, t, 2.8, { type: 'sawtooth', gain: 0.11, endFreq: 69.3, attack: 0.22, wet: 0.68, lpfFreq: 420 });
         [146.83, 174.61, 220.0, 277.18].forEach((f, idx) => {
-          this._tone(f, t + 0.08 * idx, 2.5, { type: 'sawtooth', gain: 0.06, detune: idx % 2 ? -6 : 6, attack: 0.16, wet: 0.8 });
-          this._tone(f * 0.5, t + 0.08 * idx, 2.6, { type: 'triangle', gain: 0.075, attack: 0.15, wet: 0.7 });
+          this._tone(f, t + 0.08 * idx, 2.5, { type: 'triangle', gain: 0.068, detune: idx % 2 ? -5 : 5, attack: 0.18, wet: 0.72, lpfFreq: 860 });
+          this._tone(f * 0.5, t + 0.08 * idx, 2.6, { type: 'sine', gain: 0.08, attack: 0.16, wet: 0.65 });
         });
-        this._tone(110, t + 0.05, 2.4, { type: 'sine', gain: 0.22, endFreq: 108, attack: 0.01, wet: 0.85 });
-        this._tone(303, t + 0.05, 1.5, { type: 'triangle', gain: 0.08, attack: 0.008, wet: 0.8 });
+        this._tone(110, t + 0.05, 2.4, { type: 'sine', gain: 0.21, endFreq: 108, attack: 0.02, wet: 0.72 });
+        this._tone(303, t + 0.05, 1.5, { type: 'triangle', gain: 0.07, attack: 0.015, wet: 0.68, lpfFreq: 780 });
       } else {
         this._tone(110, t, 2.1, { type: 'triangle', gain: 0.18, endFreq: 98, attack: 0.04, wet: 0.7 });
         [220, 329.63, 466.16, 659.25].forEach((f, i) => {
@@ -794,16 +871,15 @@
     _playNightfall() {
       if (!this._ready()) return;
       const t = this.ctx.currentTime;
-      // Richer nocturnal nightfall: deep midnight church bell + cold gust + distant owl + crickets!
-      this._tone(130.81, t, 2.4, { type: 'sine', gain: 0.24, endFreq: 128, attack: 0.012, wet: 0.85 });
-      this._tone(261.63, t, 1.6, { type: 'triangle', gain: 0.085, attack: 0.01, wet: 0.8 });
-      this._tone(360, t, 1.0, { type: 'sine', gain: 0.05, attack: 0.008, wet: 0.75 });
-      // Cold night wind & bat wings sweeping past
-      this._noiseBurst(t + 0.05, 1.4, { filterType: 'bandpass', freq: 880, endFreq: 210, q: 2.0, gain: 0.16, attack: 0.18, wet: 0.6 });
-      this._playSoftCricket(t + 0.65);
+      // 100% NOISE-FREE nocturnal nightfall: deep midnight cathedral bell + warm low velvet drop + distant owl!
+      this._tone(130.81, t, 2.5, { type: 'sine', gain: 0.24, endFreq: 128, attack: 0.018, wet: 0.76 });
+      this._tone(261.63, t, 1.7, { type: 'triangle', gain: 0.072, attack: 0.016, wet: 0.7, lpfFreq: 900 });
+      this._tone(392.0, t, 1.15, { type: 'sine', gain: 0.036, attack: 0.014, wet: 0.68 });
+      // Smooth sub-bass descending breath (replaces harsh static wind noise burst!)
+      this._tone(152, t + 0.05, 1.45, { type: 'sine', gain: 0.09, endFreq: 56, attack: 0.26, wet: 0.58 });
       setTimeout(() => {
         if (!this.muted) this._playOwlHoot();
-      }, 420);
+      }, 480);
     }
 
     _createAcousticDrumrollBuffer(ctx, totalSec) {

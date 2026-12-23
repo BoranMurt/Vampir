@@ -120,9 +120,18 @@ function createVampirServer() {
       if (set.size === 0) roomSockets.delete(meta.roomCode);
     }
     const room = rooms.get(meta.roomCode);
-    if (room) {
+    let stillConnected = false;
+    if (set) {
+      for (const other of set) {
+        const om = socketMeta.get(other);
+        if (om && om.playerId === meta.playerId) {
+          stillConnected = true;
+          break;
+        }
+      }
+    }
+    if (room && !stillConnected) {
       room.setConnected(meta.playerId, false);
-      // In lobby, give a short grace period or keep player marked disconnected so reconnect works
       broadcastRoom(meta.roomCode);
     }
     socketMeta.delete(ws);
@@ -303,6 +312,10 @@ function createVampirServer() {
     if (!meta) throw new Error('Önce bir odaya katılmalısın.');
     const room = rooms.get(meta.roomCode);
     if (!room) throw new Error('Oda artık mevcut değil.');
+    const activePlayer = room.players.get(meta.playerId);
+    if (activePlayer && !activePlayer.connected) {
+      room.setConnected(meta.playerId, true);
+    }
 
     switch (type) {
       case 'update_settings':

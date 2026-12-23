@@ -90,6 +90,26 @@
     return `/api/avatar/${encodeURIComponent(gameState.code)}/${encodeURIComponent(p.id)}?v=${p.photoVer}`;
   }
 
+  function resolveRoleTeam(roleName, roleTeam, roleUnknown) {
+    if (roleUnknown || roleName === 'Bilinmiyor') return null;
+    if (roleTeam && ['good', 'bad', 'neutral'].includes(roleTeam)) return roleTeam;
+    if (!roleName) return null;
+    const clean = String(roleName).replace(/\s*💥\s*/g, '').trim().toLowerCase();
+    const defs = Object.values(gameState?.roleDefs || FALLBACK_ROLES);
+    const match = defs.find((r) => r.name.toLowerCase() === clean);
+    return match?.team || null;
+  }
+
+  function roleBadgeMeta(roleName, roleTeam, roleUnknown) {
+    if (roleUnknown || roleName === 'Bilinmiyor') {
+      return { cls: 'is-unknown', label: 'Bilinmiyor' };
+    }
+    const team = resolveRoleTeam(roleName, roleTeam, roleUnknown);
+    const cls = team ? `team-${team}` : '';
+    const teamWord = team ? ` · ${TEAM_LABELS[team]}` : '';
+    return { cls, label: `${roleName}${teamWord}` };
+  }
+
   function roleArtId(roleId) {
     const defs = gameState?.roleDefs || FALLBACK_ROLES;
     return defs[roleId]?.artId || roleId;
@@ -250,21 +270,28 @@
     // Only allow manual early skip in /demo mode; real games use synced fixed durations!
     dismissBtn.classList.toggle('hidden', !isDemoMode);
 
-    // Big bold death roster cards ONLY when 2+ victims; single victim shows clean styled role pill right under huge name (zero duplication!)
+    // Big bold death roster cards ONLY when 2+ victims; single victim shows clean team-colored role pill right under huge name
     if (Array.isArray(item.deathsList) && item.deathsList.length > 1) {
       rosterEl.innerHTML = item.deathsList
         .map((d) => {
-          const roleBadge = d.roleName
-            ? `<span class="death-reveal-role ${d.roleUnknown ? 'is-unknown' : ''}">${escapeHtml(d.roleName)}${d.bombed ? ' 💥' : ''}</span>`
-            : d.bombed
-              ? '<span class="death-reveal-role">PATLADI 💥</span>'
-              : '';
+          let roleBadge = '';
+          if (d.roleName) {
+            const bm = roleBadgeMeta(d.roleName, d.roleTeam, d.roleUnknown);
+            const suffix = d.bombed ? ' 💥' : '';
+            roleBadge = `<span class="death-reveal-role ${bm.cls}">${escapeHtml(bm.label)}${suffix}</span>`;
+          } else if (d.bombed) {
+            roleBadge = '<span class="death-reveal-role team-neutral">PATLADI 💥</span>';
+          }
           return `<div class="death-reveal-row"><span class="death-reveal-name">${escapeHtml(d.name)}</span>${roleBadge}</div>`;
         })
         .join('');
       rosterEl.classList.remove('hidden');
     } else if (item.singleRoleBadge) {
-      rosterEl.innerHTML = `<span class="event-single-role ${item.singleRoleUnknown ? 'is-unknown' : ''}">${escapeHtml(item.singleRoleBadge)}</span>`;
+      const bm = roleBadgeMeta(item.singleRoleBadge, item.singleRoleTeam, item.singleRoleUnknown);
+      const text = item.singleRoleUnknown
+        ? 'Bilinmiyor'
+        : `${item.singleRoleText || item.singleRoleBadge}${!item.singleRoleText && item.singleRoleTeam && TEAM_LABELS[item.singleRoleTeam] ? ` · ${TEAM_LABELS[item.singleRoleTeam]}` : ''}`;
+      rosterEl.innerHTML = `<span class="event-single-role ${bm.cls}">${escapeHtml(text)}</span>`;
       rosterEl.classList.remove('hidden');
     } else {
       rosterEl.innerHTML = '';
@@ -362,13 +389,16 @@
     // 1. Lynch execution or No-Lynch council decision overlay when transitioning out of Day
     if (prevPhase === 'day' && state.lastDaySummary?.lynched) {
       const l = state.lastDaySummary.lynched;
-      const roleNote = l.roleName ? `Gerçek Rolü: ${l.roleName}` : 'Köy konseyi infaz kararını verdi';
+      const lTeam = resolveRoleTeam(l.roleName, l.roleTeam, false);
       cinematicQueue.push({
         mode: 'lynch',
         art: 'lynch',
         kicker: 'KÖY KONSEYİ KARARI',
         title: `${l.name} ASILDI`,
-        sub: roleNote,
+        singleRoleBadge: l.roleName || null,
+        singleRoleTeam: lTeam,
+        singleRoleText: l.roleName ? `${l.roleName}${lTeam ? ` · ${TEAM_LABELS[lTeam]}` : ''}` : null,
+        sub: l.roleName ? '' : 'Köy konseyi infaz kararını verdi',
         durationMs: T.DAY_DECISION_MS
       });
     } else if (prevPhase === 'day' && state.lastDaySummary && !state.lastDaySummary.lynched) {
@@ -484,15 +514,20 @@
         });
       } else if (deaths.length === 1) {
         const d = deaths[0];
-        const roleLabel = d.roleName
-          ? `${d.roleName}${d.bombed ? ' 💥' : ''}`
+        const dTeam = resolveRoleTeam(d.roleName, d.roleTeam, d.roleUnknown);
+        const roleText = d.roleName
+          ? (d.roleUnknown
+            ? 'Bilinmiyor'
+            : `${d.roleName}${dTeam ? ` · ${TEAM_LABELS[dTeam]}` : ''}${d.bombed ? ' 💥' : ''}`)
           : (d.bombed ? 'PATLADI 💥' : 'HAYATINI KAYBETTİ');
         cinematicQueue.push({
           mode: 'morning_bam',
           art: 'skull',
           kicker: `${state.round}. GÜN — GECE HAYATINI KAYBEDEN`,
           title: d.name.toUpperCase(),
-          singleRoleBadge: roleLabel,
+          singleRoleBadge: d.roleName || (d.bombed ? 'PATLADI' : 'HAYATINI KAYBETTİ'),
+          singleRoleTeam: dTeam,
+          singleRoleText: roleText,
           singleRoleUnknown: Boolean(d.roleUnknown),
           sub: savedCount > 0 ? `+${savedCount} kişi Doktor tarafından kurtarıldı.` : '',
           durationMs: revealMs
@@ -1343,9 +1378,11 @@
         summaryBadges.push('<span class="ns-chip ns-chip-safe">✨ Gece kimse ölmedi</span>');
       } else {
         m.deaths.forEach((d) => {
-          const rolePart = d.roleName
-            ? `<span class="ns-role ${d.roleUnknown ? 'is-unknown' : ''}">${escapeHtml(d.roleName)}</span>`
-            : '';
+          let rolePart = '';
+          if (d.roleName) {
+            const bm = roleBadgeMeta(d.roleName, d.roleTeam, d.roleUnknown);
+            rolePart = `<span class="ns-role ${bm.cls}">${escapeHtml(d.roleName)}</span>`;
+          }
           summaryBadges.push(
             `<span class="ns-chip ns-chip-death">💀 <strong>${escapeHtml(d.name)}</strong>${rolePart}</span>`
           );
@@ -1840,7 +1877,7 @@
       night: [{ mode: 'night', art: 'night', kicker: '1. GECE', title: 'GECE ÇÖKÜYOR', sub: 'Herkes sadece kendi ekranına baksın ve gizlice hamlesini seçsin.', durationMs: 4400 }],
       morning_bam: [
         { mode: 'suspense', art: 'skull', kicker: '1. GÜN — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
-        { mode: 'morning_bam', art: 'skull', kicker: '1. GÜN — GECE HAYATINI KAYBEDEN', title: 'BORAN', singleRoleBadge: 'Büyücü', singleRoleUnknown: false, sub: '', durationMs: 5400 }
+        { mode: 'morning_bam', art: 'skull', kicker: '1. GÜN — GECE HAYATINI KAYBEDEN', title: 'BORAN', singleRoleBadge: 'Büyücü', singleRoleTeam: 'good', singleRoleUnknown: false, sub: '', durationMs: 5400 }
       ],
       morning_bam_unknown: [
         { mode: 'suspense', art: 'skull', kicker: '2. GÜN — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
@@ -1854,7 +1891,7 @@
           kicker: '3. GÜN — GECE KAYIPLARI',
           title: '2 KİŞİ ÖLDÜ!',
           deathsList: [
-            { id: '1', name: 'Alucard', roleName: 'Gözcü', roleUnknown: false },
+            { id: '1', name: 'Alucard', roleName: 'Gözcü', roleTeam: 'good', roleUnknown: false },
             { id: '2', name: 'Mina', roleName: 'Bilinmiyor', roleUnknown: true }
           ],
           sub: '',
@@ -1881,7 +1918,7 @@
         { mode: 'saved_doctor', scene: 'doctor_heal', roleId: 'doktor', kicker: 'DOKTOR MÜDAHALESİ', title: 'AMA KURTARILDIN!', sub: 'Gece ağır saldırıya uğradın ama Doktor seni son anda hayata döndürdü!', durationMs: 3200 }
       ],
       no_lynch: [{ mode: 'day', art: 'no_lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'KİMSE ASILMADI', sub: 'Oylar eşit çıktı — kimse asılmadı, gece başlıyor.', durationMs: 4800 }],
-      lynch: [{ mode: 'lynch', art: 'lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'Kerem ASILDI', sub: 'Gerçek Rolü: Vampir', durationMs: 4800 }],
+      lynch: [{ mode: 'lynch', art: 'lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'Kerem ASILDI', singleRoleBadge: 'Vampir', singleRoleTeam: 'bad', singleRoleText: 'Vampir · Kötü', sub: '', durationMs: 4800 }],
       died_bomb: [{ mode: 'died_bomb', art: 'skull', kicker: 'BOMBALI PATLAMA', title: 'PATLAMA!', sub: 'Evine yerleştirilen dinamit gece yarısı infilak etti!', durationMs: 5200 }],
       win_good: [{ mode: 'saved_doctor', art: 'ended_good', winTeam: 'good', kicker: 'OYUN SONA ERDİ', title: 'Masumlar (Köy) Kazandı!', sub: 'Tüm karanlık tehditler köyden temizlendi.', durationMs: 5200 }],
       win_bad: [{ mode: 'ended', art: 'ended_bad', winTeam: 'bad', kicker: 'OYUN SONA ERDİ', title: 'Kötüler (Vampirler) Kazandı!', sub: 'Kötü takım köyde sayısal üstünlüğü ele geçirdi.', durationMs: 5200 }],

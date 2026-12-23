@@ -217,7 +217,7 @@ body[data-phase="ended"] .atmosphere {
   animation: bamSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.event-stage.mode-morning_bam .event-single-role {
+.event-single-role {
   display: inline-block;
   margin-top: 8px;
   padding: 6px 18px;
@@ -234,7 +234,28 @@ body[data-phase="ended"] .atmosphere {
   animation: bamSlam 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
 }
 
-.event-stage.mode-morning_bam .event-single-role.is-unknown {
+.event-single-role.team-good {
+  background: rgba(6, 78, 59, 0.62);
+  border-color: rgba(52, 211, 153, 0.78);
+  color: #a7f3d0;
+  box-shadow: 0 0 22px rgba(16, 185, 129, 0.38);
+}
+
+.event-single-role.team-bad {
+  background: rgba(127, 29, 29, 0.58);
+  border-color: rgba(248, 113, 113, 0.78);
+  color: #fecdd3;
+  box-shadow: 0 0 22px rgba(220, 38, 69, 0.44);
+}
+
+.event-single-role.team-neutral {
+  background: rgba(120, 53, 15, 0.62);
+  border-color: rgba(251, 191, 36, 0.78);
+  color: #fde68a;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.38);
+}
+
+.event-single-role.is-unknown {
   background: rgba(30, 41, 59, 0.72);
   border-style: dashed;
   border-color: rgba(148, 163, 184, 0.7);
@@ -344,6 +365,24 @@ body[data-phase="ended"] .atmosphere {
   border: 1px solid rgba(252, 165, 165, 0.5);
   color: #fecdd3;
   white-space: nowrap;
+}
+
+.death-reveal-role.team-good {
+  background: rgba(6, 78, 59, 0.56);
+  border-color: rgba(52, 211, 153, 0.72);
+  color: #a7f3d0;
+}
+
+.death-reveal-role.team-bad {
+  background: rgba(127, 29, 29, 0.56);
+  border-color: rgba(248, 113, 113, 0.72);
+  color: #fecdd3;
+}
+
+.death-reveal-role.team-neutral {
+  background: rgba(120, 53, 15, 0.56);
+  border-color: rgba(251, 191, 36, 0.72);
+  color: #fde68a;
 }
 
 .death-reveal-role.is-unknown {
@@ -1972,6 +2011,24 @@ body[data-phase="night"] .compact-status-strip {
   font-weight: 700;
   background: rgba(0, 0, 0, 0.34);
   color: #fda4af;
+}
+
+.ns-role.team-good {
+  background: rgba(6, 78, 59, 0.58);
+  border: 1px solid rgba(52, 211, 153, 0.48);
+  color: #a7f3d0;
+}
+
+.ns-role.team-bad {
+  background: rgba(127, 29, 29, 0.58);
+  border: 1px solid rgba(248, 113, 113, 0.48);
+  color: #fecdd3;
+}
+
+.ns-role.team-neutral {
+  background: rgba(120, 53, 15, 0.58);
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  color: #fde68a;
 }
 
 .ns-role.is-unknown {

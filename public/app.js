@@ -1318,17 +1318,22 @@
       card.classList.add('hidden');
       return;
     }
-    card.classList.remove('hidden', 'team-good', 'team-bad', 'team-neutral', 'role-just-dealt');
-    if (me.roleTeam) card.classList.add(`team-${me.roleTeam}`);
-    if (justDealt) {
-      void card.offsetWidth;
-      card.classList.add('role-just-dealt');
+    const isHiddenNow = roleHidden && s.phase !== 'ended';
+    card.classList.remove('hidden', 'team-good', 'team-bad', 'team-neutral', 'role-just-dealt', 'is-role-hidden');
+    if (isHiddenNow) {
+      card.classList.add('is-role-hidden');
+    } else {
+      if (me.roleTeam) card.classList.add(`team-${me.roleTeam}`);
+      if (justDealt) {
+        void card.offsetWidth;
+        card.classList.add('role-just-dealt');
+      }
     }
 
     const portraitImg = $('my-role-portrait-img');
     const emblemEl = $('my-role-emblem');
 
-    if (roleHidden && s.phase !== 'ended') {
+    if (isHiddenNow) {
       portraitImg.classList.add('hidden');
       emblemEl.classList.remove('hidden');
       emblemEl.innerHTML = '<span>?</span>';

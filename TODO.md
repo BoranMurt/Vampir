@@ -10,14 +10,16 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🙈 Rol Gizleme Nötr Renk + Lobi Varsayılan Rol Ayarları (Tamamlandı & Doğrulandı)
+- [x] **Rol Gizleme Modunda Takım Rengi Sızıntısı Kapatıldı (`public/app.js`, `public/styles.css`, `public/index.html`):** Göz butonuna basıldığında (`roleHidden === true`) `#my-role-card` üzerindeki `team-good`, `team-bad` ve `team-neutral` sınıfları kaldırılıp nötr koyu/gri `.is-role-hidden` görünümüne geçiliyor; portre çerçevesi, sol kenarlık, parlama ve rozetten hiçbir renk sızmıyor (`/styles.css?v=10`, `/app.js?v=10`).
+- [x] **Varsayılan Lobi & Otomatik Dengele Rol Ayarları (`lib/gameEngine.js`):** Yeni oda açıldığında ve **`Otomatik Dengele`** butonuna basıldığında sabit rollerin tamamı (`Doktor` ve `Deli` dahil) **`0`** olarak geliyor; **`İspiyoncu` dahil 16 rolün tamamı** rastgele havuzlarda seçili başlıyor.
+
 ### 💥 Bombacı Ortak Patlama Ekranı, Patlama Sesi & Sarsıntı (Tamamlandı & Doğrulandı)
 - [x] **Bombacı Patlama Ortak Ekranı (`lib/gameEngine.js`, `public/app.js`, `public/styles.css`, `public/sfx.js`, `public/demo.html`):**
   - Bombacı gece bombalarını patlattığında (`explosionOccurred === true`), sabah ölüm açıklamasından **önce** herkeste eşzamanlı **`BOMBA PATLADI!`** (`BOOM!`) ekranı açılıyor; `TIMING.EXPLOSION_MS` (`4200ms`) faz sayacından düşmeyecek şekilde sunucuda rezerve ediliyor.
   - **Derin patlama sesi (`_playBombExplosion`):** Alt bas darbe, şok dalgası blast ve sıcak yankılı enkaz düşüşü (cızırtısız, telefon hoparlörüne uygun).
   - **Görsel şok & titreşim:** 60FPS `died_bomb` ateş/patlama canvas efekti + parlayan şok dalgası flash'ı + güçlü **`shake-explosion` (`1.15sn`)** ekran sarsıntısı + mobil **`navigator.vibrate`** titreşim desteği.
   - `/demo.html` galerisindeki **Sesli Ortak Ekranlar (`12 Kart`)** bölümüne **`💥 Bomba Patladı! (Ortak BOOM!)`** kartı eklendi (`/styles.css?v=9`, `/sfx.js?v=9`, `/app.js?v=9`).
-
-## ✅ Son Tamamlananlar (Referans)
 
 ### 🏆 Yeni Oyun Sonu Ekranı Tasarımı (Tamamlandı & Doğrulandı)
 - [x] **Net Kazanan Başlığı (`lib/gameEngine.js`, `public/app.js`, `public/demo.html`):** Takım zafer başlıkları **`İyiler Kazandı!`** ve **`Kötüler Kazandı!`** olarak sadeleştirildi.

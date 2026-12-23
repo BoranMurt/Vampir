@@ -6,6 +6,9 @@
 
 - [x] **GitHub & Render.com Hazırlığı (Oyunu İnternete Açma):**
   - `render.yaml` (`name: kizil-gece`, `healthCheckPath: /health`, `autoDeploy: true`), `.gitignore` ve `package.json` hazırlandı; değişiklikler GitHub (`origin/master`) push edildi.
+- [x] **Render.com Keep-Alive Ping (Oyun Sırasında Uyku Önleme):**
+  - Sunucu içi self-ping ([server.js](file:///c:/Users/boran/Desktop/Antigravity/Vampir/server.js)): `RENDER_EXTERNAL_URL` (veya `KEEP_ALIVE_URL`) tanımlıysa her **10 dakikada** bir `/health` uç noktasına otomatik istek atar, ayrıca `0.0.0.0` üzerinde dinler.
+  - İstemci içi aktif-oyun pingi ([app.js](file:///c:/Users/boran/Desktop/Antigravity/Vampir/public/app.js)): Oda/oyun açıkken her **4 dakikada** bir (ve sekmeye geri dönüldüğünde) `/health` isteği göndererek Render Free planının 15 dakikalık uyku sayacını sıfırlar.
 - [ ] **Render.com Canlı Servis Kurulumu:** `https://github.com/BoranMurt/Vampir` reposu Render.com'a bağlanıp Blueprint/Web Service olarak yayına alınacak.
 
 ---

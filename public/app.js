@@ -2257,6 +2257,21 @@
 
   bindAvatarControls();
 
+  // Render.com Free plan uyku önleme (oyun/lobi açıkken her 4dk /health pingi)
+  function sendKeepAlivePing() {
+    try {
+      fetch('/health', { method: 'GET', cache: 'no-store' }).catch(() => {});
+    } catch (_) {}
+  }
+  setInterval(() => {
+    if (gameState || session.roomCode) sendKeepAlivePing();
+  }, 4 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && (gameState || session.roomCode)) {
+      sendKeepAlivePing();
+    }
+  });
+
   window.__playVampirDemo = playDemoSequence;
 
   if (isDemoMode) {

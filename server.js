@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const { SimpleWebSocketServer } = require('./lib/ws');
@@ -381,11 +382,31 @@ function createVampirServer() {
     }
   }
 
+  // Keep-alive self-ping for Render.com Free plan (prevents 15-min idle sleep)
+  const keepAliveBase = (process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/+$/, '');
+  const keepAliveInterval = keepAliveBase
+    ? setInterval(() => {
+        try {
+          const target = `${keepAliveBase}/health`;
+          const client = target.startsWith('https:') ? https : http;
+          const req = client.get(target, { timeout: 10000 }, (res) => {
+            res.resume();
+          });
+          req.on('error', () => {});
+          req.on('timeout', () => req.destroy());
+        } catch (_) {}
+      }, 10 * 60 * 1000)
+    : null;
+  if (keepAliveInterval && typeof keepAliveInterval.unref === 'function') {
+    keepAliveInterval.unref();
+  }
+
   pushLog('server', 'Vampir sunucusu hazır ve dinlemede.');
 
   server.on('close', () => {
     clearInterval(cleanupInterval);
     clearInterval(statsInterval);
+    if (keepAliveInterval) clearInterval(keepAliveInterval);
     for (const w of watchers) w.close();
     for (const res of sseClients) res.end();
     sseClients.clear();
@@ -399,8 +420,11 @@ function createVampirServer() {
 if (require.main === module) {
   const PORT = Number(process.env.PORT) || 3000;
   const { server } = createVampirServer();
-  server.listen(PORT, () => {
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`Vampir sunucusu calisiyor: http://localhost:${PORT}`);
+    if (process.env.RENDER_EXTERNAL_URL || process.env.KEEP_ALIVE_URL) {
+      console.log(`Keep-alive aktif: ${process.env.KEEP_ALIVE_URL || process.env.RENDER_EXTERNAL_URL}/health (10dk)`);
+    }
   });
 }
 

@@ -4,14 +4,17 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
-- [ ] **Herkese Görünür Gece Olayı Gizliliği (Teyit Bekliyor):**
-  - Ses kaydının ilk kısmı kesildiği için *"o kişi isterse paylaşsın, diğer kullanıcılara direkt söylemeyelim"* dediğin olayın hangisi olduğunu teyit et:
-    - Muhtemel aday: **`+1 kişi Doktor tarafından kurtarıldı`** (`morning_bam` / `morning_safe` alt yazısı + `Dün Gece Özeti` yeşil `💚 +1 kurtarıldı` rozeti)
-    - Veya başka bir olay mı? (Örn. `Büyücü/Kalkan korudu` veya `Polis engelledi` zaten şu an herkese gösterilmiyor, sadece kişiye özel.)
+- *(Şu an bekleyen madde yok — tüm notlar tamamlandı ve Render.com yayında!)*
 
 ---
 
 ## ✅ Son Tamamlananlar (Referans)
+
+### 🔒 Doktor Kurtarma Bilgisi Gizliliği (Tamamlandı & Doğrulandı)
+- [x] **Doktor Kurtarma Bilgisini Herkesten Gizleme (`lib/gameEngine.js`, `public/app.js`, `test/e2e.test.js`):**
+  - `lastMorningSummary` içinden `savedIds` ve `savedCount` tamamen kaldırıldı (WebSocket JSON'dan bile sızmıyor).
+  - Sabah raporu (`morning_safe` / `morning_bam`) alt yazılarındaki `+X kişi Doktor tarafından kurtarıldı`, gündüz `Dün Gece Özeti`'ndeki `💚 +X kurtarıldı` rozeti ve köy kartı üzerindeki yeşil `+ Kurtarıldı` (`fx-saved`) parlaması kaldırıldı.
+  - Kurtarılan oyuncu (`saved_doctor`) ve Doktor (`doctor_heal`) kendi gizli ekranlarından/notlarından bilgiyi almaya devam ediyor; isterlerse sözlü paylaşabilirler.
 
 ### 🛠️ Bağlantı Koptu, iOS Ses, Cızırtısız Ses Motoru & Takım Renkli Ölüm/İnfaz (Tamamlandı & Doğrulandı)
 - [x] **Lobide Takılı Kalan "Bağlantı Koptu" Uyarısı (`server.js`):** Eski soket (`ws1`) yeniden bağlanmadan sonra kapanınca `detachSocket` oyuncunun yeni aktif soketini (`ws2`) kontrol etmeden `connected: false` yapıyordu. Artık oyuncunun aktif soketi varken asla `"Bağlantı Koptu"` olmuyor; `HOST CONNECTED AFTER OLD SOCKET DROP: true` testiyle doğrulandı.

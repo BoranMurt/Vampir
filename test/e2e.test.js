@@ -84,8 +84,10 @@ async function testUnitEngine() {
   assert.strictEqual(gozcu.alive, true, 'Doctor must save Gozcu from Vampire');
   assert.strictEqual(surv.shieldsLeft, 1, 'Survivor shield count must persist and decrement to 1');
   assert.strictEqual(room.lastMorningSummary.deaths.length, 0);
-  assert(room.lastMorningSummary.savedIds.includes(gozcu.id), 'savedIds must include Doctor-saved player');
+  assert.strictEqual(room.lastMorningSummary.savedIds, undefined, 'savedIds must NOT be exposed publicly');
+  assert.strictEqual(room.lastMorningSummary.savedCount, undefined, 'savedCount must NOT be exposed publicly');
   assert.strictEqual(gozcu.lastPersonalEvent?.kind, 'saved_doctor', 'Saved player must receive saved_doctor personal event');
+  assert.strictEqual(doc.lastPersonalEvent?.kind, 'doctor_heal', 'Doctor must receive doctor_heal personal event');
   assert.strictEqual(deli.lastPersonalEvent?.kind, 'blocked_police', 'Blocked player must receive blocked_police personal event');
 
   // Day 1: Everyone votes out Vampir -> Good (+ Survivor) wins!

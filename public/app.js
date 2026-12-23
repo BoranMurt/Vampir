@@ -490,7 +490,6 @@
     // Helper to enqueue the shared Suspense -> BAM! Morning Reveal (used for BOTH normal Day AND Final Night before Victory!)
     const enqueueMorningReveal = (revealMs) => {
       const deaths = state.lastMorningSummary?.deaths || [];
-      const savedCount = state.lastMorningSummary?.savedCount || 0;
 
       cinematicQueue.push({
         mode: 'suspense',
@@ -507,9 +506,7 @@
           art: 'day',
           kicker: `${state.round}. GÜN — ŞAFAK`,
           title: 'BU GECE KİMSE ÖLMEDİ!',
-          sub: savedCount > 0
-            ? `Doktor ${savedCount} kişiyi son anda hayata döndürdü!`
-            : 'Köy bu geceyi kayıpsız atlattı!',
+          sub: 'Köy bu geceyi kayıpsız atlattı!',
           durationMs: revealMs
         });
       } else if (deaths.length === 1) {
@@ -529,7 +526,7 @@
           singleRoleTeam: dTeam,
           singleRoleText: roleText,
           singleRoleUnknown: Boolean(d.roleUnknown),
-          sub: savedCount > 0 ? `+${savedCount} kişi Doktor tarafından kurtarıldı.` : '',
+          sub: '',
           durationMs: revealMs
         });
       } else {
@@ -539,7 +536,7 @@
           kicker: `${state.round}. GÜN — GECE KAYIPLARI`,
           title: `${deaths.length} KİŞİ ÖLDÜ!`,
           deathsList: deaths,
-          sub: savedCount > 0 ? `+${savedCount} kişi Doktor tarafından kurtarıldı.` : '',
+          sub: '',
           durationMs: revealMs
         });
       }
@@ -1388,9 +1385,6 @@
           );
         });
       }
-      if (m.savedCount > 0) {
-        summaryBadges.push(`<span class="ns-chip ns-chip-heal">💚 +${m.savedCount} kurtarıldı</span>`);
-      }
     } else if (s.lastDaySummary && s.phase === 'night') {
       stripHeading = '⚖️ Son Konsey';
       const d = s.lastDaySummary;
@@ -1610,11 +1604,6 @@
       }
     }
 
-    const morningSavedIds = new Set(
-      (s.phase === 'day' || s.phase === 'ended') && s.lastMorningSummary?.round === s.round
-        ? s.lastMorningSummary.savedIds || []
-        : []
-    );
     const morningDeathMap = new Map();
     if ((s.phase === 'day' || s.phase === 'ended') && s.lastMorningSummary?.round === s.round) {
       for (const d of s.lastMorningSummary.deaths || []) morningDeathMap.set(d.id, d);
@@ -1670,11 +1659,6 @@
         if (!fxBadgeHtml && me?.roleId === 'bombaci' && (me.plantedBombs || []).includes(p.id) && p.alive) {
           fxClasses.push('fx-bombed');
           fxBadgeHtml = `<span class="card-fx-badge">💣 Bombalı</span>`;
-        }
-
-        if (!fxBadgeHtml && morningSavedIds.has(p.id) && p.alive) {
-          fxClasses.push('fx-saved');
-          fxBadgeHtml = `<span class="card-fx-badge">+ Kurtarıldı</span>`;
         }
 
         if (morningDeathMap.has(p.id) && phaseChanged) {

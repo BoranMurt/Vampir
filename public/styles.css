@@ -2230,9 +2230,9 @@ body[data-phase="night"] .compact-status-strip {
 }
 
 .house-role-frame {
-  width: 78px;
-  height: 78px;
-  border-radius: 14px;
+  width: 90px;
+  height: 90px;
+  border-radius: 16px;
   overflow: hidden;
   border: 2px solid var(--border-strong);
   flex-shrink: 0;
@@ -2497,12 +2497,12 @@ body[data-phase="night"] .compact-status-strip {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 14px 11px;
+  padding: 10px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 7px;
+  gap: 5px;
   transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.2s ease, background-color 0.18s ease;
 }
 
@@ -2661,24 +2661,25 @@ body[data-phase="night"] .compact-status-strip {
 }
 
 .house-avatar {
-  width: 48px;
-  height: 48px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 1.12rem;
-  font-weight: 700;
+  font-size: 1.7rem;
+  font-weight: 800;
   color: #fff;
   position: relative;
 }
 
 .house-name {
   font-weight: 700;
-  font-size: 0.93rem;
+  font-size: 0.84rem;
   max-width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  line-height: 1.2;
 }
 
 .house-meta {
@@ -3098,18 +3099,24 @@ body[data-phase="night"] .compact-status-strip {
   }
 
   .house-card {
-    padding: 10px 7px;
-    gap: 5px;
+    padding: 8px 6px;
+    gap: 4px;
   }
 
   .house-avatar {
-    width: 38px;
-    height: 38px;
-    font-size: 0.94rem;
+    width: 74px;
+    height: 74px;
+    font-size: 1.48rem;
+  }
+
+  .house-avatar.has-photo,
+  .house-role-frame {
+    width: 80px;
+    height: 80px;
   }
 
   .house-name {
-    font-size: 0.88rem;
+    font-size: 0.8rem;
   }
 
   /* Move action bar to thumb-friendly sticky dock on mobile */
@@ -3769,10 +3776,12 @@ button.avatar-dot.is-self-editable .avatar-photo-img {
 }
 
 .house-avatar.has-photo {
+  width: 90px;
+  height: 90px;
   overflow: visible;
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.24);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  border: 2px solid rgba(251, 191, 36, 0.42);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.46);
 }
 
 .house-avatar.has-photo.is-dead-photo {
@@ -3785,18 +3794,93 @@ button.avatar-dot.is-self-editable .avatar-photo-img {
 
 .dead-avatar-skull {
   position: absolute;
-  right: -5px;
+  right: -4px;
   bottom: -4px;
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: rgba(12, 10, 16, 0.94);
-  border: 1px solid rgba(239, 68, 68, 0.75);
-  font-size: 12px;
+  border: 1.5px solid rgba(239, 68, 68, 0.78);
+  font-size: 13px;
   display: grid;
   place-items: center;
   line-height: 1;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+/* Ana Sayfa Profil Fotoğrafı Seçim Satırı */
+.landing-avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(16, 15, 25, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.24);
+  margin-bottom: 2px;
+}
+
+.landing-avatar-btn {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  padding: 0;
+  border: 2px solid rgba(251, 191, 36, 0.65);
+  background: linear-gradient(145deg, #2b1420, #161826);
+  color: #fde68a;
+  font-weight: 800;
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: visible;
+  box-shadow: 0 4px 16px rgba(220, 38, 69, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.landing-avatar-btn:hover,
+.landing-avatar-btn:active {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(251, 191, 36, 0.35);
+}
+
+.landing-avatar-btn .avatar-photo-img {
+  border-radius: 50%;
+}
+
+.landing-cam-badge {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  right: -3px;
+  bottom: -3px;
+}
+
+.landing-avatar-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.landing-avatar-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.landing-avatar-label small {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.landing-photo-cta {
+  width: 100%;
+  justify-content: center;
 }
 
 /* Gotik Fotoğraf Kaynak & Kırpma Modalları */

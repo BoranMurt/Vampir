@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KIZIL GECE — Çok Oyunculu Vampir Köylü</title>
-  <link rel="stylesheet" href="/styles.css?v=4" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
 </head>
 <body data-phase="lobby">
   <div class="atmosphere-art bg-night" aria-hidden="true"></div>
@@ -48,6 +48,18 @@
       </div>
 
       <form id="form-entry" class="entry-form">
+        <div class="landing-avatar-row">
+          <button id="btn-landing-avatar" class="landing-avatar-btn" type="button" title="Profil fotoğrafı ekle veya değiştir" aria-label="Profil fotoğrafı ekle veya değiştir">
+            <img id="landing-avatar-img" class="avatar-photo-img hidden" alt="Profil fotoğrafın" />
+            <span id="landing-avatar-initials" class="landing-avatar-initials">?</span>
+            <span class="avatar-cam-badge landing-cam-badge" aria-hidden="true">📷</span>
+          </button>
+          <div class="landing-avatar-meta">
+            <span class="landing-avatar-label">Profil Fotoğrafı <small>(İsteğe bağlı)</small></span>
+            <button id="btn-landing-photo-cta" class="btn btn-secondary btn-sm landing-photo-cta" type="button">📷 Fotoğraf Ekle / Çek</button>
+          </div>
+        </div>
+
         <div class="field">
           <label for="input-name">Oyuncu Adın</label>
           <input id="input-name" type="text" maxlength="20" placeholder="Örn: Boran" autocomplete="nickname" required />
@@ -467,6 +479,6 @@
 
   <script src="/sfx.js?v=4"></script>
   <script src="/fx.js?v=4"></script>
-  <script src="/app.js?v=6"></script>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>

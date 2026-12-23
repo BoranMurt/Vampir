@@ -10,6 +10,10 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 📸 Büyük Oyun Kartı Fotoğrafları & Ana Sayfa Fotoğraf Seçimi (Tamamlandı & Doğrulandı)
+- [x] **Oylama & Gece Kartlarında Fotoğrafları Büyütme (`public/styles.css`):** `.house-avatar` mobilde `38px → 74px` (fotoğraflı `80px`), masaüstünde `48px → 84px` (fotoğraflı `90px`) ve `.house-role-frame` `90px` (mobilde `80px`) yapıldı; kart boşluğu ve isim (`0.8rem`) kompaktlaştırılarak fotoğraflar çok daha belirgin ve işlevsel hale getirildi.
+- [x] **Fotoğraf Ekleme Alanını Ana Sayfaya Taşıma (`public/index.html`, `public/app.js`, `server.js`):** Ana sayfadaki giriş formuna `Profil Fotoğrafı` seçme/çekme satırı eklendi (kırpılan fotoğraf `localStorage`'da hatırlanıyor ve `create_room` / `join_room` anında sunucuya gönderilip lobiye anında fotoğrafıyla giriliyor). Lobi oyuncu satırındaki yer kaplayan `📷 Foto` butonu kaldırıldı.
+
 ### 👻 Ölen Oyuncu İzleyici Modu — Tüm Rolleri Görme (Tamamlandı & Doğrulandı)
 - [x] **Ölen Oyuncuların Herkesin Rolünü Görebilmesi (`lib/gameEngine.js`, `public/app.js`, `test/e2e.test.js`):**
   - Ölen oyuncular (`!viewer.alive`) oyun devam ederken artık yaşayan ve ölen **herkesin gerçek rolünü** (Deli'nin kendini ne sandığı dahil ve `Bilinmiyor` kurbanların gerçek rolleriyle birlikte) görebiliyor; kendi kartında da gerçek rolü ve *"İzleyici modundasın: tüm roller açık"* notu görünüyor.

@@ -260,6 +260,9 @@ function createVampirServer() {
 
       const room = new VampirRoom(code, () => broadcastRoom(code));
       const player = room.addPlayer({ name: msg.name });
+      if (msg.photoData) {
+        try { room.setAvatar(player.id, msg.photoData); } catch (_) {}
+      }
       rooms.set(code, room);
       attachSocket(ws, code, player.id);
       pushLog('game', `Oda kuruldu: ${code} (Kurucu: ${player.name})`);
@@ -296,6 +299,9 @@ function createVampirServer() {
       }
 
       const player = room.addPlayer({ name: msg.name });
+      if (msg.photoData) {
+        try { room.setAvatar(player.id, msg.photoData); } catch (_) {}
+      }
       attachSocket(ws, code, player.id);
       pushLog('game', `${player.name} odaya katıldı: ${code}`);
       ws.send({

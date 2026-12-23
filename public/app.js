@@ -758,13 +758,14 @@
     e.preventDefault();
     const name = $('input-name').value.trim();
     if (!name) return showToast('Lütfen bir oyuncu adı gir.');
+    const photoPayload = savedAvatarData || undefined;
 
     if (entryMode === 'create') {
-      send({ type: 'create_room', name });
+      send({ type: 'create_room', name, photoData: photoPayload });
     } else {
       const code = $('input-room-code').value.trim().toUpperCase();
       if (code.length < 4) return showToast('Geçerli bir oda kodu gir.');
-      send({ type: 'join_room', name, roomCode: code });
+      send({ type: 'join_room', name, roomCode: code, photoData: photoPayload });
     }
   });
 
@@ -1030,9 +1031,8 @@
           ? `<button class="avatar-dot is-self-editable ${photoUrl ? 'has-photo' : ''}" style="background:${p.color}" data-open-photo="1" type="button" title="Profil fotoğrafı ekle veya değiştir" aria-label="Profil fotoğrafı ekle veya değiştir">${innerAvatar}<span class="avatar-cam-badge" aria-hidden="true">📷</span></button>`
           : `<div class="avatar-dot ${photoUrl ? 'has-photo' : ''}" style="background:${p.color}">${innerAvatar}</div>`;
 
-        const rightAction = isSelf
-          ? `<button class="btn btn-secondary btn-xs btn-photo-mini" data-open-photo="1" type="button" title="Profil fotoğrafı ekle">${photoUrl ? '📷 Değiştir' : '📷 Foto'}</button>`
-          : isHost
+        const rightAction =
+          !isSelf && isHost
             ? `<button class="btn btn-danger-ghost btn-xs" data-kick-id="${p.id}" type="button">Çıkar</button>`
             : '';
 
@@ -2082,13 +2082,38 @@
     ctx.drawImage(cropState.img, x, y, drawW, drawH);
   }
 
-  function openPhotoSourceModal() {
-    if (!gameState?.me?.id) {
-      showToast('Önce bir odaya katılmalısın.');
-      return;
+  let savedAvatarData = null;
+  try {
+    const rawAv = localStorage.getItem('vampir_saved_avatar');
+    if (rawAv && rawAv.startsWith('data:image/')) savedAvatarData = rawAv;
+  } catch (_) {}
+
+  function syncLandingAvatarUi() {
+    const imgEl = $('landing-avatar-img');
+    const initEl = $('landing-avatar-initials');
+    const ctaEl = $('btn-landing-photo-cta');
+    const nameVal = ($('input-name')?.value || '').trim();
+    if (initEl) initEl.textContent = nameVal ? nameVal.slice(0, 2).toUpperCase() : '?';
+    if (savedAvatarData) {
+      if (imgEl) {
+        imgEl.src = savedAvatarData;
+        imgEl.classList.remove('hidden');
+      }
+      initEl?.classList.add('hidden');
+      if (ctaEl) ctaEl.textContent = '📷 Fotoğrafı Değiştir';
+    } else {
+      if (imgEl) {
+        imgEl.removeAttribute('src');
+        imgEl.classList.add('hidden');
+      }
+      initEl?.classList.remove('hidden');
+      if (ctaEl) ctaEl.textContent = '📷 Fotoğraf Ekle / Çek';
     }
-    const meFull = gameState.players.find((p) => p.id === gameState.me.id);
-    const hasPhoto = Boolean(meFull && meFull.photoVer > 0);
+  }
+
+  function openPhotoSourceModal() {
+    const meFull = gameState?.me?.id ? gameState.players.find((p) => p.id === gameState.me.id) : null;
+    const hasPhoto = Boolean(savedAvatarData || (meFull && meFull.photoVer > 0));
     $('btn-remove-photo')?.classList.toggle('hidden', !hasPhoto);
     $('photo-http-hint')?.classList.toggle('hidden', hasLiveCameraApi());
     $('photo-source-modal')?.classList.remove('hidden');
@@ -2248,26 +2273,33 @@
       openPhotoSourceModal();
     });
 
+    $('btn-landing-avatar')?.addEventListener('click', openPhotoSourceModal);
+    $('btn-landing-photo-cta')?.addEventListener('click', openPhotoSourceModal);
+    $('input-name')?.addEventListener('input', syncLandingAvatarUi);
+    syncLandingAvatarUi();
+
     $('btn-remove-photo')?.addEventListener('click', () => {
-      if (!ws || ws.readyState !== WebSocket.OPEN) {
-        showToast('Sunucu bağlantısı kapalı.');
-        return;
+      savedAvatarData = null;
+      try { localStorage.removeItem('vampir_saved_avatar'); } catch (_) {}
+      syncLandingAvatarUi();
+      if (gameState?.me?.id && ws && ws.readyState === WebSocket.OPEN) {
+        send({ type: 'update_avatar', photoData: null });
       }
-      send({ type: 'update_avatar', photoData: null });
       closePhotoSourceModal();
       showToast('Profil fotoğrafın kaldırıldı.', 'success');
     });
 
     $('btn-save-cropped-photo')?.addEventListener('click', () => {
       if (!cropState.img) return;
-      if (!ws || ws.readyState !== WebSocket.OPEN) {
-        showToast('Sunucu bağlantısı kapalı.');
-        return;
-      }
       const photoData = exportCroppedAvatarDataUrl();
-      send({ type: 'update_avatar', photoData });
+      savedAvatarData = photoData;
+      try { localStorage.setItem('vampir_saved_avatar', photoData); } catch (_) {}
+      syncLandingAvatarUi();
+      if (gameState?.me?.id && ws && ws.readyState === WebSocket.OPEN) {
+        send({ type: 'update_avatar', photoData });
+      }
       closePhotoCropModal();
-      showToast('Profil fotoğrafın güncellendi!', 'success');
+      showToast(gameState?.me?.id ? 'Profil fotoğrafın güncellendi!' : 'Fotoğrafın hazır! Odaya girince otomatik yüklenecek.', 'success');
     });
 
     document.addEventListener('keydown', (e) => {

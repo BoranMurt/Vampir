@@ -1010,6 +1010,7 @@
 
     $('lobby-grid').classList.toggle('guest-mode', !isHost);
     $('guest-lobby-banner').classList.toggle('hidden', isHost);
+    $('guest-how-to-play')?.classList.toggle('hidden', isHost);
     if (!isHost) {
       const readyCount = s.players.filter((p) => p.ready).length;
       $('guest-lobby-summary').textContent =
@@ -1635,10 +1636,16 @@
           : `Oyun: ${votedName}`
         : 'Şüpheliye dokun veya Pas geç';
 
+      const aliveTotal = s.players.filter((p) => p.alive).length;
+      const skipCount = secretVotes
+        ? 0
+        : s.players.filter((p) => p.alive && p.voteTarget === 'skip').length;
+      const skipLabel = secretVotes ? 'Pas' : `Pas (${skipCount}/${aliveTotal})`;
+
       actionConfig = {
         html: `
           <button data-act="vote" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>Oy Ver</button>
-          <button data-act="skip-vote" class="btn btn-secondary btn-sm" type="button">Pas</button>
+          <button data-act="skip-vote" class="btn btn-secondary btn-sm" type="button">${skipLabel}</button>
         `,
         bindings: {
           '[data-act="vote"]': () => {

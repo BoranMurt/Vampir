@@ -127,15 +127,6 @@
             <button id="btn-toggle-ready" class="btn btn-primary" type="button">Hazır</button>
             <button id="btn-open-guide-guest" class="btn btn-secondary" type="button">📖 Rolleri Gör</button>
           </div>
-
-          <div class="how-to-play-card">
-            <h3>Oyun Nasıl İşler?</h3>
-            <ul class="how-to-list">
-              <li><span>🌙</span><div><strong>Gece:</strong> Telefonundan gizli rolünü görürsün; yeteneğini bir oyuncuya uygular ya da pas geçersin.</div></li>
-              <li><span>☀️</span><div><strong>Sabah:</strong> Gece olanlar (saldırılar, kurtarmalar, engellemeler) ekranında efektlerle açıklanır.</div></li>
-              <li><span>⚖️</span><div><strong>Gündüz Konseyi:</strong> Yüz yüze tartışarak kasabadaki Vampir ve gizli tehditleri bulup oylamayla asmaya çalışırsın.</div></li>
-            </ul>
-          </div>
         </div>
 
         <!-- Lobby Chat -->
@@ -146,6 +137,16 @@
             <input id="input-lobby-chat" type="text" maxlength="240" placeholder="Lobiye yaz..." autocomplete="off" />
             <button class="btn btn-secondary btn-sm" type="submit">Gönder</button>
           </form>
+        </div>
+
+        <!-- How to Play (Guest Only — placed below Lobby Chat) -->
+        <div id="guest-how-to-play" class="how-to-play-card hidden" style="margin-top:12px;">
+          <h3>Oyun Nasıl İşler?</h3>
+          <ul class="how-to-list">
+            <li><span>🌙</span><div><strong>Gece:</strong> Telefonundan gizli rolünü görürsün; yeteneğini bir oyuncuya uygular ya da pas geçersin.</div></li>
+            <li><span>☀️</span><div><strong>Sabah:</strong> Gece olanlar (saldırılar, kurtarmalar, engellemeler) ekranında efektlerle açıklanır.</div></li>
+            <li><span>⚖️</span><div><strong>Gündüz Konseyi:</strong> Yüz yüze tartışarak kasabadaki Vampir ve gizli tehditleri bulup oylamayla asmaya çalışırsın.</div></li>
+          </ul>
         </div>
       </div>
 
@@ -482,6 +483,6 @@
 
   <script src="/sfx.js?v=9"></script>
   <script src="/fx.js?v=4"></script>
-  <script src="/app.js?v=10"></script>
+  <script src="/app.js?v=11"></script>
 </body>
 </html>

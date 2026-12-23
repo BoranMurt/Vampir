@@ -10,6 +10,10 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 💬 Oyuncu Lobisi Sohbet Sırası & Canlı `Pas (X/Y)` Sayacı (Tamamlandı)
+- [x] **Oyuncu Lobisi Modül Sırası (`public/index.html`, `public/app.js`):** Misafir oyuncu lobisinde **Lobi Sohbeti** (`.lobby-chat-box`) üst sıraya, **"Oyun Nasıl İşler?"** (`#guest-how-to-play`) bilgi kartı ise sohbetin altına taşındı (`/app.js?v=11`). Kurucu lobisinde bilgi kartı gizli kalıyor.
+- [x] **Gündüz Oylaması `Pas (X/Y)` Canlı Sayacı (`public/app.js`):** Açık oylama açıkken `Pas` butonunun üzerinde anlık **`Pas (pas sayısı / yaşayan oyuncu)`** (örn. `Pas (2/6)`) gösteriliyor; gizli oylamada (`showVotesPublicly === false`) gizlilik korunarak yalnızca `Pas` yazıyor.
+
 ### 🙈 Rol Gizleme Nötr Renk + Lobi Varsayılan Rol Ayarları (Tamamlandı & Doğrulandı)
 - [x] **Rol Gizleme Modunda Takım Rengi Sızıntısı Kapatıldı (`public/app.js`, `public/styles.css`, `public/index.html`):** Göz butonuna basıldığında (`roleHidden === true`) `#my-role-card` üzerindeki `team-good`, `team-bad` ve `team-neutral` sınıfları kaldırılıp nötr koyu/gri `.is-role-hidden` görünümüne geçiliyor; portre çerçevesi, sol kenarlık, parlama ve rozetten hiçbir renk sızmıyor (`/styles.css?v=10`, `/app.js?v=10`).
 - [x] **Varsayılan Lobi & Otomatik Dengele Rol Ayarları (`lib/gameEngine.js`):** Yeni oda açıldığında ve **`Otomatik Dengele`** butonuna basıldığında sabit rollerin tamamı (`Doktor` ve `Deli` dahil) **`0`** olarak geliyor; **`İspiyoncu` dahil 16 rolün tamamı** rastgele havuzlarda seçili başlıyor.

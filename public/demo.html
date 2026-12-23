@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KIZIL GECE — Ses &amp; Sahne Demo Galerisi</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    body.demo-page {
+      min-height: 100dvh;
+      padding-bottom: 42px;
+    }
+
+    .demo-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 12px 32px;
+    }
+
+    .demo-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: rgba(11, 13, 21, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .demo-brand-col {
+      min-width: 0;
+    }
+
+    .demo-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(0.96rem, 4.2vw, 1.24rem);
+      letter-spacing: 0.06em;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .demo-sub {
+      margin: 1px 0 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .demo-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .demo-ambient-card {
+      padding: 14px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      background: linear-gradient(145deg, rgba(30, 20, 42, 0.88), rgba(13, 15, 25, 0.94));
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    .demo-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0 10px;
+    }
+
+    .demo-sec-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      letter-spacing: 0.05em;
+      color: #f8fafc;
+    }
+
+    .demo-sec-note {
+      margin: 0 0 12px;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .ambient-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .demo-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .demo-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 13px;
+      background: rgba(18, 21, 33, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      text-align: left;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .demo-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+
+    .demo-card:active {
+      transform: scale(0.98);
+    }
+
+    .demo-card.is-audio {
+      border-top: 3px solid rgba(245, 158, 11, 0.85);
+      background: linear-gradient(180deg, rgba(180, 83, 9, 0.14), rgba(18, 21, 33, 0.95));
+    }
+
+    .demo-card.is-audio.tone-bad {
+      border-top-color: rgba(239, 68, 68, 0.9);
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.22), rgba(18, 21, 33, 0.95));
+    }
+
+    .demo-card.is-audio.tone-good {
+      border-top-color: rgba(16, 185, 129, 0.88);
+      background: linear-gradient(180deg, rgba(6, 95, 70, 0.2), rgba(18, 21, 33, 0.95));
+    }
+
+    .demo-card.is-silent {
+      border-top: 3px solid rgba(148, 163, 184, 0.45);
+      background: rgba(16, 19, 30, 0.86);
+    }
+
+    .demo-card-top {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .demo-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      background: rgba(8, 10, 18, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .demo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .demo-card-head {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .demo-card-title {
+      font-weight: 700;
+      font-size: 0.87rem;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .demo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .demo-pill.audio {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .demo-pill.silent {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      color: #cbd5e1;
+    }
+
+    .demo-sound-desc {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.38;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .demo-sound-desc strong {
+      color: #fde68a;
+      font-weight: 600;
+    }
+
+    .demo-play-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .demo-play-cta {
+      color: #fda4af;
+      font-weight: 700;
+    }
+
+    .timer-demo-readout {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 13vw, 4rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #fff;
+      text-shadow: 0 0 28px rgba(239, 68, 68, 0.85);
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (max-width: 560px) {
+      .demo-cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .demo-card {
+        padding: 9px;
+      }
+
+      .demo-thumb {
+        width: 38px;
+        height: 38px;
+        font-size: 1.15rem;
+      }
+
+      .demo-card-title {
+        font-size: 0.8rem;
+      }
+
+      .demo-sound-desc {
+        font-size: 0.71rem;
+        padding: 5px 6px;
+      }
+    }
+  </style>
+</head>
+<body class="demo-page" data-phase="lobby">
+  <div class="atmosphere-art bg-night" aria-hidden="true"></div>
+  <div class="atmosphere" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Exact same Full-Screen Dramatic Stage + 60fps Canvas VFX as the live game -->
+  <div id="event-stage" class="event-stage hidden" role="dialog" aria-modal="true" aria-live="assertive">
+    <canvas id="event-fx-canvas" class="event-fx-canvas" aria-hidden="true"></canvas>
+    <div id="event-fx-layer" class="event-fx-layer" aria-hidden="true"></div>
+    <div id="event-stage-card" class="event-stage-card">
+      <div id="event-stamp" class="event-stamp hidden"></div>
+      <div id="event-stage-visual" class="event-stage-visual"></div>
+      <div id="event-stage-kicker" class="event-stage-kicker"></div>
+      <h2 id="event-stage-title" class="event-stage-title"></h2>
+      <div id="event-death-roster" class="event-death-roster hidden"></div>
+      <p id="event-stage-sub" class="event-stage-sub"></p>
+      <div class="event-stage-progress"><div id="event-stage-bar" class="event-stage-bar"></div></div>
+      <button id="btn-dismiss-event" class="btn btn-secondary btn-sm event-dismiss-btn" type="button">Kapat / Geç</button>
+    </div>
+  </div>
+
+  <main class="demo-shell">
+    <header class="demo-topbar">
+      <div class="demo-brand-col">
+        <h1 class="demo-title">🎬 KIZIL GECE · Ses &amp; Sahne Demo</h1>
+        <p class="demo-sub">Her karta dokun: ekran animasyonu + eşleşen ses canlı oynar</p>
+      </div>
+      <div class="demo-top-actions">
+        <button id="btn-demo-sfx-toggle" class="btn btn-secondary btn-sm" type="button">🔊 Ses Açık</button>
+        <a href="/" class="btn btn-ghost btn-sm" style="text-decoration:none;">← Oyun</a>
+      </div>
+    </header>
+
+    <!-- Live Ambient & Background Music Studio Controls -->
+    <section class="demo-ambient-card">
+      <div class="demo-sec-head" style="margin:0 0 6px;">
+        <h2>🎵 Arka Plan Müzikleri &amp; Doğa Ambiyansı</h2>
+        <span id="music-status-pill" class="demo-pill audio">⏹ Beklemede</span>
+      </div>
+      <p class="demo-sec-note" style="margin-bottom:6px;">
+        Ana sayfa, lobi bekleme ve gece aksiyon müziklerini tek tıkla açıp dinleyebilir; baykuş, kuzgun ve sabah kuşu/uzak horoz seslerini anında deneyebilirsin:
+      </p>
+      <div class="ambient-controls">
+        <button id="btn-music-landing" class="btn btn-secondary btn-sm" data-music-btn="landing" type="button">🌬️ Ana Sayfa (Rüzgar + Baykuş)</button>
+        <button id="btn-music-lobby" class="btn btn-secondary btn-sm" data-music-btn="lobby" type="button">🎵 Lobi Bekleme Müziği</button>
+        <button id="btn-music-night" class="btn btn-secondary btn-sm" data-music-btn="night" type="button">🌙 Gece Aksiyon Müziği</button>
+        <button id="btn-music-stop" class="btn btn-ghost btn-sm" type="button">⏹ Durdur</button>
+      </div>
+      <div class="ambient-controls" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);">
+        <button id="btn-owl-test" class="btn btn-secondary btn-xs" type="button">🦉 Baykuş Sesi</button>
+        <button id="btn-raven-test" class="btn btn-secondary btn-xs" type="button">🐦‍⬛ Kuzgun Sesi</button>
+        <button id="btn-morning-birds-test" class="btn btn-secondary btn-xs" type="button">🌅 Sabah Kuşları &amp; Uzak Horoz</button>
+      </div>
+    </section>
+
+    <!-- Section 1: Public Audio-Enabled Cards -->
+    <div class="demo-sec-head">
+      <h2>🔊 Sesli Ortak Ekranlar (Herkeste Eşzamanlı)</h2>
+      <span class="badge">11 Kart</span>
+    </div>
+    <p class="demo-sec-note">
+      Bu ekranlar tüm oyuncuların telefonunda aynı saniyede açılır ve rol bilgisi sızdırmadan gotik ses efektleriyle oynar.
+    </p>
+    <div id="grid-audio-cards" class="demo-cards-grid"></div>
+
+    <!-- Section 2: Intentionally Silent Personal Role Cards -->
+    <div class="demo-sec-head" style="margin-top:26px;">
+      <h2>🔇 Kişisel Rol Ekranları (Rol Gizliliği İçin Sessiz)</h2>
+      <span class="badge">13 Kart</span>
+    </div>
+    <p class="demo-sec-note">
+      Yan yana oynarken telefon sesinden kimsenin rolü belli olmasın diye bu kişisel geri bildirim kartları <strong>bilinçli olarak sessiz</strong> bırakıldı — dokununca tam ekran ComfyUI sahnesi ve animasyonu sessizce oynar.
+    </p>
+    <div id="grid-silent-cards" class="demo-cards-grid"></div>
+  </main>
+
+  <script src="/sfx.js"></script>
+  <script src="/fx.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const sfx = window.VampirSFX ? new window.VampirSFX() : null;
+      const fxEngine = window.VampirFX ? new window.VampirFX($('event-fx-canvas')) : null;
+
+      let ambientOn = false;
+      let queue = [];
+      let runId = 0;
+      let timerHandle = null;
+      let countdownTimers = [];
+
+      const STAGE_ART = {
+        night: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><path d="M10 82 Q50 64 90 82" stroke="rgba(255,255,255,0.22)" stroke-width="2.2" fill="none"/><g class="celestial-rise"><path d="M58 18c-14 1.5-25 13-25 27 0 14 11 26 25 26 6.5 0 12.5-2.2 17-6-13 2.5-24-7-24-20 0-13 10-23 23-23-4.5-3-10-4.5-16-4Z" fill="#ef4444"/><circle cx="24" cy="28" r="2.2" fill="#fde68a"/><circle cx="78" cy="34" r="2.4" fill="#fde68a"/><circle cx="34" cy="48" r="1.6" fill="#e2e8f0"/></g></svg>`,
+        day: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><path d="M10 82 Q50 64 90 82" stroke="rgba(253,230,138,0.4)" stroke-width="2.2" fill="none"/><g class="celestial-rise"><circle cx="50" cy="54" r="20" fill="#f59e0b"/><path d="M50 18v10M22 33l7 7M78 33l-7 7M12 56h10M78 56h10" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></g></svg>`,
+        lynch: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><path d="M22 86V16h48" stroke="#fca5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="lynch-swing"><line x1="64" y1="16" x2="64" y2="44" stroke="#fca5a5" stroke-width="3"/><circle cx="64" cy="56" r="11" stroke="#ef4444" stroke-width="3.2"/></g></svg>`,
+        skull: `<svg class="skull-pulse" viewBox="0 0 100 100" width="92" height="92" fill="none"><path d="M50 14c-19 0-33 13-33 30 0 11 6 20 14 25v11c0 3 2 5 5 5h28c3 0 5-2 5-5V69c8-5 14-14 14-25 0-17-14-30-33-30Z" fill="#f1f5f9" stroke="#ef4444" stroke-width="2.5"/><circle cx="38" cy="46" r="7.5" fill="#090a10"/><circle cx="62" cy="46" r="7.5" fill="#090a10"/><path d="M46 60l4-6 4 6h-8Z" fill="#090a10"/><path d="M39 74v10M50 74v10M61 74v10" stroke="#090a10" stroke-width="3" stroke-linecap="round"/></svg>`,
+        ended_bad: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 14c0 0-24 27-24 44a24 24 0 0 0 48 0C74 41 50 14 50 14Z" fill="#dc2645" stroke="#fda4af" stroke-width="2.5"/></g></svg>`,
+        ended_good: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 12l28 11v21c0 20-12 34-28 42-16-8-28-22-28-42V23l28-11Z" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="3.2"/><path d="M36 50l10 10 19-20" stroke="#fde68a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
+        ended_neutral: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M18 70l8-34 24 18 24-18 8 34H18Z" fill="rgba(245,158,11,0.34)" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="30" r="4.5" fill="#fde68a"/><circle cx="50" cy="22" r="5.5" fill="#fbbf24"/><circle cx="74" cy="30" r="4.5" fill="#fde68a"/><rect x="20" y="74" width="60" height="7" rx="3.5" fill="#f59e0b"/></g></svg>`,
+        no_lynch: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><line x1="50" y1="18" x2="50" y2="78" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/><line x1="30" y1="78" x2="70" y2="78" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="30" x2="80" y2="30" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/><path d="M20 30l-9 22h18l-9-22Z" stroke="#fde68a" stroke-width="2.4" fill="rgba(253,230,138,0.16)"/><path d="M80 30l-9 22h18l-9-22Z" stroke="#fde68a" stroke-width="2.4" fill="rgba(253,230,138,0.16)"/></g></svg>`
+      };
+
+      const AUDIO_CARDS = [
+        {
+          id: 'night',
+          icon: '🌙',
+          tone: 'tone-bad',
+          title: 'Gece Çöküyor',
+          soundText: 'Derin gece yarısı çanı + soğuk rüzgar + cırcır böceği + uzak baykuş',
+          durationText: '4.4 sn',
+          steps: [{ mode: 'night', art: 'night', kicker: '1. GECE', title: 'GECE ÇÖKÜYOR', sub: 'Herkes sadece kendi ekranına baksın ve gizlice hamlesini seçsin.', durationMs: 4400 }]
+        },
+        {
+          id: 'morning_bam',
+          icon: '⚡',
+          tone: 'tone-bad',
+          title: 'Tek Ölüm (Ölen Kişi... BAM!)',
+          soundText: '2.2sn yükselen davul rulosu (trrrrr) → güçlü BAM! zil + bas darbesi',
+          durationText: '7.6 sn',
+          steps: [
+            { mode: 'suspense', art: 'skull', kicker: '1. GÜN — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
+            { mode: 'morning_bam', art: 'skull', kicker: '1. GÜN — GECE HAYATINI KAYBEDEN', title: 'BORAN', singleRoleBadge: 'Büyücü', singleRoleUnknown: false, sub: '', durationMs: 5400 }
+          ]
+        },
+        {
+          id: 'morning_bam_unknown',
+          icon: '❓',
+          tone: 'tone-bad',
+          title: 'Bilinmiyor Ölüm BAM!',
+          soundText: 'Yükselen davul rulosu (trrrrr) → BAM! darbesi (Seri Katil / Hırsız kurbanı)',
+          durationText: '7.6 sn',
+          steps: [
+            { mode: 'suspense', art: 'skull', kicker: '2. GÜN — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
+            { mode: 'morning_bam', art: 'skull', kicker: '2. GÜN — GECE HAYATINI KAYBEDEN', title: 'KEREM', singleRoleBadge: 'Bilinmiyor', singleRoleUnknown: true, sub: '', durationMs: 5400 }
+          ]
+        },
+        {
+          id: 'morning_bam_multi',
+          icon: '💀',
+          tone: 'tone-bad',
+          title: 'Çoklu Ölüm BAM!',
+          soundText: 'Yükselen davul rulosu (trrrrr) → güçlü BAM! darbesi + çoklu kayıp listesi',
+          durationText: '7.6 sn',
+          steps: [
+            { mode: 'suspense', art: 'skull', kicker: '3. GÜN — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
+            {
+              mode: 'morning_bam', art: 'skull', kicker: '3. GÜN — GECE KAYIPLARI', title: '2 KİŞİ ÖLDÜ!',
+              deathsList: [
+                { name: 'Alucard', roleName: 'Gözcü', roleUnknown: false },
+                { name: 'Mina', roleName: 'Bilinmiyor', roleUnknown: true }
+              ],
+              sub: '', durationMs: 5400
+            }
+          ]
+        },
+        {
+          id: 'morning_safe',
+          icon: '☀️',
+          tone: 'tone-good',
+          title: 'Bu Gece Kimse Ölmedi (Sabah)',
+          soundText: 'Yükselen davul rulosu (trrrrr) → güneşli sabah kuş cıvıltıları + yumuşak uzak horoz + şafak akoru',
+          durationText: '7.6 sn',
+          steps: [
+            { mode: 'suspense', art: 'skull', kicker: '1. GÜN — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
+            { mode: 'morning_safe', art: 'day', kicker: '1. GÜN — ŞAFAK', title: 'BU GECE KİMSE ÖLMEDİ!', sub: 'Köy bu geceyi kayıpsız atlattı!', durationMs: 5400 }
+          ]
+        },
+        {
+          id: 'lynch',
+          icon: '🪢',
+          tone: 'tone-bad',
+          title: 'Konsey İnfaz (Asıldı)',
+          soundText: 'Ağır infaz düşüş darbesi + derin cenaze çanı',
+          durationText: '4.8 sn',
+          steps: [{ mode: 'lynch', art: 'lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'Kerem ASILDI', sub: 'Gerçek Rolü: Vampir', durationMs: 4800 }]
+        },
+        {
+          id: 'no_lynch',
+          icon: '⚖️',
+          tone: '',
+          title: 'Konsey: Kimse Asılmadı',
+          soundText: 'Dengeli iki tonlu konsey terazi çanı',
+          durationText: '4.8 sn',
+          steps: [{ mode: 'day', art: 'no_lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'KİMSE ASILMADI', sub: 'Oylar eşit çıktı — kimse asılmadı, gece başlıyor.', durationMs: 4800 }]
+        },
+        {
+          id: 'timer_demo',
+          icon: '⏱️',
+          tone: 'tone-bad',
+          title: 'Son 5sn Tik-Tak & Süre Bitti',
+          soundText: '5-4-3-2-1 gotik saat tik-tak (son 3sn bas vurgulu) → 00:00 gong çanı',
+          durationText: '6.2 sn',
+          isTimerDemo: true
+        },
+        {
+          id: 'win_good',
+          icon: '🛡️',
+          tone: 'tone-good',
+          title: 'Zafer: İyiler Kazandı',
+          soundText: 'Coşkulu, pozitif altın arp arpeji + parlak zafer akoru',
+          durationText: '5.2 sn',
+          steps: [{ mode: 'saved_doctor', art: 'ended_good', winTeam: 'good', kicker: 'OYUN SONA ERDİ', title: 'Masumlar (Köy) Kazandı!', sub: 'Tüm karanlık tehditler köyden temizlendi.', durationMs: 5200 }]
+        },
+        {
+          id: 'win_bad',
+          icon: '🩸',
+          tone: 'tone-bad',
+          title: 'Zafer: Kötüler Kazandı',
+          soundText: 'Karanlık gotik katedral orgu + derin kızıl bas + cenaze çanı',
+          durationText: '5.2 sn',
+          steps: [{ mode: 'ended', art: 'ended_bad', winTeam: 'bad', kicker: 'OYUN SONA ERDİ', title: 'Kötüler (Vampirler) Kazandı!', sub: 'Kötü takım köyde sayısal üstünlüğü ele geçirdi.', durationMs: 5200 }]
+        },
+        {
+          id: 'win_sk',
+          icon: '👑',
+          tone: '',
+          title: 'Zafer: Tarafsız (Son Tur + SK)',
+          soundText: 'Yükselen davul rulosu → BAM! ölüm açıklaması → gizemli/dramatik yalnız taç tınısı',
+          durationText: '11.8 sn',
+          steps: [
+            { mode: 'suspense', art: 'skull', kicker: 'SON GECE — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
+            { mode: 'morning_bam', art: 'skull', kicker: 'SON GECE — HAYATINI KAYBEDEN', title: 'BORAN', singleRoleBadge: 'Bilinmiyor', singleRoleUnknown: true, sub: '', durationMs: 4400 },
+            { mode: 'day', art: 'ended_neutral', winTeam: 'neutral', kicker: 'OYUN SONA ERDİ', title: 'Seri Katil Kazandı!', sub: 'Seri Katil tüm rakiplerini ortadan kaldırdı.', durationMs: 5200 }
+          ]
+        }
+      ];
+
+      const SILENT_CARDS = [
+        { id: 'police_arrest', thumb: '/assets/scenes/police_arrest.png?v=1', title: 'Polis: Engelledi', steps: [{ mode: 'police_arrest', scene: 'police_arrest', kicker: 'POLİS RAPORU', title: 'EVDEN ÇIKMAYA ÇALIŞTI!', sub: 'Kerem gece evinden çıkmaya çalıştı ama sen onu engelledin!', durationMs: 5000 }] },
+        { id: 'police_quiet', thumb: '/assets/scenes/police_quiet.png?v=1', title: 'Polis: Boş Kapı', steps: [{ mode: 'police_quiet', scene: 'police_quiet', kicker: 'POLİS RAPORU', title: 'EVDEN ÇIKMADI', sub: 'Kerem gece boyunca evinden dışarı çıkmaya çalışmadı.', durationMs: 5000 }] },
+        { id: 'doctor_heal', thumb: '/assets/scenes/doctor_heal.png?v=1', title: 'Doktor: Kurtardı', steps: [{ mode: 'doctor_heal', scene: 'doctor_heal', kicker: 'DOKTOR RAPORU', title: 'HAYATA DÖNDÜRDÜN!', sub: 'Mina ağır yaralıydı — yaralarını sarıp onu kurtardın!', durationMs: 5000 }] },
+        { id: 'doctor_tea', thumb: '/assets/scenes/doctor_tea.png?v=1', title: 'Doktor: Çay İçti', steps: [{ mode: 'doctor_tea', scene: 'doctor_tea', kicker: 'DOKTOR RAPORU', title: 'ÇAY İÇİP DÖNDÜN', sub: 'Mina için müdahale gerekmedi — sakin bir çay içip döndün.', durationMs: 5000 }] },
+        { id: 'wizard_cast', thumb: '/assets/roles/buyucu.png?v=3', title: 'Büyücü: Büyü Yapıldı', steps: [{ mode: 'wizard_cast', roleId: 'buyucu', kicker: 'BÜYÜCÜ RAPORU', title: 'BÜYÜ YAPILDI', sub: 'Boran üzerine gece koruma kalkanı kuruldu.', durationMs: 5000 }] },
+        { id: 'avci_pos', thumb: '/assets/roles/vampir.png?v=3', title: 'Avcı: Vampir!', steps: [{ mode: 'intel_positive', roleId: 'vampir', kicker: 'AVCI SORGUSU', title: 'VAMPİR / KÖTÜ!', sub: 'Kerem üzerinde karanlık Vampir/Hain izi tespit edildi!', durationMs: 5000 }] },
+        { id: 'avci_neg', thumb: '/assets/roles/avci.png?v=3', title: 'Avcı: Temiz', steps: [{ mode: 'intel_negative', roleId: 'avci', kicker: 'AVCI SORGUSU', title: 'VAMPİR DEĞİL', sub: 'Mina temiz — Kötü takımdan değil.', durationMs: 5000 }] },
+        { id: 'thief_ok', thumb: '/assets/roles/doktor.png?v=3', title: 'Hırsız: Yeni Rol', steps: [{ mode: 'role_stolen', roleId: 'doktor', kicker: 'HIRSIZLIK BAŞARILI', title: 'YENİ ROLÜN: DOKTOR', sub: 'Mina rolünü çaldın! Artık yeni rolün: Doktor.', durationMs: 5000 }] },
+        { id: 'thief_fail', thumb: '/assets/scenes/thief_fail.png?v=1', title: 'Hırsız: Başarısız', steps: [{ mode: 'thief_fail', scene: 'thief_fail', kicker: 'HIRSIZLIK BAŞARISIZ', title: 'ROL ÇALINAMADI', sub: 'Alucard korunuyordu! Rolünü çalamadın ama hakkın boşa gitmedi.', durationMs: 5000 }] },
+        { id: 'attack_strike', thumb: '/assets/scenes/attack_strike.png?v=1', title: 'Saldırı Düzenlendi', steps: [{ mode: 'attack_strike', scene: 'attack_strike', kicker: 'GECE SALDIRISI', title: 'SALDIRI DÜZENLENDİ', sub: 'Karanlıkta Alucard hedefine saldırdın.', durationMs: 5000 }] },
+        { id: 'survivor_shield', thumb: '/assets/scenes/survivor_shield.png?v=1', title: 'Survivor: Kalkan', steps: [{ mode: 'survivor_shield', scene: 'survivor_shield', kicker: 'SURVİVOR KALKANI', title: 'KALKAN KULLANILDI', sub: 'Kalkanını kuşanıp kendini korumaya aldın. Kalan kalkan: 1.', durationMs: 5000 }] },
+        {
+          id: 'revive_combo',
+          thumb: '/assets/scenes/doctor_heal.png?v=1',
+          title: 'Ölüp Dirilme (2 Adım)',
+          steps: [
+            { mode: 'died_murder', art: 'skull', kicker: 'GECE SALDIRISI', title: 'AĞIR DARBE ALDIN...', sub: 'Karanlıkta saldırıya uğradın ve yere yığıldın...', durationMs: 2200 },
+            { mode: 'saved_doctor', scene: 'doctor_heal', roleId: 'doktor', kicker: 'DOKTOR MÜDAHALESİ', title: 'AMA KURTARILDIN!', sub: 'Gece ağır saldırıya uğradın ama Doktor seni son anda hayata döndürdü!', durationMs: 3200 }
+          ]
+        },
+        { id: 'died_bomb', icon: '💣', title: 'Bomba Patladı', steps: [{ mode: 'died_bomb', art: 'skull', kicker: 'BOMBALI PATLAMA', title: 'PATLAMA!', sub: 'Evine yerleştirilen dinamit gece yarısı infilak etti!', durationMs: 5000 }] }
+      ];
+
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function clearStage() {
+        runId += 1;
+        if (timerHandle) { clearTimeout(timerHandle); timerHandle = null; }
+        countdownTimers.forEach((h) => clearTimeout(h));
+        countdownTimers = [];
+        queue = [];
+        if (fxEngine) fxEngine.stop();
+        $('event-stage-card').classList.remove('card-swapping');
+        $('event-stage').classList.remove('is-exiting');
+        $('event-stage').classList.add('hidden');
+      }
+
+      function closeCurrent(expectedRun) {
+        if (expectedRun !== runId) return;
+        if (timerHandle) { clearTimeout(timerHandle); timerHandle = null; }
+        const stage = $('event-stage');
+        const card = $('event-stage-card');
+        if (queue.length > 0) {
+          const next = queue.shift();
+          card.classList.add('card-swapping');
+          timerHandle = setTimeout(() => {
+            if (expectedRun !== runId) return;
+            card.classList.remove('card-swapping');
+            showItem(next);
+          }, 320);
+        } else {
+          stage.classList.add('is-exiting');
+          timerHandle = setTimeout(() => {
+            if (expectedRun !== runId) return;
+            if (fxEngine) fxEngine.stop();
+            stage.classList.remove('is-exiting');
+            stage.classList.add('hidden');
+          }, 380);
+        }
+      }
+
+      function showItem(item) {
+        const myRun = runId;
+        const stage = $('event-stage');
+        const card = $('event-stage-card');
+        const stampEl = $('event-stamp');
+        const visualEl = $('event-stage-visual');
+        const rosterEl = $('event-death-roster');
+        const barEl = $('event-stage-bar');
+
+        const shouldShake = ['died_murder', 'died_bomb', 'blocked_police', 'lynch', 'morning_bam', 'attack_strike'].includes(item.mode);
+        stage.className = `event-stage mode-${item.mode}${shouldShake ? ' shake-impact' : ''}`;
+        card.classList.remove('card-swapping');
+        $('event-stage-kicker').textContent = item.kicker || '';
+        $('event-stage-title').textContent = item.title || '';
+        $('event-stage-sub').textContent = item.sub || '';
+
+        if (Array.isArray(item.deathsList) && item.deathsList.length > 1) {
+          rosterEl.innerHTML = item.deathsList
+            .map((d) => `<div class="death-reveal-row"><span class="death-reveal-name">${escapeHtml(d.name)}</span><span class="death-reveal-role ${d.roleUnknown ? 'is-unknown' : ''}">${escapeHtml(d.roleName)}</span></div>`)
+            .join('');
+          rosterEl.classList.remove('hidden');
+        } else if (item.singleRoleBadge) {
+          rosterEl.innerHTML = `<span class="event-single-role ${item.singleRoleUnknown ? 'is-unknown' : ''}">${escapeHtml(item.singleRoleBadge)}</span>`;
+          rosterEl.classList.remove('hidden');
+        } else {
+          rosterEl.innerHTML = '';
+          rosterEl.classList.add('hidden');
+        }
+
+        const stampMap = {
+          died_murder: 'KATLEDİLDİ', died_bomb: 'PATLADI', lynch: 'İNFAZ',
+          police_arrest: 'ENGELLENDİ', saved_doctor: 'KURTARILDI', doctor_heal: 'KURTARILDI',
+          survivor_shield: 'KALKAN', thief_fail: 'BAŞARISIZ', intel_positive: 'VAMPİR!', morning_bam: 'KAYIP'
+        };
+        if (stampMap[item.mode]) {
+          stampEl.textContent = stampMap[item.mode];
+          stampEl.classList.remove('hidden');
+        } else {
+          stampEl.classList.add('hidden');
+        }
+
+        card.style.animation = 'none';
+        void card.offsetWidth;
+        card.style.animation = '';
+
+        const fxModeMap = {
+          police_arrest: 'blocked_police', police_quiet: 'night', doctor_heal: 'saved_doctor',
+          doctor_tea: 'day', morning_safe: 'day', morning_bam: 'died_murder',
+          suspense: 'night', attack_strike: 'died_murder', thief_fail: 'protected_shield',
+          wizard_cast: 'protected_shield', survivor_shield: 'protected_shield', intel_negative: 'day'
+        };
+        if (fxEngine) fxEngine.start(fxModeMap[item.mode] || item.mode);
+        if (sfx) sfx.playMode(item.mode, item);
+
+        visualEl.innerHTML = '';
+        visualEl.classList.toggle('is-scene', Boolean(item.scene));
+        if (item.customHtml) {
+          visualEl.innerHTML = item.customHtml;
+        } else if (item.scene) {
+          visualEl.innerHTML = `<img src="/assets/scenes/${item.scene}.png?v=1" alt="" />`;
+        } else if (item.roleId) {
+          visualEl.innerHTML = `<img src="/assets/roles/${item.roleId}.png?v=3" alt="" />`;
+        } else {
+          visualEl.innerHTML = STAGE_ART[item.art || item.mode] || STAGE_ART.ended_bad;
+        }
+
+        const durationMs = item.durationMs || 4800;
+        barEl.style.transition = 'none';
+        barEl.style.transform = 'scaleX(1)';
+        stage.classList.remove('hidden');
+        void barEl.offsetWidth;
+        barEl.style.transition = `transform ${durationMs}ms linear`;
+        barEl.style.transform = 'scaleX(0)';
+
+        timerHandle = setTimeout(() => closeCurrent(myRun), durationMs);
+      }
+
+      function playTimerCountdownDemo() {
+        clearStage();
+        const myRun = runId;
+        showItem({
+          mode: 'night',
+          silent: true,
+          customHtml: '<div id="live-timer-readout" class="timer-demo-readout">00:05</div>',
+          kicker: 'GECE / GÜNDÜZ GERİ SAYIM ÖNİZLEMESİ',
+          title: 'SON SANİYELER',
+          sub: 'Son 10 saniyede tik-tak, son 3 saniyede bas vurgusu, 00:00\'da süre bitti çanı çalar.',
+          durationMs: 6400
+        });
+        [5, 4, 3, 2, 1].forEach((sec, idx) => {
+          const h = setTimeout(() => {
+            if (myRun !== runId) return;
+            const el = $('live-timer-readout');
+            if (el) el.textContent = `00:0${sec}`;
+            if (sfx) sfx.playTimerTick(sec);
+          }, idx * 1000);
+          countdownTimers.push(h);
+        });
+        const endH = setTimeout(() => {
+          if (myRun !== runId) return;
+          const el = $('live-timer-readout');
+          if (el) el.textContent = '00:00';
+          $('event-stage-title').textContent = 'SÜRE DOLDU!';
+          if (sfx) sfx.playTimerEnd();
+        }, 5000);
+        countdownTimers.push(endH);
+      }
+
+      function playCard(card) {
+        if (sfx) sfx.unlock();
+        if (card.isTimerDemo) return playTimerCountdownDemo();
+        clearStage();
+        queue = card.steps.slice(1);
+        showItem(card.steps[0]);
+      }
+
+      // Render Section 1 (Audio-Enabled Cards)
+      $('grid-audio-cards').innerHTML = AUDIO_CARDS.map((c) => `
+        <button type="button" class="demo-card is-audio ${c.tone || ''}" data-audio-card="${c.id}">
+          <div class="demo-card-top">
+            <div class="demo-thumb">${c.icon}</div>
+            <div class="demo-card-head">
+              <div class="demo-card-title">${escapeHtml(c.title)}</div>
+              <span class="demo-pill audio">🔊 Sesli · ${c.durationText}</span>
+            </div>
+          </div>
+          <div class="demo-sound-desc"><strong>Ses:</strong> ${escapeHtml(c.soundText)}</div>
+          <div class="demo-play-row"><span>Ortak ekran</span><span class="demo-play-cta">▶ Oynat</span></div>
+        </button>
+      `).join('');
+
+      // Render Section 2 (Silent Role Cards)
+      $('grid-silent-cards').innerHTML = SILENT_CARDS.map((c) => `
+        <button type="button" class="demo-card is-silent" data-silent-card="${c.id}">
+          <div class="demo-card-top">
+            <div class="demo-thumb">${c.thumb ? `<img src="${c.thumb}" alt="" />` : c.icon}</div>
+            <div class="demo-card-head">
+              <div class="demo-card-title">${escapeHtml(c.title)}</div>
+              <span class="demo-pill silent">🔇 Sessiz</span>
+            </div>
+          </div>
+          <div class="demo-play-row"><span>Kişisel sahne</span><span class="demo-play-cta">▶ İzle</span></div>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('[data-audio-card]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = AUDIO_CARDS.find((x) => x.id === btn.dataset.audioCard);
+          if (found) playCard(found);
+        });
+      });
+
+      document.querySelectorAll('[data-silent-card]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const found = SILENT_CARDS.find((x) => x.id === btn.dataset.silentCard);
+          if (found) playCard(found);
+        });
+      });
+
+      $('btn-dismiss-event').addEventListener('click', () => closeCurrent(runId));
+
+      function syncMuteUi() {
+        const muted = sfx ? sfx.isMuted() : true;
+        const mode = sfx ? sfx.getMusicMode() : 'none';
+        const btn = $('btn-demo-sfx-toggle');
+        btn.textContent = muted ? '🔇 Sessiz' : '🔊 Ses Açık';
+        btn.classList.toggle('is-muted', muted);
+
+        const modeLabels = {
+          none: '⏹ Beklemede',
+          landing: '🌬️ Ana Sayfa Çalıyor',
+          lobby: '🎵 Lobi Müziği Çalıyor',
+          night: '🌙 Gece Müziği Çalıyor'
+        };
+        $('music-status-pill').textContent = muted ? '🔇 Sessizde' : (modeLabels[mode] || '⏹ Beklemede');
+        document.querySelectorAll('[data-music-btn]').forEach((b) => {
+          const active = !muted && b.dataset.musicBtn === mode;
+          b.classList.toggle('btn-primary', active);
+          b.classList.toggle('btn-secondary', !active);
+        });
+      }
+
+      $('btn-demo-sfx-toggle').addEventListener('click', () => {
+        if (sfx) sfx.toggleMute();
+      });
+
+      document.querySelectorAll('[data-music-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!sfx) return;
+          if (sfx.isMuted()) sfx.setMuted(false);
+          sfx.unlock();
+          const target = btn.dataset.musicBtn;
+          sfx.setMusicMode(sfx.getMusicMode() === target ? 'none' : target);
+        });
+      });
+
+      $('btn-music-stop').addEventListener('click', () => {
+        if (sfx) sfx.setMusicMode('none');
+      });
+
+      $('btn-owl-test').addEventListener('click', () => {
+        if (!sfx) return;
+        if (sfx.isMuted()) sfx.setMuted(false);
+        sfx.unlock();
+        sfx.playOwlPreview();
+      });
+
+      $('btn-raven-test').addEventListener('click', () => {
+        if (!sfx) return;
+        if (sfx.isMuted()) sfx.setMuted(false);
+        sfx.unlock();
+        sfx.playRavenPreview();
+      });
+
+      $('btn-morning-birds-test').addEventListener('click', () => {
+        if (!sfx) return;
+        if (sfx.isMuted()) sfx.setMuted(false);
+        sfx.unlock();
+        sfx.playMorningBirds();
+      });
+
+      if (sfx) sfx.onChange(syncMuteUi);
+      syncMuteUi();
+    })();
+  </script>
+</body>
+</html>

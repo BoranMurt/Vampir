@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAMPİR — Canlı Durum &amp; Log Monitörü</title>
+  <style>
+    :root {
+      --bg: #08090e;
+      --panel: #11131d;
+      --card: #171a27;
+      --border: rgba(255,255,255,0.1);
+      --text: #eef1f8;
+      --muted: #94a3b8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --info: #38bdf8;
+      --file: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+    .pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+      animation: pulse 1.6s infinite;
+    }
+    .pulse.offline {
+      background: var(--err);
+      box-shadow: 0 0 10px var(--err);
+      animation: none;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pill strong { color: var(--text); }
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+    a.btn, button.btn {
+      text-decoration: none;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    a.btn-primary {
+      background: #dc2645;
+      border-color: rgba(255,255,255,0.15);
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #0c0e16;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--card);
+      color: var(--text);
+      border-color: rgba(255,255,255,0.28);
+    }
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .log-row {
+      display: grid;
+      grid-template-columns: 74px 72px 1fr;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.025);
+      border-left: 3px solid var(--border);
+      align-items: baseline;
+      word-break: break-word;
+    }
+    .log-row.cat-server { border-left-color: var(--ok); }
+    .log-row.cat-game { border-left-color: var(--info); }
+    .log-row.cat-file { border-left-color: var(--file); }
+    .log-row.cat-error { border-left-color: var(--err); background: rgba(239,68,68,0.08); }
+    .ts { color: var(--muted); font-size: 11px; }
+    .cat {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .cat-server .cat { color: var(--ok); }
+    .cat-game .cat { color: var(--info); }
+    .cat-file .cat { color: var(--file); }
+    .cat-error .cat { color: var(--err); }
+    .empty { color: var(--muted); text-align: center; padding: 24px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="status-row">
+      <span id="status-dot" class="pulse"></span>
+      <span id="status-label">SUNUCU ÇALIŞIYOR</span>
+    </div>
+    <div class="stats">
+      <span class="pill">Çalışma: <strong id="stat-uptime">0s</strong></span>
+      <span class="pill">Aktif Oda: <strong id="stat-rooms">0</strong></span>
+      <span class="pill">Bağlı Oyuncu: <strong id="stat-clients">0</strong></span>
+    </div>
+    <div class="actions">
+      <a id="btn-open-game" class="btn btn-primary" href="http://localhost:3000/" target="_blank">Oyunu Aç</a>
+      <button id="btn-clear" class="btn" type="button">Temizle</button>
+    </div>
+  </header>
+
+  <div class="filters">
+    <button class="filter-btn active" data-cat="all" type="button">Tümü</button>
+    <button class="filter-btn" data-cat="file" type="button">Dosya Değişiklikleri</button>
+    <button class="filter-btn" data-cat="game" type="button">Oyun / Oda</button>
+    <button class="filter-btn" data-cat="server" type="button">Sunucu</button>
+    <button class="filter-btn" data-cat="error" type="button">Hatalar</button>
+  </div>
+
+  <main id="log-feed">
+    <div class="empty">Canlı log akışına bağlanılıyor...</div>
+  </main>
+
+  <script>
+    (() => {
+      const feed = document.getElementById('log-feed');
+      const dot = document.getElementById('status-dot');
+      const label = document.getElementById('status-label');
+      const statUptime = document.getElementById('stat-uptime');
+      const statRooms = document.getElementById('stat-rooms');
+      const statClients = document.getElementById('stat-clients');
+
+      let logs = [];
+      let filter = 'all';
+
+      function fmtTime(ts) {
+        const d = new Date(ts);
+        return d.toTimeString().slice(0, 8);
+      }
+
+      function fmtUptime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m > 0 ? `${m}dk ${s}sn` : `${s}sn`;
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      }
+
+      function render() {
+        const visible = filter === 'all' ? logs : logs.filter((l) => l.category === filter);
+        if (visible.length === 0) {
+          feed.innerHTML = '<div class="empty">Henüz bu kategoride kayıt yok.</div>';
+          return;
+        }
+        const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 60;
+        feed.innerHTML = visible
+          .map((l) => `
+            <div class="log-row cat-${esc(l.category)}">
+              <span class="ts">${fmtTime(l.ts)}</span>
+              <span class="cat">${esc(l.category)}</span>
+              <span class="msg">${esc(l.message)}</span>
+            </div>`)
+          .join('');
+        if (nearBottom) feed.scrollTop = feed.scrollHeight;
+      }
+
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filter = btn.dataset.cat;
+          document.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          render();
+        });
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        logs = [];
+        render();
+      });
+
+      function connect() {
+        const base = location.protocol === 'file:' ? 'http://127.0.0.1:3000' : '';
+        document.getElementById('btn-open-game').href = base ? `${base}/` : '/';
+        const es = new EventSource(`${base}/api/monitor/stream`);
+        es.onopen = () => {
+          dot.classList.remove('offline');
+          label.textContent = 'SUNUCU ÇALIŞIYOR (CANLI)';
+        };
+        es.onmessage = (ev) => {
+          const data = JSON.parse(ev.data);
+          if (data.type === 'init') {
+            logs = data.logs || [];
+            updateStats(data.stats);
+            render();
+          } else if (data.type === 'log') {
+            logs.push(data.entry);
+            if (logs.length > 250) logs.shift();
+            if (data.stats) updateStats(data.stats);
+            render();
+          } else if (data.type === 'stats') {
+            updateStats(data.stats);
+          }
+        };
+        es.onerror = () => {
+          dot.classList.add('offline');
+          label.textContent = 'BAĞLANTI KOPTU — YENİDEN DENENİYOR...';
+        };
+      }
+
+      function updateStats(s) {
+        if (!s) return;
+        statUptime.textContent = fmtUptime(s.uptimeSec);
+        statRooms.textContent = s.rooms;
+        statClients.textContent = s.clients;
+      }
+
+      connect();
+    })();
+  </script>
+</body>
+</html>

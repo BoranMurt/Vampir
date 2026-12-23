@@ -1,0 +1,1616 @@
+{
+  "generatedAt": "2026-12-23T17:21:16.538Z",
+  "totalScenarios": 10,
+  "playersPerScenario": 16,
+  "totalAnomalies": 0,
+  "averageRounds": 4.6,
+  "winCounts": {
+    "good": 0,
+    "bad": 10,
+    "neutral": 0,
+    "draw": 0,
+    "timeout": 0
+  },
+  "results": [
+    {
+      "id": 1,
+      "name": "Tüm 16 Rol — Dengeli Büyük Oyun",
+      "mode": "engine",
+      "rounds": 2,
+      "durationMs": 6,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 8,
+      "logLines": 7,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "Ajan01",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan02",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan03",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "avci",
+          "alive": false
+        },
+        {
+          "name": "Ajan04",
+          "role": "kotu_gozcu",
+          "roleName": "Kötü Gözcü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan05",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan06",
+          "role": "bombaci",
+          "roleName": "Bombacı",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan07",
+          "role": "gozcu",
+          "roleName": "Gözcü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan08",
+          "role": "kotu_ispiyoncu",
+          "roleName": "Kötü İspiyoncu",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan09",
+          "role": "ispiyoncu",
+          "roleName": "İspiyoncu",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan10",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan11",
+          "role": "kotu_buyucu",
+          "roleName": "Kötü Büyücü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan12",
+          "role": "hirsiz",
+          "roleName": "Hırsız",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan13",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan14",
+          "role": "kotu_polis",
+          "roleName": "Kötü Polis",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan15",
+          "role": "serikatil",
+          "roleName": "Seri Katil",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan16",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: Ajan05 (Avcı), Ajan06 (Bombacı).",
+        "Gündüz oylaması: Ajan12 (Hırsız) köy kararıyla asıldı (3 oy).",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: Ajan03 (Deli), Ajan04 (Bilinmiyor), Ajan07 (Gözcü), Ajan09 (İspiyoncu), Ajan15 (Seri Katil).",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Kötü Ağırlıklı (5 Kötü vs 9 İyi + 2 Tarafsız)",
+      "mode": "engine",
+      "rounds": 2,
+      "durationMs": 2,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 9,
+      "logLines": 7,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "Ajan01",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan02",
+          "role": "serikatil",
+          "roleName": "Seri Katil",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan03",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan04",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan05",
+          "role": "gozcu",
+          "roleName": "Gözcü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan06",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "buyucu",
+          "alive": true
+        },
+        {
+          "name": "Ajan07",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan08",
+          "role": "kotu_gozcu",
+          "roleName": "Kötü Gözcü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan09",
+          "role": "kotu_polis",
+          "roleName": "Kötü Polis",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan10",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan11",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan12",
+          "role": "kotu_ispiyoncu",
+          "roleName": "Kötü İspiyoncu",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan13",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan14",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan15",
+          "role": "kotu_buyucu",
+          "roleName": "Kötü Büyücü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan16",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: Ajan03 (Bilinmiyor), Ajan05 (Gözcü), Ajan07 (Doktor), Ajan10 (Survivor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: Ajan02 (Seri Katil), Ajan04 (Avcı), Ajan13 (Avcı).",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Çift Polis & Seri Katil Çakışma Senaryosu",
+      "mode": "engine",
+      "rounds": 6,
+      "durationMs": 2,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 2,
+      "logLines": 19,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "Ajan01",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan02",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "buyucu",
+          "alive": false
+        },
+        {
+          "name": "Ajan03",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "doktor",
+          "alive": false
+        },
+        {
+          "name": "Ajan04",
+          "role": "serikatil",
+          "roleName": "Seri Katil",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan05",
+          "role": "kotu_polis",
+          "roleName": "Kötü Polis",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan06",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan07",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan08",
+          "role": "serikatil",
+          "roleName": "Seri Katil",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan09",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan10",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan11",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan12",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan13",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan14",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan15",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan16",
+          "role": "kotu_polis",
+          "roleName": "Kötü Polis",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: Ajan02 (Deli), Ajan11 (Bilinmiyor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: Ajan05 (Bilinmiyor), Ajan06 (Bilinmiyor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "3. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (3. Gün): Gece hayatını kaybedenler: Ajan08 (Bilinmiyor), Ajan15 (Bilinmiyor).",
+        "Gündüz oylaması: Ajan01 (Avcı) köy kararıyla asıldı (3 oy).",
+        "4. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (4. Gün): Gece hayatını kaybedenler: Ajan09 (Doktor), Ajan14 (Bilinmiyor).",
+        "Gündüz oylaması: Ajan03 (Deli) köy kararıyla asıldı (4 oy).",
+        "5. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (5. Gün): Gece hayatını kaybedenler: Ajan12 (Bilinmiyor).",
+        "Gündüz oylaması: Ajan07 (Avcı) köy kararıyla asıldı (2 oy).",
+        "6. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (6. Gün): Gece hayatını kaybedenler: Ajan04 (Seri Katil), Ajan13 (Bilinmiyor).",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Bombacı & Doktor Kaosu",
+      "mode": "engine",
+      "rounds": 7,
+      "durationMs": 2,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 2,
+      "logLines": 23,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "Ajan01",
+          "role": "kotu_buyucu",
+          "roleName": "Kötü Büyücü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan02",
+          "role": "bombaci",
+          "roleName": "Bombacı",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan03",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "buyucu",
+          "alive": false
+        },
+        {
+          "name": "Ajan04",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan05",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan06",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan07",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan08",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan09",
+          "role": "bombaci",
+          "roleName": "Bombacı",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan10",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan11",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan12",
+          "role": "gozcu",
+          "roleName": "Gözcü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan13",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan14",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "buyucu",
+          "alive": true
+        },
+        {
+          "name": "Ajan15",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan16",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: Ajan05 (Doktor), Ajan13 (Büyücü).",
+        "Gündüz oylaması: Ajan01 (Kötü Büyücü) köy kararıyla asıldı (3 oy).",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: Ajan02 (Bombacı), Ajan07 (Büyücü).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "3. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (3. Gün): Gece hayatını kaybedenler: Ajan15 (Doktor), Ajan16 (Vampir).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "4. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (4. Gün): Gece hayatını kaybedenler: Ajan06 (Doktor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "5. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (5. Gün): Gece hayatını kaybedenler: Ajan03 (Deli).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "6. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (6. Gün): Gece hayatını kaybedenler: Ajan11 (Avcı), Ajan12 (Gözcü).",
+        "Gündüz oylaması: Ajan09 (Bombacı) köy kararıyla asıldı (2 oy).",
+        "7. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (7. Gün): Gece hayatını kaybedenler: Ajan08 (Büyücü).",
+        "Gündüz oylaması: Ajan04 (Avcı) köy kararıyla asıldı (2 oy).",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Deli & İstihbarat Çılgınlığı",
+      "mode": "engine",
+      "rounds": 5,
+      "durationMs": 2,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 6,
+      "logLines": 16,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "Ajan01",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan02",
+          "role": "gozcu",
+          "roleName": "Gözcü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan03",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "buyucu",
+          "alive": false
+        },
+        {
+          "name": "Ajan04",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan05",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan06",
+          "role": "kotu_ispiyoncu",
+          "roleName": "Kötü İspiyoncu",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan07",
+          "role": "gozcu",
+          "roleName": "Gözcü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan08",
+          "role": "ispiyoncu",
+          "roleName": "İspiyoncu",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan09",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "polis",
+          "alive": false
+        },
+        {
+          "name": "Ajan10",
+          "role": "kotu_gozcu",
+          "roleName": "Kötü Gözcü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan11",
+          "role": "ispiyoncu",
+          "roleName": "İspiyoncu",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan12",
+          "role": "kotu_ispiyoncu",
+          "roleName": "Kötü İspiyoncu",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan13",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "gozcu",
+          "alive": true
+        },
+        {
+          "name": "Ajan14",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan15",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "doktor",
+          "alive": false
+        },
+        {
+          "name": "Ajan16",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: Ajan03 (Deli), Ajan06 (Bilinmiyor), Ajan09 (Deli).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: Ajan11 (İspiyoncu), Ajan16 (Avcı).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "3. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (3. Gün): Gece hayatını kaybedenler: Ajan15 (Deli).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "4. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (4. Gün): Gece hayatını kaybedenler: Ajan01 (Doktor), Ajan04 (Avcı).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "5. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (5. Gün): Gece hayatını kaybedenler: Ajan02 (Gözcü), Ajan14 (Doktor).",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Hırsızlar & Survivor Senaryosu",
+      "mode": "engine",
+      "rounds": 5,
+      "durationMs": 2,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 5,
+      "logLines": 16,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "Ajan01",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan02",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan03",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan04",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan05",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "avci",
+          "alive": false
+        },
+        {
+          "name": "Ajan06",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan07",
+          "role": "hirsiz",
+          "roleName": "Hırsız",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan08",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan09",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan10",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan11",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan12",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan13",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan14",
+          "role": "kotu_polis",
+          "roleName": "Kötü Polis",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan15",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan16",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: Ajan03 (Bilinmiyor), Ajan11 (Büyücü), Ajan15 (Survivor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: Ajan01 (Doktor), Ajan07 (Hırsız).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "3. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (3. Gün): Gece hayatını kaybedenler: Ajan04 (Bilinmiyor), Ajan09 (Survivor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "4. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (4. Gün): Gece hayatını kaybedenler: Ajan02 (Büyücü), Ajan08 (Survivor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "5. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (5. Gün): Gece hayatını kaybedenler: Ajan05 (Deli), Ajan12 (Avcı).",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Tam Rastgele Dengeli Havuz (10 İyi / 2 Kötü / 4 Tarafsız)",
+      "mode": "engine",
+      "rounds": 8,
+      "durationMs": 3,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 1,
+      "logLines": 25,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "Ajan01",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan02",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan03",
+          "role": "serikatil",
+          "roleName": "Seri Katil",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan04",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan05",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan06",
+          "role": "hirsiz",
+          "roleName": "Hırsız",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan07",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan08",
+          "role": "bombaci",
+          "roleName": "Bombacı",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan09",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "avci",
+          "alive": false
+        },
+        {
+          "name": "Ajan10",
+          "role": "kotu_polis",
+          "roleName": "Kötü Polis",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan11",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan12",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan13",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan14",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan15",
+          "role": "kotu_ispiyoncu",
+          "roleName": "Kötü İspiyoncu",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan16",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: Ajan06 (Bilinmiyor), Ajan09 (Bilinmiyor).",
+        "Gündüz oylaması: Ajan03 (Seri Katil) köy kararıyla asıldı (4 oy).",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: Ajan02 (Doktor), Ajan07 (Bilinmiyor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "3. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (3. Gün): Gece hayatını kaybedenler: Ajan11 (Avcı).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "4. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (4. Gün): Gece hayatını kaybedenler: Ajan01 (Avcı).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "5. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (5. Gün): Gece hayatını kaybedenler: Ajan10 (Kötü Polis), Ajan12 (Doktor), Ajan13 (Büyücü).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "6. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (6. Gün): Bu gece kimse ölmedi!",
+        "Gündüz oylaması: Ajan16 (Doktor) köy kararıyla asıldı (3 oy).",
+        "7. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (7. Gün): Gece hayatını kaybedenler: Ajan05 (Büyücü).",
+        "Gündüz oylaması: Ajan04 (Avcı) köy kararıyla asıldı (3 oy).",
+        "8. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (8. Gün): Gece hayatını kaybedenler: Ajan08 (Bombacı), Ajan14 (Büyücü).",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Sessiz Ölüm (Ölenlerin Rolü Gizli)",
+      "mode": "engine",
+      "rounds": 3,
+      "durationMs": 1,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 6,
+      "logLines": 10,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "Ajan01",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan02",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan03",
+          "role": "kotu_gozcu",
+          "roleName": "Kötü Gözcü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan04",
+          "role": "serikatil",
+          "roleName": "Seri Katil",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan05",
+          "role": "kotu_ispiyoncu",
+          "roleName": "Kötü İspiyoncu",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan06",
+          "role": "kotu_buyucu",
+          "roleName": "Kötü Büyücü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan07",
+          "role": "gozcu",
+          "roleName": "Gözcü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan08",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan09",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan10",
+          "role": "bombaci",
+          "roleName": "Bombacı",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan11",
+          "role": "kotu_polis",
+          "roleName": "Kötü Polis",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan12",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan13",
+          "role": "ispiyoncu",
+          "roleName": "İspiyoncu",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan14",
+          "role": "serikatil",
+          "roleName": "Seri Katil",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan15",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan16",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "gozcu",
+          "alive": false
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: Ajan02, Ajan04, Ajan13.",
+        "Gündüz oylaması: Ajan15 köy kararıyla asıldı (4 oy).",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: Ajan03, Ajan08, Ajan14, Ajan16.",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "3. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (3. Gün): Gece hayatını kaybedenler: Ajan05, Ajan10.",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Maksimum Kalkan (Survivor 4 Kalkan + 4 Büyücü)",
+      "mode": "engine",
+      "rounds": 6,
+      "durationMs": 1,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 2,
+      "logLines": 20,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "Ajan01",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan02",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "doktor",
+          "alive": true
+        },
+        {
+          "name": "Ajan03",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan04",
+          "role": "kotu_buyucu",
+          "roleName": "Kötü Büyücü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan05",
+          "role": "bombaci",
+          "roleName": "Bombacı",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan06",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan07",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan08",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan09",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan10",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan11",
+          "role": "kotu_buyucu",
+          "roleName": "Kötü Büyücü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "Ajan12",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan13",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan14",
+          "role": "serikatil",
+          "roleName": "Seri Katil",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan15",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "Ajan16",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: Ajan04 (Bilinmiyor), Ajan15 (Survivor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: Ajan03 (Büyücü), Ajan09 (Polis), Ajan12 (Bilinmiyor), Ajan13 (Doktor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "3. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (3. Gün): Gece hayatını kaybedenler: Ajan06 (Avcı), Ajan10 (Bilinmiyor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "4. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (4. Gün): Gece hayatını kaybedenler: Ajan01 (Büyücü), Ajan05 (Bombacı), Ajan08 (Bilinmiyor), Ajan14 (Seri Katil).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "5. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (5. Gün): Gece hayatını kaybedenler: Ajan16 (Survivor).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "6. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (6. Gün): Bu gece kimse ölmedi!",
+        "Gündüz oylaması: Ajan07 (Doktor) köy kararıyla asıldı (2 oy).",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Gerçek 16 Eşzamanlı WebSocket İstemci Stres Testi",
+      "mode": "websocket-16-clients",
+      "rounds": 2,
+      "durationMs": 563,
+      "winnerTeam": "bad",
+      "winnerTitle": "Kötüler (Vampirler) Kazandı!",
+      "winnerReason": "Kötü takım köyde sayısal üstünlüğü ele geçirdi.",
+      "survivorsLeft": 7,
+      "logLines": 7,
+      "anomalies": [],
+      "players": [
+        {
+          "name": "WS_Ajan01",
+          "role": "gozcu",
+          "roleName": "Gözcü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "WS_Ajan02",
+          "role": "serikatil",
+          "roleName": "Seri Katil",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "WS_Ajan03",
+          "role": "buyucu",
+          "roleName": "Büyücü",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "WS_Ajan04",
+          "role": "kotu_gozcu",
+          "roleName": "Kötü Gözcü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "WS_Ajan05",
+          "role": "kotu_ispiyoncu",
+          "roleName": "Kötü İspiyoncu",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "WS_Ajan06",
+          "role": "ispiyoncu",
+          "roleName": "İspiyoncu",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "WS_Ajan07",
+          "role": "polis",
+          "roleName": "Polis",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "WS_Ajan08",
+          "role": "bombaci",
+          "roleName": "Bombacı",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "WS_Ajan09",
+          "role": "survivor",
+          "roleName": "Survivor",
+          "team": "neutral",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "WS_Ajan10",
+          "role": "deli",
+          "roleName": "Deli",
+          "team": "good",
+          "wasDeliDisguise": "gozcu",
+          "alive": false
+        },
+        {
+          "name": "WS_Ajan11",
+          "role": "doktor",
+          "roleName": "Doktor",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "WS_Ajan12",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "WS_Ajan13",
+          "role": "kotu_buyucu",
+          "roleName": "Kötü Büyücü",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "WS_Ajan14",
+          "role": "kotu_polis",
+          "roleName": "Kötü Polis",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": true
+        },
+        {
+          "name": "WS_Ajan15",
+          "role": "vampir",
+          "roleName": "Vampir",
+          "team": "bad",
+          "wasDeliDisguise": null,
+          "alive": false
+        },
+        {
+          "name": "WS_Ajan16",
+          "role": "avci",
+          "roleName": "Avcı",
+          "team": "good",
+          "wasDeliDisguise": null,
+          "alive": false
+        }
+      ],
+      "log": [
+        "Oyun başladı! Roller gizlice dağıtıldı. Gece çöküyor...",
+        "1. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (1. Gün): Gece hayatını kaybedenler: WS_Ajan02 (Seri Katil), WS_Ajan05 (Bilinmiyor), WS_Ajan08 (Bombacı), WS_Ajan10 (Deli), WS_Ajan16 (Avcı).",
+        "Gündüz oylaması: Oylar eşit veya pas ağırlıklı — kimse asılmadı.",
+        "2. Gece başladı. Herkes gizlice aksiyonunu seçiyor.",
+        "Sabah oldu (2. Gün): Gece hayatını kaybedenler: WS_Ajan01 (Gözcü), WS_Ajan04 (Kötü Gözcü), WS_Ajan07 (Polis), WS_Ajan15 (Bilinmiyor).",
+        "OYUN BİTTİ: Kötüler (Vampirler) Kazandı! — Kötü takım köyde sayısal üstünlüğü ele geçirdi."
+      ]
+    }
+  ]
+}

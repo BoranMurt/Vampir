@@ -1,0 +1,98 @@
+# KIZIL GECE — Yapılacaklar & Notlar (TODO)
+
+> Bu dosya, oyun testleri sırasında gelen tüm geliştirme, tasarım, metin ve kural notlarını eksiksiz takip etmek için oluşturulmuştur.
+
+## 📋 Yapılacaklar (Sıradaki Notlar)
+
+- [x] **GitHub & Render.com Hazırlığı (Oyunu İnternete Açma):**
+  - `render.yaml` (`name: kizil-gece`, `healthCheckPath: /health`, `autoDeploy: true`), `.gitignore` ve `package.json` hazırlandı; değişiklikler GitHub (`origin/master`) push edilecek.
+- [ ] **Render.com Canlı Servis Kurulumu:** `https://github.com/BoranMurt/Vampir` reposu Render.com'a bağlanıp Blueprint/Web Service olarak yayına alınacak.
+
+---
+
+## ✅ Son Tamamlananlar (Referans)
+
+### 📷 Lobi & Oyun Oyuncu Avatarlarına Fotoğraf Ekleme (Tamamlandı & Doğrulandı)
+- [x] **Lobi & Oyun Oyuncu Avatarlarına Fotoğraf Ekleme (Galeri / Kamera + Hizalama/Kırpma):**
+  - Yılbaşı tahmin oyunundaki çalışan fotoğraf yükleme akışı (`ObjectURL` + EXIF yön koruma, `900px` ölçekleme, parmakla sürükleyip yakınlaştırmalı `280×280` dairesel kırpma ve `240×240` JPEG `0.82` sıkıştırma) **KIZIL GECE** gotik temasına uyarlandı.
+  - Lobide her oyuncu kendi avatarına (`📷` rozetli) veya sağdaki `📷 Foto` butonuna dokunarak **📸 Kamera ile Çek**, **🖼️ Galeriden Seç** veya **🗑️ Fotoğrafı Kaldır** seçeneklerini kullanabiliyor; WebSocket `update_avatar` + `/api/avatar/<ODA>/<ID>` üzerinden tüm oyunculara anında yansıyor.
+  - Oyun köy meydanı kartlarında da fotoğraflar görünüyor; ölü oyuncularda fotoğraf soluk/siyah-beyaz ve küçük `💀` rozetli kalıyor.
+  - Bonus düzeltme: `.screen` giriş animasyonundaki `transform` doldurma hatası (`both → backwards` + `transform: none`) giderildi; mobil alt `Onayla` çubuğu (`#mobile-action-dock`) artık `844px` alt kenarına tam oturuyor (`0` çakışma, `0` konsol/ağ hatası).
+
+### 👥 Lobi Oyuncu Listesi 3 Kişi Kaydırma Sınırı (Tamamlandı)
+- [x] **Lobi Oyuncu Listesi Maksimum 3 Kişi Sınırı (`.player-list`):** `max-height: 360px` yerine **`184px`** + ince kaydırma çubuğu (`scrollbar-width: thin`) ayarlandı; artık 3 oyuncudan sonra lobi kartı aşağı uzamadan kendi içinde kaydırılabilir oluyor.
+
+### 📂 Açılır-Kapanır Modüler Menüler — Kurucu Lobi Ayarları & Rol Rehberi Oynanış Sırası (Tamamlandı & Doğrulandı)
+- [x] **Kurucu Lobi Ayarları — 5 Parçalı Açılır-Kapanır (Accordion) Menü Tasarımı:** `🎯 Rastgele Slotlar` (varsayılan açık), `🛡️ İyi Roller`, `🩸 Kötü Roller`, `⚖️ Tarafsız Roller` ve `⏱️ Süre ve Kurallar` (varsayılan kapalı, her başlıkta canlı özet rozetli) olarak düzenlendi; ayar değiştirirken açık menüler kapanmıyor, `Oyunu Başlat` tek ekranda el altında kalıyor ve `390×844` mobilde taşmasız doğrulandı.
+- [x] **Rol Rehberi — "🌙 Oynanış Sırası" Varsayılan Kapalı Açılır-Kapanır Menü:** *"Gece herkes aynı anda seçer — sunucu 4 eşzamanlı fazda çözer"* açıklaması kaldırılıp yerine her açılışta kapalı gelen **`🌙 Oynanış Sırası`** açılır-kapanır menüsü eklendi; isteyen açıp 4 gece fazını görebiliyor, ilk açılışta rol kartları doğrudan ön planda duruyor.
+
+### 🦇 Ana Sayfa Uçan Yarasa/Kuş Düzenlemesi (Tamamlandı & Doğrulandı)
+- [x] **Ana Sayfa Yarasa/Kuş Sayısını Azaltma & Logo Arkasına Alma:** `.landing-fx-canvas` `z-index: 1`, `.landing-card` `z-index: 3` yapılarak efektler kesin olarak kart ve logonun arkasına alındı; uçan yarasa sayısı `4`'ten `2`'ye düşürülüp uzun aralıklı ve sadece en üst gökyüzü bandında (`18px–62px`) daha küçük/sakin uçacak şekilde düzenlendi; baykuş/kuş sesi aralığı da seyreltildi (`15–25sn`).
+
+### 🎧 Sentetik Cızırtı Temizliği & Gece Aksiyon Müziği Revizyonu (Tamamlandı & Doğrulandı)
+- [x] **Cızırtı ve Çıtırtı Temizliği (`public/sfx.js`):** Beyaz gürültü (statik) ve 3sn döngü ek yeri tıklamaları tamamen kaldırıldı; Ana Sayfa rüzgarı kesintisiz 6sn yumuşak Brownian gürültüye, yankı (reverb) 2 katmanlı sıcak kadife salon filtresine çevrildi, ana çıkışa sıcaklık filtresi (`5400Hz`) ve her notaya sıfır tıklamalı kapanış eklendi.
+- [x] **Gece Aksiyon Müziği Yenilemesi:** Cırcır/gürültü katmanları çıkarılarak nefes alan derin D-minör gotik çello pad + gizemli yumuşak gece arpı/çelesta melodisiyle tertemiz yeni gece aksiyon müziği oluşturuldu.
+
+### 🥁 Ölen Kişi Açıklaması — Akustik Davul Rulosu (`trrrrrr`) Revizyonu (Tamamlandı & Doğrulandı)
+- [x] **Akustik Orkestra Timpani & Sıcak Trampet Davul Rulosu:** Önceki cızırtılı/mekanik ton tamamen kaldırılıp fiziksel davul derisi esneme modeli (`_createAcousticDrumrollBuffer`), insani sağ-sol baget mikro-zamanlaması, derin orkestra timpani + sıcak trampet tınısı, son `60ms` nefes boşluğu ve derin bas/bronz gong `BAM!` darbesiyle sıfırdan yeniden üretildi.
+
+### 🥁 Ölen Kişi Açıklaması — Yükselen Davul Rulosu (`trrrrrr` Drumroll) (Tamamlandı & Doğrulandı)
+- [x] **Yükselen Davul Rulosu (`trrrrrr`) & Güçlü `BAM!` Patlaması:** `ÖLEN KİŞİ...` titreme ekranı (`2.2sn`) boyunca giderek hızlanan ve şiddeti yükselen trampet + timpani davul rulosu (`_playSuspense`) eklendi ve `BAM!` anında güçlü zil + bas darbesiyle (`_playMorningBam`) bağlandı; `/demo` kart açıklamaları güncellendi.
+
+### 🎬 Özel Ses & Sahne Demo Sayfası, Müzik Atmosferi & Tek Satır Lobi Header (Tamamlandı & Doğrulandı)
+- [x] **Özel Ses & Sahne Demo Sayfası (`/demo` → `/demo.html`):** Üstte Ana Sayfa rüzgar/baykuş, Lobi Müziği, Gece Aksiyon Müziği canlı kontrolleri + tek tıkla Baykuş, Kuzgun, Sabah Kuşları & Uzak Horoz önizlemeleri; altta **11 Sesli Ortak Kart** (her kartta hangi sesin çaldığı açıkça yazılı) ve **13 Sessiz Kişisel Rol Kartı** ile 0 hata, 0 taşma doğrulandı.
+- [x] **Gelişmiş Gece, Sabah, Lobi & Gece Aksiyonu Müzik/Atmosfer Sesleri:** Daha geceyi andıran gece yarısı çanı + cırcır böceği + rüzgar + baykuş geçişi; kulağı tırmalamayan sabah kuş cıvıltıları + yumuşak uzak horoz + şafak akoru; yüz yüze sohbeti bastırmayan hafif gotik Lobi bekleme müziği ve Gece rol seçimi arka plan müziği eklendi (gündüz tartışmasında otomatik durur).
+- [x] **Lobi Ekranı Üst Header Tek Satır & Mini Logo Tasarımı:** `KIZIL GECE` yazısı kaldırılıp mini yuvarlak `logo.png` eklendi; logo, oda kodu, `🔗 Davet`, `🔊`, `📖` ve `Ayrıl` butonları `390×844` mobilde `50.8px` yüksekliğinde, alt satıra düşmeden tek şık satırda hizalandı ve ekran görüntüsüyle doğrulandı.
+
+### 📖 Roller ve Gece Sırası Rehberi Kart Tasarımı (Tamamlandı & Doğrulandı)
+- [x] **Roller ve Gece Sırası Rehberi Kart Tasarımı Yenilemesi:**
+  - Parantezli uzun etiketler kaldırılıp sade tek kelime takım etiketlerine geçildi (**`İyi`**, **`Kötü`**, **`Tarafsız`**).
+  - Kötü kartlardaki kırmızı tonlu arka plan/çerçeve ve portre parlaması **İyi kartlarda yeşil**, **Tarafsız kartlarda sarı/amber** olarak tüm 16 karta uygulandı.
+  - 2 sütunlu mobil (`390×844`) görünümde başlık ve takım etiketi alt satıra düşmeden, sıkışmadan tek satırda (`0` hata, `0` taşma) görünecek şekilde doğrulandı ve en uzun isim (`Kötü İspiyoncu`) dahil kesilmeden sığacak ince ayar yapıldı.
+
+### ⏱️ Son 10 Saniye Tik-Tak & Süre Bitti Sesi (Tamamlandı & Doğrulandı)
+- [x] **Son 10 Saniye Tik-Tak & Süre Doldu Ses Efekti (Gece + Gündüz Oylama):** Hem gündüz oylama hem de gece rol kullanma ekranlarında süre `00:10 → 00:01` aralığına girince her saniye tempolu **tik-tak** geri sayım sesi (son 3 saniyede ekstra bas vurgusu + sayaçta kırmızı nabız parlaması) ve `00:00` olduğunda belirgin **süre bitti** çan/gong sesi eklendi; `/demo` galerisine `⏱️ Son 5sn Tik-Tak` önizleme butonu eklendi.
+
+### ☀️ Gündüz "Dün Gece Özeti" Paneli Yenilemesi (Tamamlandı & Doğrulandı)
+- [x] **Gündüz Oylama Ekranındaki "Dün Gece Özeti" Kartı (`#compact-status-strip`):** Eski tek satır noktalı görünüm yerine üstte `☀️ Dün Gece Özeti` başlığı + sağda tek dokunuşla Günlüğü açan `Günlük ›` butonu, ortada renkli ölen/kurtarılan/sakin gece rozetleri ve altta `👁️/🙈` gizleme tuşuna duyarlı kişisel gece sonucu kutusuyla gotik karta dönüştürüldü; canlı 4 oyunculu mobil (`390×844`) gündüz ekranında 0 hata, 0 taşmayla doğrulandı.
+
+### 🔊 Ses Efektleri & Atmosferik İşitsel Tasarım (Tamamlandı & Doğrulandı)
+- [x] **Yüz Yüze Oyun Ses Gizliliği (Rol Ele Vermeyen Ses Düzenlemesi):** Yan yana oynarken kimsenin gizli rolünün belli olmaması için tüm kişisel/role özel ses efektleri (Doktor, Polis, Büyücü, Avcı, Hırsız, Bombacı, Saldırı, Kalkan, Kişisel Ölüm/Kurtarılma, kişisel slottaki Şafak bekleme sesi ve köy kartı tıklama sesi) tamamen kaldırıldı. Ses yalnızca **herkeste ortak ve eşzamanlı** alanlarda çalar:
+  - **Ana Sayfa Ambiyansı:** Soğuk rüzgar uğultusu + aralıklı gotik baykuş / kuzgun sesi (`public/sfx.js` — ekrandan çıkınca durur).
+  - **Ortak Faz & Sonuç Ekranları:** `Gece Çöküyor`, `Ölen Kişi...` kalp atışı gerilimi → **`BAM!`** darbesi, `Bu Gece Kimse Ölmedi` şafak tınısı, `Konsey İnfaz` çanı, `Kimse Asılmadı` tınısı.
+  - **Takıma Özel Zafer Ekranları:** İyiler (coşkulu/pozitif), Kötüler (karanlık gotik org + bas), Tarafsızlar (dramatik/gizemli).
+- [x] **Küresel `🔊/🔇` Ses Kontrolü & `/demo` + Mobil Doğrulama:** Ana sayfa, lobi ve oyun üst barında kalıcı (`localStorage`) ses aç/kapa düğmesi, `/demo` ve gerçek oyun doğrulaması (0 hata).
+
+### 🎨 Tasarım, Dramatik Ara Ekranlar & Senkronize Zamanlama (Tamamlandı & Doğrulandı)
+- [x] **Heyecanlı / Gecikmeli Sabah Ölüm Açıklaması ("Ölen Kişi... BAM!"):** Herkesin ekranına eşzamanlı önce `2.2sn` titremeli gerilim (`ÖLEN KİŞİ...`), ardından `5.4sn` büyük okunaklı fontla **BAM!** darbe açılışı (isim + rol veya `Bilinmiyor` kartları; ölen yoksa `BU GECE KİMSE ÖLMEDİ!`).
+- [x] **Ara Ekran Sürelerini Uzatma + Faz Süresinden Yememesi:** Sunucu tüm ara ekran süresini (`revealDurationMs` / `phaseActiveAt`) faz başlangıcına ekler; gerçek Gece/Gündüz sayacı ara ekranlar tamamen kapandıktan sonra tam süresinden (`00:35` / `01:30`) geri saymaya başlar.
+- [x] **"Devam Et" Butonunu Kaldırma (Sabit Süreli & Senkronize Geçiş):** Gerçek oyunlarda `Devam Et` kaldırıldı (sadece `/demo` test modunda aktif); tüm oyuncuların ekranı aynı saniyede otomatik geçer.
+- [x] **Polis "Evden Çıkma" Bilgisi & Tüm Rol Geri Bildirim Ekranları (Başarılı + Başarısız/Sakin):**
+  - Polis / Kötü Polis: `EVDEN ÇIKMAYA ÇALIŞTI!` (`police_arrest.png`), `EVDEN ÇIKMADI` (`police_quiet.png`), Seri Katil ise `DURDURAMADIN!`.
+  - Doktor: `HAYATA DÖNDÜRDÜN!` (`doctor_heal.png`) ve sakin gecede `ÇAY İÇİP DÖNDÜN` (`doctor_tea.png`).
+  - Büyücü: sade `BÜYÜ YAPILDI` bildirimi.
+  - Avcı: büyük net `VAMPİR / KÖTÜ!` ve `VAMPİR DEĞİL` ekranları.
+  - Hırsız: başarılıda yeni rol portresiyle `YENİ ROLÜN`, başarısızda `ROL ÇALINAMADI` (`thief_fail.png`).
+  - Saldıran roller (`Vampir`, `Seri Katil` ve öldürme seçen Kötü roller): ortak `SALDIRI DÜZENLENDİ` sahnesi (`attack_strike.png`); yetenek seçen Kötü roller ilgili rolün ekranını görür.
+  - Survivor: kalkan kullandığında `KALKAN KULLANILDI` (`survivor_shield.png`), pas geçerse ek ekran yok.
+  - Öncelik kuralı: ölen oyuncu sadece ölüm ekranını görür; kurtarılan `Darbe → Kurtarıldın!` akışını görür; engellenen `ENGELLENDİN!` görür.
+- [x] **7 Yeni ComfyUI Sahne Görseli:** `police_arrest.png`, `police_quiet.png`, `doctor_heal.png`, `doctor_tea.png`, `thief_fail.png`, `attack_strike.png`, `survivor_shield.png` sıfır maliyetle üretilip kenarları temizlendi, ComfyUI kapatıldı.
+- [x] **Ara Ekran Zamanlama & Akış Doğrulama Testleri:** Birim/WebSocket testleri, 10×16 simülasyon ve gerçek zamanlı mobil (`390×844`) tarayıcı testinde 0 hata, 0 taşma ve çakışmasız zamanlama doğrulandı.
+- [x] **Ölüm Ekranı Tekrar Temizliği + Son Tur Sabah Raporu + Yumuşak Geçişler + Tam `/demo` Galerisi:** Tek ölümlerde büyük isim altında tek şık rol rozeti (tekrar yok), son turda bile zaferden önce sabah ölüm açıklaması, ara kartlar ve ekranlar arası yumuşak fade/crossfade geçiş animasyonları ve 20 kartlık mobil `/demo` galerisi eklendi.
+
+### ⚖️ Yeni Kurallar (Tamamlandı & Test Edildi)
+- [x] **Doktor kendini koruyamaz / kurtaramaz:** Doktor artık yalnızca başka bir oyuncuyu hedefleyebilir (`target_other`); kendini seçme sunucu, bot ve arayüzde engellendi.
+- [x] **Büyücü üst üste aynı kişiyi koruyamaz (kendisi dahil):** Büyücü ve Kötü Büyücü koruma yeteneği için ardışık gece hedef kilidi eklendi (`⏳ Dün korundu` etiketi + sunucu doğrulaması).
+- [x] **Polis üst üste aynı kişiyi engelleyemez:** Polis ve Kötü Polis engelleme yeteneği için ardışık gece hedef kilidi eklendi (`⏳ Dün engellendi` etiketi + sunucu doğrulaması).
+- [x] **İspiyoncu tüm oyun boyunca rolünü sadece 1 kez kullanabilir:** İspiyoncu ve Kötü İspiyoncu rol öğrenme yeteneğine oyun başına 1 hak sınırı, pas geçme desteği ve kalan hak göstergesi eklendi (Kötü İspiyoncu hak bitince öldürmeye devam eder).
+- [x] **Hırsız ve Seri Katil kurbanlarının rolü gizli kalır (`Bilinmiyor`):** "Ölenin rolü açıklansın" açık olsa bile Seri Katil ve Hırsız kurbanları oyun boyunca kartta ve sabah raporunda **`Bilinmiyor`** olarak görünür, gerçek roller oyun sonunda açığa çıkar.
+
+### 🎨 Önceki Tamamlananlar
+
+- [x] Oyun adı tüm başlıklarda **KIZIL GECE** olarak güncellendi.
+- [x] Ana sayfa: ComfyUI gotik logo + dönen parıltılı çerçeve, 60FPS ateş kıvılcımları, soğuk rüzgar/sis şeritleri, uçan yarasalar ve tek satır gotik slogan (`✦ Gece karanlığında kimseye güvenme ✦`).
+- [x] 16 rol portresinin tamamı (Polis ve Doktor dahil) kenar boşluksuz tam kareye oturtuldu; 4 Kötü rol varyasyonu için özel kırmızı ComfyUI portreleri eklendi.
+- [x] Roller ve Gece Sırası Rehberi: 4 gece fazı kartları ve takım filtre sekmeleri (`Tümü / İyi / Kötü / Tarafsız`).
+- [x] Lobi: Maksimum rol sayısı oyuncu sayısıyla kilitlendi, takım toplam özeti ve denge uyarısı eklendi, düz Vampir zorunluluğu kaldırıldı, misafir hazır butonu `Hazır` / `✓ Hazır` yapıldı.
+- [x] Lobi kurallarına **"Oylamada kimin kime oy verdiği görünsün"** (açık/gizli oylama) seçeneği eklendi.
+- [x] Oyun ekranı: Üst bardan tur sayısı kaldırıldı, kurucu için `↺` lobiye dönüş butonu eklendi, gizleme (`👁️`) portre kaybolma hatası giderildi, `Kimse Asılmadı` ara ekranı ve takıma özel zafer simgeleri eklendi.

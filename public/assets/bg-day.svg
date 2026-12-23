@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="dawnSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="48%" stop-color="#473347"/>
+      <stop offset="82%" stop-color="#9a4a2c"/>
+      <stop offset="100%" stop-color="#1c1917"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.52"/>
+      <stop offset="50%" stop-color="#ea580c" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1e293b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="groundMist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#0c0a09" stop-opacity="0.9"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#dawnSky)"/>
+  <rect width="1600" height="900" fill="url(#sunGlow)"/>
+
+  <!-- Rising Sun -->
+  <circle cx="800" cy="610" r="115" fill="#fde68a" opacity="0.68"/>
+
+  <!-- Soft Morning Clouds -->
+  <g fill="#f59e0b" opacity="0.12">
+    <ellipse cx="320" cy="240" rx="220" ry="38"/>
+    <ellipse cx="1220" cy="210" rx="260" ry="44"/>
+    <ellipse cx="820" cy="310" rx="310" ry="36"/>
+  </g>
+
+  <!-- Hills -->
+  <path d="M0 650 L240 545 L490 605 L760 555 L1030 610 L1330 535 L1600 595 L1600 900 L0 900 Z" fill="#231c24"/>
+  <path d="M0 715 Q380 650 800 695 T1600 680 L1600 900 L0 900 Z" fill="#17131a"/>
+
+  <!-- Village Council Square Silhouettes -->
+  <g fill="#100d13">
+    <polygon points="80,780 80,645 185,570 290,645 290,780"/>
+    <polygon points="340,780 340,660 420,605 500,660 500,780"/>
+    <polygon points="1090,780 1090,655 1180,595 1270,655 1270,780"/>
+    <polygon points="1310,780 1310,615 1435,535 1560,615 1560,780"/>
+    <!-- Council Pedestal & Torches -->
+    <rect x="650" y="715" width="300" height="65" rx="6"/>
+    <rect x="625" y="655" width="12" height="125"/>
+    <rect x="963" y="655" width="12" height="125"/>
+  </g>
+
+  <!-- Flickering Council Torch Flames -->
+  <g fill="#fbbf24" opacity="0.88">
+    <circle cx="631" cy="647" r="14" opacity="0.3"/>
+    <circle cx="631" cy="647" r="7"/>
+    <circle cx="969" cy="647" r="14" opacity="0.3"/>
+    <circle cx="969" cy="647" r="7"/>
+  </g>
+
+  <rect y="660" width="1600" height="240" fill="url(#groundMist)"/>
+</svg>

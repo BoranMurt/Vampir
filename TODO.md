@@ -4,11 +4,16 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
-- *(Şu an bekleyen madde yok — tüm notlar tamamlandı ve Render.com yayında!)*
+- [ ] **Yeni Oyun Sonu Tasarımı *(detay bekleniyor)*:** Sesli konuşmada bahsedilen yeni oyun sonu tasarımı detayı bu oturuma ulaşmadı; kullanıcıdan detay alınınca tasarlanıp push edilecek.
 
 ---
 
 ## ✅ Son Tamamlananlar (Referans)
+
+### 👻 Ölen Oyuncu İzleyici Modu — Tüm Rolleri Görme (Tamamlandı & Doğrulandı)
+- [x] **Ölen Oyuncuların Herkesin Rolünü Görebilmesi (`lib/gameEngine.js`, `public/app.js`, `test/e2e.test.js`):**
+  - Ölen oyuncular (`!viewer.alive`) oyun devam ederken artık yaşayan ve ölen **herkesin gerçek rolünü** (Deli'nin kendini ne sandığı dahil ve `Bilinmiyor` kurbanların gerçek rolleriyle birlikte) görebiliyor; kendi kartında da gerçek rolü ve *"İzleyici modundasın: tüm roller açık"* notu görünüyor.
+  - Yaşayan oyuncular için hiçbir gizli rol sızdırılmıyor; `e2e.test.js` testleriyle doğrulandı (`/app.js?v=6`).
 
 ### 🔒 Doktor Kurtarma Bilgisi Gizliliği (Tamamlandı & Doğrulandı)
 - [x] **Doktor Kurtarma Bilgisini Herkesten Gizleme (`lib/gameEngine.js`, `public/app.js`, `test/e2e.test.js`):**

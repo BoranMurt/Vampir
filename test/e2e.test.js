@@ -360,6 +360,23 @@ async function testUnitEngine() {
   const docCard = stDay7r2.players.find((p) => p.id === doc7.id);
   assert.strictEqual(docCard.revealedRole, null);
   assert.strictEqual(docCard.revealedRoleUnknown, true, 'Hırsız victim must show Bilinmiyor');
+
+  // Dead spectator (doc7) must see ALL players' true roles while game is still running!
+  const deadDocView = room7.getStateFor(doc7.id);
+  assert(
+    deadDocView.players.every((p) => p.revealedRole !== null),
+    'Dead spectator must see every player true role during active game'
+  );
+  assert.strictEqual(
+    deadDocView.players.find((p) => p.id === sk7.id).revealedRole,
+    'serikatil',
+    'Dead spectator must see living Serial Killer true role'
+  );
+  assert.strictEqual(
+    deadDocView.players.find((p) => p.id === doc7.id).revealedRole,
+    doc7.role,
+    'Dead spectator must see own true role'
+  );
   room7._clearTimer();
 
   // 7. Verify synced reveal timers & all role-specific morning feedback events (Police left/quiet, Doctor heal/tea, Thief fail, Survivor shield/skip, Attack strike)

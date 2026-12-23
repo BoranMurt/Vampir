@@ -1281,7 +1281,8 @@
       return;
     }
 
-    const artRoleId = roleArtId(s.phase === 'ended' && me.actualRoleId ? me.actualRoleId : me.roleId);
+    const showRealRole = s.phase === 'ended' || !me.alive;
+    const artRoleId = roleArtId(showRealRole && me.actualRoleId ? me.actualRoleId : me.roleId);
     emblemEl.innerHTML = roleIcon(artRoleId);
     if (artRoleId) {
       const targetSrc = `/assets/roles/${artRoleId}.png?v=3`;
@@ -1302,7 +1303,7 @@
         emblemEl.classList.add('hidden');
       }
     }
-    const displayName = s.phase === 'ended' && me.wasDeli
+    const displayName = showRealRole && me.wasDeli
       ? `Deli (${s.roleDefs[me.disguiseRoleId]?.name || 'Bilinmiyor'} sanıyordun)`
       : me.roleName || '---';
 
@@ -1313,7 +1314,9 @@
     $('my-role-desc').textContent = me.roleDesc || '';
 
     const extras = [];
-    if (!me.alive) extras.push('💀 Hayatını kaybettin — sadece hayalet sohbetinden yazabilirsin.');
+    if (!me.alive) {
+      extras.push('💀 Hayatını kaybettin — İzleyici modundasın: tüm roller açık (yüz yüze oyunda ipucu verme!).');
+    }
     if (me.roleId === 'survivor') extras.push(`🛡️ Kalan kalkan hakkın: ${me.shieldsLeft}`);
     if (me.roleId === 'ispiyoncu' || me.roleId === 'kotu_ispiyoncu') {
       extras.push(

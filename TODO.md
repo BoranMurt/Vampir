@@ -4,13 +4,18 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
-- [ ] **Gerçek Kızgın Kalabalık Bağırış Ses Dosyası (`public/assets/sfx/lynch-crowd.mp3`):**
-  - [x] `public/sfx.js` içine gerçek `.mp3` ses dosyası yükleyici ve oynatıcı (`_preloadSample` / `_playSample`) eklendi (`/assets/sfx/lynch-crowd.mp3` dosyası eklendiğinde otomatik öncelikli çalacak; dosya yoksa mevcut sentetik kalabalık sesine düşüyor).
-  - [ ] Kullanıcı gerçek CC0/telifsiz kızgın kalabalık MP3 dosyasını `public/assets/sfx/lynch-crowd.mp3` konumuna bıraktığında (veya link/dosya verdiğinde) kesip entegre et ve doğrula.
+- *(Şu an bekleyen madde yok — tüm notlar tamamlandı!)*
 
 ---
 
 ## ✅ Son Tamamlananlar (Referans)
+
+### 🗣️ Gerçek Kızgın Köy Kalabalığı MP3 Entegrasyonu (Tamamlandı)
+- [x] **İnfaz Kartı Gerçek Kalabalık Sesi (`public/assets/sfx/lynch-crowd.mp3`, `public/sfx.js`, `public/index.html`, `public/demo.html`):**
+  - `Angry Crowd Sound Effect.mp3` (**1.34 MB / 55.75 sn**) tam MP3 frame sınırlarından kesilerek **117.6 KB / 5.02 sn** boyutuna optimize edilip `public/assets/sfx/lynch-crowd.mp3` olarak projeye eklendi.
+  - Sesin patlamaması ve diğer oyun sesleriyle aynı dengede olması için `_playSample()` içine **`gain: 0.28`**, **`lowpass 5200 Hz`** yumuşatma filtresi, **`DynamicsCompressorNode` limiter** (`threshold: -14, ratio: 4`) ve yumuşak **`fadeIn: 0.18s / fadeOut: 0.9s`** eklendi.
+  - İlk kullanıcı dokunuşunda (`unlock()`) otomatik ön yükleme (preload) eklendi (`/sfx.js?v=12`, `/assets/sfx/lynch-crowd.mp3?v=1`).
+  - Doğrulama: `read_file` ile kesilen MP3 dinlenip onaylandı, `node --check public/sfx.js` ve `node test/e2e.test.js` (`ALL TESTS PASSED`).
 
 ### 🔊 İnfaz / Asılan Kişi "Kızgın Köy Kalabalığı" Sesi (Tamamlandı)
 - [x] **Asılan Kişi Kartı Sesi (`public/sfx.js`, `public/index.html`, `public/demo.html`):**

@@ -279,6 +279,8 @@
         } catch (_) {}
       }
 
+      this._preloadSample('lynch_crowd', '/assets/sfx/lynch-crowd.mp3?v=1');
+
       if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
         ctx.resume().then(() => {
           if (this.musicMode !== 'none' && !this.muted && !this.activeLoop) {
@@ -1052,21 +1054,36 @@
         });
     }
 
-    _playSample(key, { gain = 0.85, maxDuration = 4.6, fadeOut = 0.65 } = {}) {
+    _playSample(key, { gain = 0.28, maxDuration = 4.8, fadeIn = 0.18, fadeOut = 0.9, lpfFreq = 5200 } = {}) {
       const buffer = this._samples.get(key);
       if (!buffer || !this._ready()) return false;
       const t = this.ctx.currentTime;
       const src = this.ctx.createBufferSource();
       src.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(lpfFreq, t);
+      filter.Q.setValueAtTime(0.6, t);
+
+      const limiter = this.ctx.createDynamicsCompressor();
+      limiter.threshold.setValueAtTime(-14, t);
+      limiter.knee.setValueAtTime(12, t);
+      limiter.ratio.setValueAtTime(4, t);
+      limiter.attack.setValueAtTime(0.005, t);
+      limiter.release.setValueAtTime(0.18, t);
+
       const g = this.ctx.createGain();
       const dur = Math.min(buffer.duration, maxDuration);
       g.gain.setValueAtTime(0.001, t);
-      g.gain.linearRampToValueAtTime(gain, t + 0.06);
-      if (dur > fadeOut) {
+      g.gain.linearRampToValueAtTime(gain, t + fadeIn);
+      if (dur > fadeOut + fadeIn) {
         g.gain.setValueAtTime(gain, t + dur - fadeOut);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       }
-      src.connect(g);
+      src.connect(filter);
+      filter.connect(limiter);
+      limiter.connect(g);
       g.connect(this.master);
       src.start(t);
       src.stop(t + dur + 0.05);
@@ -1075,13 +1092,13 @@
 
     _playLynchToll() {
       if (!this._ready()) return;
-      // Prefer real angry village crowd recording if bundled at /assets/sfx/lynch-crowd.mp3
-      if (this._playSample('lynch_crowd', { gain: 0.9, maxDuration: 4.7, fadeOut: 0.7 })) {
+      // Play real angry village crowd recording at calibrated non-clipping volume
+      if (this._playSample('lynch_crowd', { gain: 0.28, maxDuration: 4.8, fadeIn: 0.18, fadeOut: 0.9, lpfFreq: 5200 })) {
         const t = this.ctx.currentTime;
-        this._tone(132, t + 1.25, 0.45, { type: 'sine', gain: 0.3, endFreq: 28, attack: 0.004, wet: 0.4 });
+        this._tone(128, t + 1.15, 0.45, { type: 'sine', gain: 0.2, endFreq: 28, attack: 0.006, wet: 0.35 });
         return;
       }
-      this._preloadSample('lynch_crowd', '/assets/sfx/lynch-crowd.mp3');
+      this._preloadSample('lynch_crowd', '/assets/sfx/lynch-crowd.mp3?v=1');
       const t = this.ctx.currentTime;
 
       // 1. Warm angry village crowd murmur & swelling chants (zero shrill static!)

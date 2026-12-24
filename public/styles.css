@@ -2297,9 +2297,24 @@ body[data-phase="night"] .compact-status-strip {
 }
 
 .winner-bottom-actions {
-  margin: 18px 0 28px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
   display: flex;
   justify-content: center;
+  background: rgba(11, 13, 21, 0.96);
+  border-top: 1px solid var(--border-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+}
+
+body[data-phase="ended"] .game-layout {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 
 .winner-bottom-actions .btn {

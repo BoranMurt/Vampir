@@ -4,15 +4,18 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
-- [ ] **iOS & Android Tam Ekran / PWA Desteği (`public/manifest.json`, `public/sw.js`, `public/index.html`, `public/demo.html`, `public/app.js`, `public/styles.css`):**
-  - `public/manifest.json` (`display: "standalone"`, `orientation: "portrait"`, `theme_color`/`background_color: "#090a10"`, `logo.png` ikonu) ve hafif pass-through `public/sw.js` (Android Chrome'un PWA kurulumunu tanıması için; önbellek takılması olmadan hep güncel dosya çeker) ekle.
-  - `index.html` ve `demo.html` içine `manifest`, `theme-color`, `mobile-web-app-capable`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style: "black-translucent"`, `apple-mobile-web-app-title` ve `apple-touch-icon` meta etiketlerini ekle.
-  - Ana sayfa, Lobi ve Oyun üst barlarına kompakt **`⛶` Tam Ekran** butonu ekle: Android Chrome'da tek dokunuşla tarayıcı içinde gerçek `requestFullscreen()` açıp kapatır; iOS Safari'de ise *"Paylaş (↑) → Ana Ekrana Ekle"* rehber modalı/bildirimi açar; zaten `standalone` (tam ekran) açıldıysa buton otomatik gizlenir.
-  - Çentikli telefonlarda `env(safe-area-inset-top)` / `env(safe-area-inset-bottom)` boşluklarını düzenle, test et ve `origin/master`'a push'la.
+- *(Şu an bekleyen madde yok — tüm notlar tamamlandı!)*
 
 ---
 
 ## ✅ Son Tamamlananlar (Referans)
+
+### ↺ Oyun Sonu `Lobiye Dön` Sabit Alt Dock (Tamamlandı)
+- [x] **Sabit Alt `Lobiye Dön` Çubuğu (`public/styles.css`, `public/index.html`):** Oyun sonu ekranındaki `#winner-bottom-actions` (`↺ Lobiye Dön (Yeni Oyun)`) tıpkı gece/gündüz aksiyon butonları (`#mobile-action-dock`) gibi ekranın en altına sabit (`position: fixed; bottom: 0;`) hale getirildi; çentikli telefonlara uygun `safe-area-inset-bottom` ve alttaki kartların kapanmaması için `body[data-phase="ended"] .game-layout` alt boşluğu eklendi (`/styles.css?v=16`).
+
+### 📱 iOS & Android Tam Ekran / PWA Desteği (Tamamlandı & Doğrulandı)
+- [x] **iOS & Android Tam Ekran / PWA Desteği (`public/manifest.json`, `public/sw.js`, `public/index.html`, `public/demo.html`, `public/app.js`, `public/styles.css`):**
+  - `manifest.json`, pass-through `sw.js`, iOS/Android tam ekran meta etiketleri, Ana Sayfa/Lobi/Oyun üst barlarında **`⛶` Tam Ekran** butonu ve iOS *"Ana Ekrana Ekle"* rehber modalı eklendi (`f394d2a`).
 
 ### 🌙 Gece / Gündüz Yönlendirme Başlığı Sadeleştirmesi (Tamamlandı & Doğrulandı)
 - [x] **Yönlendirme Sorularını İsimlerin Üstüne Taşıma (`public/app.js`, `public/index.html`):**

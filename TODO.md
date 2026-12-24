@@ -10,6 +10,13 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### ⚙️ Oyun Header Sadeleştirme & Ayarlar Menüsü (Tamamlandı)
+- [x] **Header İkonlarını Birleştirme & Ayarlar Popover Menüsü (`public/index.html`, `public/styles.css`, `public/app.js`):**
+  - Günlük (`📜`) ve Sohbet (`💬`) ikonları birleştirildi; oyun header'ında yalnızca **Sohbet (`💬`)** ikonu kaldı (çekmece içindeki Sohbet / Notlarım / Günlük sekmelerinden tümüne ulaşılıyor).
+  - En sağa çark simgeli (**`⚙️` Ayarlar**) buton ve küçük açılır menü (`#game-settings-menu`) eklendi; **Tam Ekran (`⛶`)**, **Ses Aç/Kapat (`🔊/🔇`)** ve kurucu için **Lobiye Dön (`↺`)** bu menüye taşındı.
+  - Dışarı tıklama, menü öğesi seçimi ve `Escape` ile otomatik kapanma eklendi; `syncSfxButtons` ve `syncFullscreenUi` menü etiket/ikon yapısına uyarlandı (`/styles.css?v=17`, `/app.js?v=16`).
+  - Doğrulama: `node --check public/app.js` ve `node test/e2e.test.js` (`ALL TESTS PASSED`).
+
 ### ↺ Oyun Sonu `Lobiye Dön` Sabit Alt Dock (Tamamlandı)
 - [x] **Sabit Alt `Lobiye Dön` Çubuğu (`public/styles.css`, `public/index.html`):** Oyun sonu ekranındaki `#winner-bottom-actions` (`↺ Lobiye Dön (Yeni Oyun)`) tıpkı gece/gündüz aksiyon butonları (`#mobile-action-dock`) gibi ekranın en altına sabit (`position: fixed; bottom: 0;`) hale getirildi; çentikli telefonlara uygun `safe-area-inset-bottom` ve alttaki kartların kapanmaması için `body[data-phase="ended"] .game-layout` alt boşluğu eklendi (`/styles.css?v=16`).
 

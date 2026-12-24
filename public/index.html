@@ -11,7 +11,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/assets/logo.png?v=1" />
   <title>KIZIL GECE — Çok Oyunculu Vampir Köylü</title>
-  <link rel="stylesheet" href="/styles.css?v=16" />
+  <link rel="stylesheet" href="/styles.css?v=17" />
 </head>
 <body data-phase="lobby">
   <div class="atmosphere-art bg-night" aria-hidden="true"></div>
@@ -277,15 +277,28 @@
         <span id="progress-pill" class="progress-mini">0/0</span>
       </div>
       <div class="topbar-icon-actions">
-        <button id="btn-fullscreen-game" class="icon-btn" data-fullscreen-toggle type="button" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
-        <button id="btn-toggle-sfx-game" class="icon-btn" data-sfx-toggle type="button" title="Sesi Aç / Kapat" aria-label="Sesi Aç / Kapat">🔊</button>
-        <button id="btn-open-drawer-chat" class="icon-btn drawer-trigger" type="button" title="Sohbet" aria-label="Sohbet">
+        <button id="btn-open-drawer-chat" class="icon-btn drawer-trigger" type="button" title="Sohbet, Notlar ve Günlük" aria-label="Sohbet, Notlar ve Günlük">
           <span id="drawer-chat-label">💬</span>
           <span id="chat-unread-dot" class="unread-dot hidden"></span>
         </button>
-        <button id="btn-open-drawer-log" class="icon-btn" type="button" title="Günlük ve Notlar" aria-label="Günlük ve Notlar">📜</button>
         <button id="btn-open-guide-game" class="icon-btn" type="button" title="Roller Rehberi" aria-label="Roller Rehberi">📖</button>
-        <button id="btn-topbar-lobby" class="icon-btn icon-btn-lobby host-only hidden" type="button" title="Lobiye Dön / Oyunu Sıfırla" aria-label="Lobiye Dön">↺</button>
+        <div class="settings-menu-wrap">
+          <button id="btn-game-settings-menu" class="icon-btn" type="button" title="Ayarlar" aria-label="Ayarlar" aria-haspopup="menu" aria-expanded="false">⚙️</button>
+          <div id="game-settings-menu" class="settings-popover hidden" role="menu" aria-label="Oyun Ayarları">
+            <button id="btn-fullscreen-game" class="settings-menu-item" data-fullscreen-toggle data-menu-label="true" role="menuitem" type="button">
+              <span class="menu-item-icon" aria-hidden="true">⛶</span>
+              <span class="menu-item-label">Tam Ekran</span>
+            </button>
+            <button id="btn-toggle-sfx-game" class="settings-menu-item" data-sfx-toggle data-menu-label="true" role="menuitem" type="button">
+              <span class="menu-item-icon" aria-hidden="true">🔊</span>
+              <span class="menu-item-label">Sesi Kapat</span>
+            </button>
+            <button id="btn-topbar-lobby" class="settings-menu-item is-danger host-only hidden" role="menuitem" type="button">
+              <span class="menu-item-icon" aria-hidden="true">↺</span>
+              <span class="menu-item-label">Lobiye Dön</span>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="topbar-timer-track"><div id="timer-fill" class="timer-fill"></div></div>
     </header>
@@ -518,6 +531,6 @@
 
   <script src="/sfx.js?v=9"></script>
   <script src="/fx.js?v=4"></script>
-  <script src="/app.js?v=15"></script>
+  <script src="/app.js?v=16"></script>
 </body>
 </html>

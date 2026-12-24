@@ -174,10 +174,19 @@
   function syncSfxButtons() {
     const muted = sfx ? sfx.isMuted() : true;
     document.querySelectorAll('[data-sfx-toggle]').forEach((btn) => {
-      btn.textContent = muted ? '🔇' : '🔊';
+      const icon = muted ? '🔇' : '🔊';
+      const label = muted ? 'Sesi Aç' : 'Sesi Kapat';
+      if (btn.dataset.menuLabel === 'true') {
+        const iconEl = btn.querySelector('.menu-item-icon');
+        const labelEl = btn.querySelector('.menu-item-label');
+        if (iconEl) iconEl.textContent = icon;
+        if (labelEl) labelEl.textContent = label;
+      } else {
+        btn.textContent = icon;
+      }
       btn.classList.toggle('is-muted', muted);
       btn.setAttribute('aria-pressed', String(!muted));
-      btn.title = muted ? 'Sesi Aç' : 'Sesi Kapat';
+      btn.title = label;
     });
   }
   document.querySelectorAll('[data-sfx-toggle]').forEach((btn) => {
@@ -944,8 +953,45 @@
     }
   }
 
+  // Game Header Settings Popover Menu
+  const gameSettingsBtn = $('btn-game-settings-menu');
+  const gameSettingsMenu = $('game-settings-menu');
+
+  function closeGameSettingsMenu() {
+    if (!gameSettingsMenu) return;
+    gameSettingsMenu.classList.add('hidden');
+    gameSettingsBtn?.setAttribute('aria-expanded', 'false');
+    gameSettingsBtn?.classList.remove('is-open');
+  }
+
+  gameSettingsBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!gameSettingsMenu) return;
+    const willOpen = gameSettingsMenu.classList.contains('hidden');
+    gameSettingsMenu.classList.toggle('hidden', !willOpen);
+    gameSettingsBtn.setAttribute('aria-expanded', String(willOpen));
+    gameSettingsBtn.classList.toggle('is-open', willOpen);
+  });
+
+  gameSettingsMenu?.addEventListener('click', (e) => {
+    if (e.target.closest('.settings-menu-item')) {
+      closeGameSettingsMenu();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!gameSettingsMenu || gameSettingsMenu.classList.contains('hidden')) return;
+    if (!e.target.closest('.settings-menu-wrap')) {
+      closeGameSettingsMenu();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeGameSettingsMenu();
+  });
+
   $('btn-open-drawer-chat').addEventListener('click', () => openDrawer('chat'));
-  $('btn-open-drawer-log').addEventListener('click', () => openDrawer('log'));
+  $('btn-open-drawer-log')?.addEventListener('click', () => openDrawer('log'));
   $('btn-close-drawer').addEventListener('click', closeDrawer);
   $('drawer-backdrop').addEventListener('click', closeDrawer);
 
@@ -2464,10 +2510,19 @@
     document.body.classList.toggle('is-standalone', standalone);
     const active = isFullscreenActive();
     document.querySelectorAll('[data-fullscreen-toggle]').forEach((btn) => {
+      const icon = active ? '⤡' : '⛶';
+      const label = active ? 'Tam Ekrandan Çık' : 'Tam Ekran';
       btn.classList.toggle('is-fs-active', active);
-      btn.textContent = active ? '⤡' : '⛶';
-      btn.title = active ? 'Tam Ekrandan Çık' : 'Tam Ekran';
-      btn.setAttribute('aria-label', active ? 'Tam Ekrandan Çık' : 'Tam Ekran');
+      if (btn.dataset.menuLabel === 'true') {
+        const iconEl = btn.querySelector('.menu-item-icon');
+        const labelEl = btn.querySelector('.menu-item-label');
+        if (iconEl) iconEl.textContent = icon;
+        if (labelEl) labelEl.textContent = label;
+      } else {
+        btn.textContent = icon;
+      }
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
     });
   }
 

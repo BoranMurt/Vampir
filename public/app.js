@@ -198,9 +198,13 @@
   syncSfxButtons();
 
   const DEFAULT_TIMING = {
+    ROLE_REVEAL_MS: 4200,
+    MAYOR_INTRO_MS: 3200,
+    MAYOR_ELECTED_MS: 4000,
     NIGHT_FALL_MS: 4400,
     PERSONAL_FEEDBACK_MS: 5400,
     EXPLOSION_MS: 4200,
+    SPY_ANNOUNCE_MS: 4400,
     SUSPENSE_MS: 2200,
     MORNING_REVEAL_MS: 5400,
     DAY_DECISION_MS: 4800
@@ -266,16 +270,20 @@
     const dismissBtn = $('btn-dismiss-event');
 
     const isExplosion = item.mode === 'bomb_explosion';
+    const isSpyShake = item.mode === 'spy_announce';
     const shouldShake =
       item.mode === 'died_murder' ||
       item.mode === 'died_bomb' ||
       item.mode === 'blocked_police' ||
       item.mode === 'lynch' ||
       item.mode === 'morning_bam' ||
-      item.mode === 'attack_strike';
+      item.mode === 'attack_strike' ||
+      isSpyShake;
     stage.className = `event-stage mode-${item.mode}${isExplosion ? ' shake-explosion' : shouldShake ? ' shake-impact' : ''}`;
     if (isExplosion && navigator.vibrate) {
       try { navigator.vibrate([120, 45, 220, 60, 140]); } catch (_) {}
+    } else if (isSpyShake && navigator.vibrate) {
+      try { navigator.vibrate([90, 40, 140]); } catch (_) {}
     }
     card.classList.remove('card-swapping');
     kickerEl.textContent = item.kicker || '';
@@ -328,7 +336,9 @@
       survivor_shield: 'KALKAN',
       thief_fail: 'BAŞARISIZ',
       intel_positive: 'VAMPİR!',
-      morning_bam: 'KAYIP'
+      morning_bam: 'KAYIP',
+      spy_announce: 'İSPİYON!',
+      mayor_elected: 'MUHTAR'
     };
     if (stampMap[item.mode]) {
       stampEl.textContent = stampMap[item.mode];
@@ -358,7 +368,11 @@
       wizard_cast: 'protected_shield',
       survivor_shield: 'protected_shield',
       intel_negative: 'day',
-      bomb_planted: 'night'
+      bomb_planted: 'night',
+      spy_announce: 'died_murder',
+      role_reveal: 'day',
+      mayor_intro: 'day',
+      mayor_elected: 'saved_doctor'
     };
     fxLayer.innerHTML = '';
     if (fxEngine) fxEngine.start(fxModeMap[item.mode] || item.mode);
@@ -568,9 +582,59 @@
           durationMs: revealMs
         });
       }
+
+      // Shared Spy announcement cards (only if Spy/Kötü İspiyoncu survived the night — never leaks target, answer, or evil alignment!)
+      const spyList = state.lastMorningSummary?.spyAnnouncements || [];
+      for (const spy of spyList) {
+        cinematicQueue.push({
+          mode: 'spy_announce',
+          roleId: 'ispiyoncu',
+          fallbackArt: 'night',
+          kicker: 'KÖYDE SÖYLENTİ',
+          title: `${spy.name} İSPİYONCULUK YAPTI!`,
+          sub: 'Gece birinin kimliğini gizlice öğrendi...',
+          durationMs: T.SPY_ANNOUNCE_MS || 4400
+        });
+      }
     };
 
-    if (state.phase === 'night') {
+    if (prevPhase === 'lobby' && state.phase === 'mayor' && state.me?.roleId) {
+      const m = state.me;
+      const roleTeamLabel = m.roleTeam && TEAM_LABELS[m.roleTeam] ? TEAM_LABELS[m.roleTeam] : '';
+      cinematicQueue.push({
+        mode: 'role_reveal',
+        roleId: m.artId || m.roleId,
+        fallbackArt: 'night',
+        kicker: 'GİZLİ ROLÜN',
+        title: (m.roleName || m.roleId).toUpperCase(),
+        singleRoleBadge: roleTeamLabel || m.roleName,
+        singleRoleTeam: m.roleTeam,
+        singleRoleText: roleTeamLabel || null,
+        sub: m.roleDesc || '',
+        durationMs: T.ROLE_REVEAL_MS || 4200
+      });
+      cinematicQueue.push({
+        mode: 'mayor_intro',
+        art: 'ended_neutral',
+        kicker: 'OYUN BAŞLIYOR',
+        title: 'MUHTAR SEÇİMİNE GEÇİLİYOR',
+        sub: 'Oyunu konuşarak yönetecek Muhtarı oylamayla seçin.',
+        durationMs: T.MAYOR_INTRO_MS || 3200
+      });
+    } else if (state.phase === 'night') {
+      if (prevPhase === 'mayor' && state.mayorId) {
+        const mayorPlayer = state.players.find((p) => p.id === state.mayorId);
+        if (mayorPlayer) {
+          cinematicQueue.push({
+            mode: 'mayor_elected',
+            art: 'ended_neutral',
+            kicker: 'MUHTAR SEÇİLDİ',
+            title: `${mayorPlayer.name.toUpperCase()}`,
+            sub: 'Köyün Muhtarı oldu — tartışmayı konuşarak yönetecek!',
+            durationMs: T.MAYOR_ELECTED_MS || 4000
+          });
+        }
+      }
       cinematicQueue.push({
         mode: 'night',
         art: 'night',
@@ -1310,11 +1374,43 @@
 
     $('btn-topbar-lobby').classList.toggle('hidden', !isHost);
     $('btn-game-leave')?.classList.toggle('hidden', isHost);
-    if (s.phase === 'night') {
+    if (s.phase === 'mayor') {
+      $('phase-icon').textContent = '👑';
+      $('phase-title').textContent = 'Muhtar Seçimi';
+      $('progress-pill').textContent = `${s.submittedCount}/${s.aliveCount} oy`;
+      $('progress-pill').classList.toggle('hidden', Boolean(s.me?.alive));
+    } else if (s.phase === 'night') {
       $('phase-icon').textContent = '🌙';
       $('phase-title').textContent = `${s.round}. Gece`;
       $('progress-pill').textContent = `${s.submittedCount}/${s.aliveCount}`;
       $('progress-pill').classList.toggle('hidden', Boolean(s.me?.alive));
+    } else if (s.phase === 'mayor') {
+      $('village-heading').textContent = '👑 Köyün Muhtarını Seçin';
+      const myVote = me.currentVote;
+      const votedName = myVote && myVote !== 'skip' ? s.players.find((p) => p.id === myVote)?.name : null;
+      hintText = myVote
+        ? myVote === 'skip'
+          ? 'Oyun: Pas'
+          : `Muhtar oyun: ${votedName}`
+        : 'Oyunu konuşarak yönetecek kişiyi seçin (kendine oy verebilirsin)';
+
+      const skipCount = s.players.filter((p) => p.alive && p.voteTarget === 'skip').length;
+      const skipBadgeHtml = `<span class="btn-count-badge" aria-label="${skipCount} kişi pas geçti">${skipCount}</span>`;
+      const voteProgressHtml = `<span class="action-progress-pill" title="Toplam kullanılan oy"><strong>${s.submittedCount}</strong><span class="pill-sep">/</span><span>${s.aliveCount}</span><small>oy</small></span>`;
+
+      actionConfig = {
+        html: `
+          <button data-act="vote-mayor" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>Muhtar Seç</button>
+          <button data-act="skip-mayor" class="btn btn-secondary btn-sm btn-with-badge" type="button"><span>Pas</span>${skipBadgeHtml}</button>
+          ${voteProgressHtml}
+        `,
+        bindings: {
+          '[data-act="vote-mayor"]': () => {
+            if (selectedTargetId) send({ type: 'day_vote', targetId: selectedTargetId });
+          },
+          '[data-act="skip-mayor"]': () => send({ type: 'day_vote', targetId: 'skip' })
+        }
+      };
     } else if (s.phase === 'day') {
       $('phase-icon').textContent = '☀️';
       $('phase-title').textContent = `${s.round}. Gün`;
@@ -1709,6 +1805,33 @@
           }
         };
       }
+    } else if (s.phase === 'mayor') {
+      $('village-heading').textContent = '👑 Köyün Muhtarını Seçin';
+      const myVote = me.currentVote;
+      const votedName = myVote && myVote !== 'skip' ? s.players.find((p) => p.id === myVote)?.name : null;
+      hintText = myVote
+        ? myVote === 'skip'
+          ? 'Oyun: Pas'
+          : `Muhtar oyun: ${votedName}`
+        : 'Oyunu konuşarak yönetecek kişiyi seçin (kendine oy verebilirsin)';
+
+      const skipCount = s.players.filter((p) => p.alive && p.voteTarget === 'skip').length;
+      const skipBadgeHtml = `<span class="btn-count-badge" aria-label="${skipCount} kişi pas geçti">${skipCount}</span>`;
+      const voteProgressHtml = `<span class="action-progress-pill" title="Toplam kullanılan oy"><strong>${s.submittedCount}</strong><span class="pill-sep">/</span><span>${s.aliveCount}</span><small>oy</small></span>`;
+
+      actionConfig = {
+        html: `
+          <button data-act="vote-mayor" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>Muhtar Seç</button>
+          <button data-act="skip-mayor" class="btn btn-secondary btn-sm btn-with-badge" type="button"><span>Pas</span>${skipBadgeHtml}</button>
+          ${voteProgressHtml}
+        `,
+        bindings: {
+          '[data-act="vote-mayor"]': () => {
+            if (selectedTargetId) send({ type: 'day_vote', targetId: selectedTargetId });
+          },
+          '[data-act="skip-mayor"]': () => send({ type: 'day_vote', targetId: 'skip' })
+        }
+      };
     } else if (s.phase === 'day') {
       const secretVotes = s.settings.showVotesPublicly === false;
       $('village-heading').textContent = secretVotes ? '⚖️ Gizli Oylama — Kimi Asalım?' : '⚖️ Kimi Asalım?';
@@ -1761,7 +1884,7 @@
 
     const showVotesPublicly = s.settings.showVotesPublicly !== false;
     const voteCounts = new Map();
-    if (s.phase === 'day' && showVotesPublicly) {
+    if ((s.phase === 'day' && showVotesPublicly) || s.phase === 'mayor') {
       for (const p of s.players) {
         if (p.alive && p.voteTarget && p.voteTarget !== 'skip') {
           voteCounts.set(p.voteTarget, (voteCounts.get(p.voteTarget) || 0) + 1);
@@ -1782,6 +1905,7 @@
       !isSpyEmpty;
     const allowSelfNight = me?.actionType === 'target_any' || (me?.actionType === 'bad_dual' && me?.allowSelfAbility);
     const canSelectDay = s.phase === 'day' && me?.alive;
+    const canSelectMayor = s.phase === 'mayor' && me?.alive;
 
     const myNightAct = s.phase === 'night' ? me?.currentNightAction : null;
 
@@ -1792,12 +1916,14 @@
         const blockedSamePolice = s.phase === 'night' && me?.roleId === 'polis' && me.lastBlockedTargetId === p.id;
         const selectable =
           p.alive &&
-          ((canSelectNight && (allowSelfNight || !isSelf) && !blockedSameProtect && !blockedSamePolice) || (canSelectDay && !isSelf));
+          ((canSelectNight && (allowSelfNight || !isSelf) && !blockedSameProtect && !blockedSamePolice) ||
+            (canSelectDay && !isSelf) ||
+            canSelectMayor);
 
         const isSelected =
           selectedTargetId === p.id ||
           (myNightAct?.targetId === p.id) ||
-          (s.phase === 'day' && me?.currentVote === p.id);
+          ((s.phase === 'day' || s.phase === 'mayor') && me?.currentVote === p.id);
 
         // Compute role-matched card FX class and badge
         const fxClasses = [];
@@ -1837,6 +1963,7 @@
 
         const tags = [];
         if (isSelf) tags.push('<span class="tag">Sen</span>');
+        if (p.isMayor) tags.push('<span class="tag tag-mayor">👑 Muhtar</span>');
         if (p.isBot) tags.push('<span class="tag tag-bot">Bot</span>');
         if (!p.alive) {
           const bombed = morningDeathMap.get(p.id)?.bombed;

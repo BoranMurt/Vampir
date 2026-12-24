@@ -1542,6 +1542,29 @@ body[data-phase="ended"] .atmosphere {
   color: #fcd34d;
 }
 
+.tag-mayor {
+  background: rgba(245, 158, 11, 0.22);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+  font-weight: 800;
+}
+
+.event-stage.mode-mayor_intro .event-stage-card,
+.event-stage.mode-mayor_elected .event-stage-card {
+  border-color: rgba(251, 191, 36, 0.52);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 42px rgba(245, 158, 11, 0.22);
+}
+
+.event-stage.mode-spy_announce .event-stage-card {
+  border-color: rgba(56, 189, 248, 0.52);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.74), 0 0 44px rgba(14, 165, 233, 0.26);
+}
+
+.event-stage.mode-role_reveal .event-stage-card {
+  border-color: rgba(226, 232, 240, 0.34);
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.78), 0 0 40px rgba(248, 250, 252, 0.14);
+}
+
 .tag-bot {
   background: rgba(139, 92, 246, 0.2);
   color: #c4b5fd;

@@ -542,6 +542,10 @@
         { id: 'attack_strike', thumb: '/assets/scenes/attack_strike.png?v=1', title: 'Saldırı Düzenlendi', steps: [{ mode: 'attack_strike', scene: 'attack_strike', kicker: 'GECE SALDIRISI', title: 'SALDIRI DÜZENLENDİ', sub: 'Karanlıkta Alucard hedefine saldırdın.', durationMs: 5000 }] },
         { id: 'survivor_shield', thumb: '/assets/scenes/survivor_shield.png?v=1', title: 'Survivor: Kalkan', steps: [{ mode: 'survivor_shield', scene: 'survivor_shield', kicker: 'SURVİVOR KALKANI', title: 'KALKAN KULLANILDI', sub: 'Kalkanını kuşanıp kendini korumaya aldın. Kalan kalkan: 1.', durationMs: 5000 }] },
         { id: 'survivor_shield_block', thumb: '/assets/scenes/survivor_shield.png?v=1', title: 'Survivor: Kalkan Kurtardı!', steps: [{ mode: 'protected_shield', scene: 'survivor_shield', roleId: 'survivor', kicker: 'KORUMA KALKANI', title: 'KALKANIN SENİ KURTARDI!', sub: 'Gece sana saldırıldı ama kalkanını tam zamanında kaldırıp darbeyi sektirdin! Kalan kalkan: 1.', durationMs: 5400 }] },
+        { id: 'role_reveal', thumb: '/assets/roles/doktor.png?v=3', title: 'Başlangıç: Rolün Kartı', steps: [{ mode: 'role_reveal', roleId: 'doktor', kicker: 'GİZLİ ROLÜN', title: 'DOKTOR', singleRoleBadge: 'İyi', singleRoleTeam: 'good', sub: 'Gece seçtiğin bir oyuncuyu saldırıya uğrarsa kurtarır. Kendini koruyamaz.', durationMs: 4200 }] },
+        { id: 'mayor_intro', thumb: '/assets/logo.png?v=1', title: 'Muhtar Seçimi Geçişi', steps: [{ mode: 'mayor_intro', art: 'ended_neutral', kicker: 'OYUN BAŞLIYOR', title: 'MUHTAR SEÇİMİNE GEÇİLİYOR', sub: 'Oyunu konuşarak yönetecek Muhtarı oylamayla seçin.', durationMs: 3200 }] },
+        { id: 'mayor_elected', thumb: '/assets/logo.png?v=1', title: 'Muhtar Seçildi!', steps: [{ mode: 'mayor_elected', art: 'ended_neutral', kicker: 'MUHTAR SEÇİLDİ', title: 'BORAN', sub: 'Köyün Muhtarı oldu — tartışmayı konuşarak yönetecek!', durationMs: 4000 }] },
+        { id: 'spy_announce', thumb: '/assets/roles/ispiyoncu.png?v=3', title: 'İspiyoncu Duyurusu', steps: [{ mode: 'spy_announce', roleId: 'ispiyoncu', kicker: 'KÖYDE SÖYLENTİ', title: 'MİNA İSPİYONCULUK YAPTI!', sub: 'Gece birinin kimliğini gizlice öğrendi...', durationMs: 4400 }] },
         {
           id: 'revive_combo',
           thumb: '/assets/scenes/doctor_heal.png?v=1',
@@ -604,7 +608,7 @@
         const barEl = $('event-stage-bar');
 
         const isExplosion = item.mode === 'bomb_explosion';
-        const shouldShake = ['died_murder', 'died_bomb', 'blocked_police', 'lynch', 'morning_bam', 'attack_strike'].includes(item.mode);
+        const shouldShake = ['died_murder', 'died_bomb', 'blocked_police', 'lynch', 'morning_bam', 'attack_strike', 'spy_announce'].includes(item.mode);
         stage.className = `event-stage mode-${item.mode}${isExplosion ? ' shake-explosion' : shouldShake ? ' shake-impact' : ''}`;
         if (isExplosion && navigator.vibrate) {
           try { navigator.vibrate([120, 45, 220, 60, 140]); } catch (_) {}
@@ -634,7 +638,7 @@
         const stampMap = {
           died_murder: 'KATLEDİLDİ', died_bomb: 'PATLADI', bomb_explosion: 'BOOM!', lynch: 'İNFAZ',
           police_arrest: 'ENGELLENDİ', saved_doctor: 'KURTARILDI', doctor_heal: 'KURTARILDI',
-          survivor_shield: 'KALKAN', thief_fail: 'BAŞARISIZ', intel_positive: 'VAMPİR!', morning_bam: 'KAYIP'
+          survivor_shield: 'KALKAN', thief_fail: 'BAŞARISIZ', intel_positive: 'VAMPİR!', morning_bam: 'KAYIP', spy_announce: 'İSPİYON!', mayor_elected: 'MUHTAR'
         };
         if (stampMap[item.mode]) {
           stampEl.textContent = stampMap[item.mode];
@@ -651,7 +655,8 @@
           police_arrest: 'blocked_police', police_quiet: 'night', doctor_heal: 'saved_doctor',
           doctor_tea: 'day', morning_safe: 'day', morning_bam: 'died_murder',
           suspense: 'night', bomb_explosion: 'died_bomb', attack_strike: 'died_murder', thief_fail: 'protected_shield',
-          wizard_cast: 'protected_shield', survivor_shield: 'protected_shield', intel_negative: 'day'
+          wizard_cast: 'protected_shield', survivor_shield: 'protected_shield', intel_negative: 'day',
+          spy_announce: 'died_murder', role_reveal: 'day', mayor_intro: 'day', mayor_elected: 'saved_doctor'
         };
         if (fxEngine) fxEngine.start(fxModeMap[item.mode] || item.mode);
         if (sfx) sfx.playMode(item.mode, item);

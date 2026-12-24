@@ -4,6 +4,18 @@ const assert = require('assert');
 const { createVampirServer } = require('../server');
 const { VampirRoom } = require('../lib/gameEngine');
 
+function electMayor(room, targetId = null) {
+  assert.strictEqual(room.phase, 'mayor', 'Game must start in mayor election phase');
+  const alive = room.getAlivePlayers();
+  const pick = targetId || alive[0].id;
+  for (const p of alive) {
+    if (room.phase !== 'mayor') break;
+    if (!room.votes.has(p.id)) room.submitVote(p.id, pick);
+  }
+  assert.strictEqual(room.phase, 'night', 'Mayor election must transition to night Round 1');
+  assert(room.mayorId, 'A mayor must be elected');
+}
+
 async function testUnitEngine() {
   // 1. Test Deli disguise + Avci + Doktor + Polis + Gozcu + Bombaci + Survivor + Hirsiz
   let broadcasts = 0;
@@ -44,6 +56,8 @@ async function testUnitEngine() {
   assert.strictEqual(p2.ready, true);
 
   room.startGame(p1.id);
+  electMayor(room, p1.id);
+  assert.strictEqual(room.mayorId, p1.id);
   assert.strictEqual(room.phase, 'night');
   assert.strictEqual(room.round, 1);
 
@@ -122,6 +136,7 @@ async function testUnitEngine() {
     randomCounts: { good: 0, bad: 0, neutral: 0 }
   });
   room2.startGame(a1.id);
+  electMayor(room2);
   const byR2 = (r) => room2.getPlayerList().find((p) => p.role === r);
   const bombaci = byR2('bombaci');
   const hirsiz = byR2('hirsiz');
@@ -171,6 +186,7 @@ async function testUnitEngine() {
     randomCounts: { good: 0, bad: 0, neutral: 0 }
   });
   room3.startGame(b1.id);
+  electMayor(room3);
 
   const all3 = room3.getPlayerList();
   const pols = all3.filter((p) => p.role === 'polis');
@@ -215,6 +231,7 @@ async function testUnitEngine() {
     randomCounts: { good: 0, bad: 0, neutral: 0 }
   });
   room4.startGame(c1.id);
+  electMayor(room4);
   const all4 = room4.getPlayerList();
   const mp = all4.filter((p) => p.role === 'polis');
   const kbuy = all4.find((p) => p.role === 'kotu_buyucu');
@@ -243,6 +260,7 @@ async function testUnitEngine() {
     }
   });
   room5.startGame(host5.id);
+  electMayor(room5);
   const { ROLE_DEFS } = require('../lib/gameEngine');
   const teamCounts = { good: 0, bad: 0, neutral: 0 };
   for (const p of room5.getPlayerList()) {
@@ -270,6 +288,7 @@ async function testUnitEngine() {
   room6.updateSettings(h6.id, { randomCounts: { good: 4 } });
   assert.strictEqual(room6.getConfiguredRoleTotal(), 5, 'Role total must never exceed current player count');
   room6.startGame(h6.id);
+  electMayor(room6);
   // Skip night to enter Day
   for (const p of room6.getAlivePlayers()) room6.submitNightAction(p.id, { type: 'skip' });
   assert.strictEqual(room6.phase, 'day');
@@ -304,6 +323,7 @@ async function testUnitEngine() {
     randomCounts: { good: 0, bad: 0, neutral: 0 }
   });
   room7.startGame(r7p[0].id);
+  electMayor(room7);
   const byR7 = (r) => room7.getPlayerList().find((p) => p.role === r);
   const doc7 = byR7('doktor');
   const buy7 = byR7('buyucu');
@@ -390,6 +410,7 @@ async function testUnitEngine() {
     randomCounts: { good: 0, bad: 0, neutral: 0 }
   });
   room8.startGame(r8p[0].id);
+  electMayor(room8);
   // Night 1 timer must include revealDurationMs before 35s countdown starts!
   assert(room8.revealDurationMs > 0, 'Night 1 must reserve revealDurationMs');
   assert.strictEqual(room8.phaseEndsAt - room8.phaseActiveAt, 35000, 'Night timer must give full 35s after reveal');
@@ -508,9 +529,16 @@ async function testWebSocketE2E() {
   await c1.nextMsg((m) => m.type === 'state' && m.state.configuredRoleTotal === 5);
 
   c1.sock.send(JSON.stringify({ type: 'start_game' }));
+  const mayorStateMsg = await c1.nextMsg((m) => m.type === 'state' && m.state.phase === 'mayor');
+  assert.strictEqual(mayorStateMsg.state.phase, 'mayor');
+  assert(mayorStateMsg.state.me.roleId, 'Host must receive a role during mayor phase');
+
+  // Both human players vote for host as mayor (bots already voted) -> transitions to night
+  c1.sock.send(JSON.stringify({ type: 'day_vote', targetId: mayorStateMsg.state.me.id }));
+  c2.sock.send(JSON.stringify({ type: 'day_vote', targetId: mayorStateMsg.state.me.id }));
   const nightStateMsg = await c1.nextMsg((m) => m.type === 'state' && m.state.phase === 'night');
   assert.strictEqual(nightStateMsg.state.phase, 'night');
-  assert(nightStateMsg.state.me.roleId, 'Host must receive a role');
+  assert(nightStateMsg.state.mayorId, 'Mayor must be assigned');
 
   // Both human players skip night (bots already submitted) -> transitions to day or ended
   c1.sock.send(JSON.stringify({ type: 'night_action', action: { type: 'skip' } }));

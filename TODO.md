@@ -4,12 +4,24 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
-- [ ] **Opsiyonel — Özel `survivor_shield_block.png` Kıvılcım/Savunma İllüstrasyonu:**
-  - Görsel üretim sunucusu geçici kapasite hatası (`HTTP 503 / UNAVAILABLE: gemini-nano-banana-3`) verdi. Kapasite açıldığında özel kalkan savunma görseli üretilip `public/assets/scenes/survivor_shield_block.png` konumuna eklenebilir (şu an mevcut eşleşen `survivor_shield.png` görseliyle sorunsuz çalışıyor).
+- [ ] **Opsiyonel — Özel `survivor_shield_block.png` ve `spy_announce.png` İllüstrasyonları:**
+  - Görsel üretim sunucusu geçici kapasite hatası (`HTTP 503 / UNAVAILABLE: gemini-nano-banana-3`) veriyor; mevcut eşleşen `survivor_shield.png` ve `ispiyoncu.png` görselleriyle sorunsuz çalışıyor.
 
 ---
 
 ## ✅ Son Tamamlananlar (Referans)
+
+### 👑 Rol Tanıtım Kartı, Muhtar Seçimi Fazı & İspiyoncu Sabah Duyurusu (Tamamlandı & Doğrulandı)
+- [x] **1. İspiyoncu & Kötü İspiyoncu Ortak Sabah Ara Sahne Kartı (`lib/gameEngine.js`, `public/app.js`, `public/styles.css`, `public/demo.html`):**
+  - İspiyoncu veya Kötü İspiyoncu gece yeteneğini kullandıysa **ve sabah ölmediyse**, ölenler açıklandıktan sonra herkese titreşimli **`spy_announce`** kartı (`${name} İSPİYONCULUK YAPTI!`) gösteriliyor (`SPY_ANNOUNCE_MS: 4400`, titreşim + `shake-impact`).
+  - Kartta yalnızca `{ id, name }` yer alıyor; sorulan kişi, cevap ve kötü takım bilgisi **kesinlikle gizli**.
+  - Doğrulama: `ALL 3 SPY ANNOUNCEMENT CASES PASSED`.
+- [x] **2. Oyun Başlangıcında Kişisel "Rolün" Tanıtım Kartı (`public/app.js`, `lib/gameEngine.js`, `public/demo.html`):**
+  - Lobiden oyun başladığında her oyuncuya önce kendi rol görseli, takım rengi ve rehber açıklamasıyla **`role_reveal`** kartı (`ROLE_REVEAL_MS: 4200`) açılıyor (Deli'ye sahte rolüyle).
+- [x] **3. Muhtar Seçimi Fazı & `👑 Muhtar` Rozeti (`lib/gameEngine.js`, `public/app.js`, `public/styles.css`, `public/demo.html`, `test/e2e.test.js`):**
+  - Yeni akış: `lobby` → **`role_reveal`** → **`Muhtar Seçimine Geçiliyor`** → **`mayor` oylama fazı** (45sn, kendine oy verilebilir, eşitlikte/pasta rastgele canlı oyuncu) → **`Muhtar Seçildi`** kartı → **`1. Gece`**.
+  - Seçilen oyuncunun kartında tüm oyun boyunca altın **`👑 Muhtar`** rozeti (`.tag-mayor`) görünüyor; başka özel gücü yok.
+  - Tüm yeni kartlar `/demo.html` içine eklendi; `node test/e2e.test.js` (`ALL TESTS PASSED`) geçti (`/styles.css?v=20`, `/app.js?v=21`).
 
 ### 🔍 Avcı Sorgu Sonucu Metin Sadeleştirmesi (Tamamlandı)
 - [x] **Avcı Negatif Sonuç Metni (`lib/gameEngine.js`, `public/app.js`, `public/demo.html`):**

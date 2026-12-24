@@ -16,6 +16,8 @@
       this.activeLoop = null; // { mode, bus, stopList, timers }
       this.listeners = new Set();
       this._unlocked = false;
+      this._samples = new Map(); // key -> AudioBuffer
+      this._sampleLoading = new Set();
       this._boundUnlock = () => this.unlock();
 
       // iOS 17+ Safari: allow Web Audio even when the iPhone hardware mute switch is ON
@@ -1035,8 +1037,51 @@
       this._noiseBurst(t + 0.58, 0.9, { filterType: 'lowpass', freq: 380, endFreq: 95, q: 0.8, gain: 0.12, attack: 0.06, wet: 0.72 });
     }
 
+    _preloadSample(key, url) {
+      if (!this.ctx || this._samples.has(key) || this._sampleLoading.has(key)) return;
+      this._sampleLoading.add(key);
+      fetch(url)
+        .then((res) => (res.ok ? res.arrayBuffer() : null))
+        .then((buf) => (buf ? this.ctx.decodeAudioData(buf) : null))
+        .then((decoded) => {
+          if (decoded) this._samples.set(key, decoded);
+        })
+        .catch(() => {})
+        .finally(() => {
+          this._sampleLoading.delete(key);
+        });
+    }
+
+    _playSample(key, { gain = 0.85, maxDuration = 4.6, fadeOut = 0.65 } = {}) {
+      const buffer = this._samples.get(key);
+      if (!buffer || !this._ready()) return false;
+      const t = this.ctx.currentTime;
+      const src = this.ctx.createBufferSource();
+      src.buffer = buffer;
+      const g = this.ctx.createGain();
+      const dur = Math.min(buffer.duration, maxDuration);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.06);
+      if (dur > fadeOut) {
+        g.gain.setValueAtTime(gain, t + dur - fadeOut);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      }
+      src.connect(g);
+      g.connect(this.master);
+      src.start(t);
+      src.stop(t + dur + 0.05);
+      return true;
+    }
+
     _playLynchToll() {
       if (!this._ready()) return;
+      // Prefer real angry village crowd recording if bundled at /assets/sfx/lynch-crowd.mp3
+      if (this._playSample('lynch_crowd', { gain: 0.9, maxDuration: 4.7, fadeOut: 0.7 })) {
+        const t = this.ctx.currentTime;
+        this._tone(132, t + 1.25, 0.45, { type: 'sine', gain: 0.3, endFreq: 28, attack: 0.004, wet: 0.4 });
+        return;
+      }
+      this._preloadSample('lynch_crowd', '/assets/sfx/lynch-crowd.mp3');
       const t = this.ctx.currentTime;
 
       // 1. Warm angry village crowd murmur & swelling chants (zero shrill static!)

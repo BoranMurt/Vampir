@@ -4,7 +4,9 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
-- *(Şu an bekleyen madde yok — tüm notlar tamamlandı!)*
+- [ ] **Gerçek Kızgın Kalabalık Bağırış Ses Dosyası (`public/assets/sfx/lynch-crowd.mp3`):**
+  - [x] `public/sfx.js` içine gerçek `.mp3` ses dosyası yükleyici ve oynatıcı (`_preloadSample` / `_playSample`) eklendi (`/assets/sfx/lynch-crowd.mp3` dosyası eklendiğinde otomatik öncelikli çalacak; dosya yoksa mevcut sentetik kalabalık sesine düşüyor).
+  - [ ] Kullanıcı gerçek CC0/telifsiz kızgın kalabalık MP3 dosyasını `public/assets/sfx/lynch-crowd.mp3` konumuna bıraktığında (veya link/dosya verdiğinde) kesip entegre et ve doğrula.
 
 ---
 

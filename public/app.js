@@ -2088,7 +2088,7 @@
       doctor_tea: [{ mode: 'doctor_tea', scene: 'doctor_tea', kicker: 'DOKTOR RAPORU', title: 'ÇAY İÇİP DÖNDÜN', sub: 'Mina için müdahale gerekmedi — sakin bir çay içip döndün.', durationMs: 5400 }],
       wizard_cast: [{ mode: 'wizard_cast', roleId: 'buyucu', kicker: 'BÜYÜCÜ RAPORU', title: 'BÜYÜ YAPILDI', sub: 'Boran üzerine gece koruma kalkanı kuruldu.', durationMs: 5400 }],
       avci_pos: [{ mode: 'intel_positive', roleId: 'vampir', kicker: 'AVCI SORGUSU', title: 'VAMPİR / KÖTÜ!', sub: 'Kerem üzerinde karanlık Vampir/Hain izi tespit edildi!', durationMs: 5400 }],
-      avci_neg: [{ mode: 'intel_negative', roleId: 'avci', kicker: 'AVCI SORGUSU', title: 'VAMPİR DEĞİL', sub: 'Mina temiz — Kötü takımdan değil.', durationMs: 5400 }],
+      avci_neg: [{ mode: 'intel_negative', roleId: 'avci', kicker: 'AVCI SORGUSU', title: 'VAMPİR DEĞİL', sub: 'Mina — Vampir değil.', durationMs: 5400 }],
       thief_ok: [{ mode: 'role_stolen', roleId: 'doktor', kicker: 'HIRSIZLIK BAŞARILI', title: 'YENİ ROLÜN: DOKTOR', sub: 'Mina rolünü çaldın! Artık yeni rolün: Doktor.', durationMs: 5400 }],
       thief_fail: [{ mode: 'thief_fail', scene: 'thief_fail', kicker: 'HIRSIZLIK BAŞARISIZ', title: 'ROL ÇALINAMADI', sub: 'Alucard korunuyordu! Rolünü çalamadın ama hakkın boşa gitmedi.', durationMs: 5400 }],
       attack_strike: [{ mode: 'attack_strike', scene: 'attack_strike', kicker: 'GECE SALDIRISI', title: 'SALDIRI DÜZENLENDİ', sub: 'Karanlıkta Alucard hedefine saldırdın.', durationMs: 5400 }],

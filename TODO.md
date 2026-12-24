@@ -11,6 +11,10 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🔍 Avcı Sorgu Sonucu Metin Sadeleştirmesi (Tamamlandı)
+- [x] **Avcı Negatif Sonuç Metni (`lib/gameEngine.js`, `public/app.js`, `public/demo.html`):**
+  - *"Kötü takımdan değil / temiz"* ibaresi kaldırıldı; özel notlarda `NEGATİF (Vampir değil)`, kartta **`VAMPİR DEĞİL`** (`İsim — Vampir değil.`) olarak sadeleştirildi (`/app.js?v=20`).
+
 ### 🛡️ İnfaz Sesi Yumuşatma & Survivor Kalkan Kurtarma Ekranı (Tamamlandı & Doğrulandı)
 - [x] **1. İnfaz Kalabalık Sesi Seviyesi (`public/sfx.js`, `public/index.html`, `public/demo.html`):**
   - `lynch-crowd.mp3` daha da yumuşatıldı: **`gain: 0.34 → 0.16 → 0.075`**, **`fadeIn: 0.55s`**, **`fadeOut: 1.1s`**, `lpfFreq: 4000 Hz`, alt infaz darbesi `gain: 0.09` (`/sfx.js?v=15`).

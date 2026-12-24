@@ -10,6 +10,13 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### ⚙️ Lobi Header Sadeleştirme & Ayarlar Menüsü (Tamamlandı)
+- [x] **Lobi `⚙️` Ayarlar Popover Menüsü (`public/index.html`, `public/app.js`, `public/styles.css`):**
+  - Oyun ekranındaki aynı `⚙️` çark menüsü lobi header'ına da (`#lobby-settings-menu`) eklendi.
+  - **Tam Ekran (`⛶`)**, **Ses Aç/Kapat (`🔊/🔇`)** ve **Ayrıl (`🚪`)** butonları menü içine taşındı; lobi header'ının sağ tarafında yalnızca **`📖 Roller`** ve **`⚙️ Ayarlar`** kaldı.
+  - Menü yönetimi `bindSettingsMenu()` ile ortaklaştırıldı (`/styles.css?v=19`, `/app.js?v=19`).
+  - Doğrulama: `node --check public/app.js` ve `node test/e2e.test.js` (`ALL TESTS PASSED`).
+
 ### 🗳️ Oylama / Aksiyon Sayacı & Sade `Pas` Sayı Rozeti (Tamamlandı)
 - [x] **Sayaç Taşıma & `Pas` Tek Sayı Rozeti (`public/app.js`, `public/styles.css`, `public/index.html`):**
   - Canlı oyuncular için üst bardaki küçük `#progress-pill` gizlenip toplam oy / aksiyon sayısı (`3 / 6 oy` veya gece `2 / 6`) doğrudan alttaki sabit aksiyon çubuğunda (`#mobile-action-dock` ve masaüstü çubuğunda) butonların yanına okunaklı rozet (`.action-progress-pill`) olarak eklendi.

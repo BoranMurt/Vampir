@@ -11,7 +11,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/assets/logo.png?v=1" />
   <title>KIZIL GECE — Çok Oyunculu Vampir Köylü</title>
-  <link rel="stylesheet" href="/styles.css?v=18" />
+  <link rel="stylesheet" href="/styles.css?v=19" />
 </head>
 <body data-phase="lobby">
   <div class="atmosphere-art bg-night" aria-hidden="true"></div>
@@ -103,10 +103,24 @@
         </button>
       </div>
       <div class="topbar-right">
-        <button id="btn-fullscreen-lobby" class="icon-btn" data-fullscreen-toggle type="button" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
-        <button id="btn-toggle-sfx-lobby" class="icon-btn" data-sfx-toggle type="button" title="Sesi Aç / Kapat" aria-label="Sesi Aç / Kapat">🔊</button>
         <button id="btn-open-guide-lobby" class="icon-btn lobby-guide-btn" type="button" title="Roller Rehberi" aria-label="Roller Rehberi">📖<span class="lobby-btn-desktop-only"> Roller</span></button>
-        <button id="btn-leave-room" class="btn btn-danger-ghost btn-sm lobby-leave-btn" type="button">Ayrıl</button>
+        <div class="settings-menu-wrap">
+          <button id="btn-lobby-settings-menu" class="icon-btn settings-gear-btn" type="button" title="Ayarlar" aria-label="Ayarlar" aria-haspopup="menu" aria-expanded="false">⚙️</button>
+          <div id="lobby-settings-menu" class="settings-popover hidden" role="menu" aria-label="Lobi Ayarları">
+            <button id="btn-fullscreen-lobby" class="settings-menu-item" data-fullscreen-toggle data-menu-label="true" role="menuitem" type="button">
+              <span class="menu-item-icon" aria-hidden="true">⛶</span>
+              <span class="menu-item-label">Tam Ekran</span>
+            </button>
+            <button id="btn-toggle-sfx-lobby" class="settings-menu-item" data-sfx-toggle data-menu-label="true" role="menuitem" type="button">
+              <span class="menu-item-icon" aria-hidden="true">🔊</span>
+              <span class="menu-item-label">Sesi Kapat</span>
+            </button>
+            <button id="btn-leave-room" class="settings-menu-item is-danger" role="menuitem" type="button">
+              <span class="menu-item-icon" aria-hidden="true">🚪</span>
+              <span class="menu-item-label">Ayrıl</span>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -283,7 +297,7 @@
         </button>
         <button id="btn-open-guide-game" class="icon-btn" type="button" title="Roller Rehberi" aria-label="Roller Rehberi">📖</button>
         <div class="settings-menu-wrap">
-          <button id="btn-game-settings-menu" class="icon-btn" type="button" title="Ayarlar" aria-label="Ayarlar" aria-haspopup="menu" aria-expanded="false">⚙️</button>
+          <button id="btn-game-settings-menu" class="icon-btn settings-gear-btn" type="button" title="Ayarlar" aria-label="Ayarlar" aria-haspopup="menu" aria-expanded="false">⚙️</button>
           <div id="game-settings-menu" class="settings-popover hidden" role="menu" aria-label="Oyun Ayarları">
             <button id="btn-fullscreen-game" class="settings-menu-item" data-fullscreen-toggle data-menu-label="true" role="menuitem" type="button">
               <span class="menu-item-icon" aria-hidden="true">⛶</span>
@@ -535,6 +549,6 @@
 
   <script src="/sfx.js?v=9"></script>
   <script src="/fx.js?v=4"></script>
-  <script src="/app.js?v=18"></script>
+  <script src="/app.js?v=19"></script>
 </body>
 </html>

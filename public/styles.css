@@ -3670,7 +3670,8 @@ body.is-standalone [data-fullscreen-toggle] {
   align-items: center;
 }
 
-#btn-game-settings-menu.is-open {
+#btn-game-settings-menu.is-open,
+.settings-gear-btn.is-open {
   border-color: rgba(251, 191, 36, 0.65);
   background: rgba(251, 191, 36, 0.14);
   transform: rotate(30deg);

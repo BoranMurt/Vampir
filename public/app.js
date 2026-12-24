@@ -962,41 +962,55 @@
     }
   }
 
-  // Game Header Settings Popover Menu
-  const gameSettingsBtn = $('btn-game-settings-menu');
-  const gameSettingsMenu = $('game-settings-menu');
+  // Header Settings Popover Menus (Lobby & Game)
+  function bindSettingsMenu(btnId, menuId) {
+    const btn = $(btnId);
+    const menu = $(menuId);
+    if (!btn || !menu) return () => {};
 
-  function closeGameSettingsMenu() {
-    if (!gameSettingsMenu) return;
-    gameSettingsMenu.classList.add('hidden');
-    gameSettingsBtn?.setAttribute('aria-expanded', 'false');
-    gameSettingsBtn?.classList.remove('is-open');
+    const close = () => {
+      menu.classList.add('hidden');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.classList.remove('is-open');
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = menu.classList.contains('hidden');
+      closeAllSettingsMenus();
+      if (willOpen) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.classList.add('is-open');
+      }
+    });
+
+    menu.addEventListener('click', (e) => {
+      if (e.target.closest('.settings-menu-item')) {
+        close();
+      }
+    });
+
+    return close;
   }
 
-  gameSettingsBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (!gameSettingsMenu) return;
-    const willOpen = gameSettingsMenu.classList.contains('hidden');
-    gameSettingsMenu.classList.toggle('hidden', !willOpen);
-    gameSettingsBtn.setAttribute('aria-expanded', String(willOpen));
-    gameSettingsBtn.classList.toggle('is-open', willOpen);
-  });
+  const menuClosers = [
+    bindSettingsMenu('btn-game-settings-menu', 'game-settings-menu'),
+    bindSettingsMenu('btn-lobby-settings-menu', 'lobby-settings-menu')
+  ];
 
-  gameSettingsMenu?.addEventListener('click', (e) => {
-    if (e.target.closest('.settings-menu-item')) {
-      closeGameSettingsMenu();
-    }
-  });
+  function closeAllSettingsMenus() {
+    menuClosers.forEach((fn) => fn());
+  }
 
   document.addEventListener('click', (e) => {
-    if (!gameSettingsMenu || gameSettingsMenu.classList.contains('hidden')) return;
     if (!e.target.closest('.settings-menu-wrap')) {
-      closeGameSettingsMenu();
+      closeAllSettingsMenus();
     }
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeGameSettingsMenu();
+    if (e.key === 'Escape') closeAllSettingsMenus();
   });
 
   $('btn-open-drawer-chat').addEventListener('click', () => openDrawer('chat'));

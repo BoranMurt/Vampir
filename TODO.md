@@ -10,6 +10,12 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🔊 İnfaz / Asılan Kişi "Kızgın Köy Kalabalığı" Sesi (Tamamlandı)
+- [x] **Asılan Kişi Kartı Sesi (`public/sfx.js`, `public/index.html`, `public/demo.html`):**
+  - `"Kimse asılmadı"` kartının sesi (`_playNoLynch`) **dokunulmadan korundu**.
+  - Yalnızca biri asıldığında çalan `_playLynchToll()` sıcak formant filtreli **kızgın köy kalabalığı uğultusu + ritmik tezahürat/ayak vurma + ağır infaz düşüş darbesi + kalabalık uğultusu ve derin çan kuyruğu** olarak yenilendi (`/sfx.js?v=10`).
+  - Demo sayfasındaki **Konsey İnfaz (Asıldı)** kartının açıklaması ve sürümü güncellendi (`node --check public/sfx.js` + `node test/e2e.test.js` `ALL TESTS PASSED`).
+
 ### ⚙️ Lobi Header Sadeleştirme & Ayarlar Menüsü (Tamamlandı)
 - [x] **Lobi `⚙️` Ayarlar Popover Menüsü (`public/index.html`, `public/app.js`, `public/styles.css`):**
   - Oyun ekranındaki aynı `⚙️` çark menüsü lobi header'ına da (`#lobby-settings-menu`) eklendi.

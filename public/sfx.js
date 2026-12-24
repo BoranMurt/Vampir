@@ -1038,10 +1038,96 @@
     _playLynchToll() {
       if (!this._ready()) return;
       const t = this.ctx.currentTime;
-      this._tone(110, t, 0.42, { type: 'sine', gain: 0.34, endFreq: 32, attack: 0.004, wet: 0.45 });
-      this._noiseBurst(t, 0.22, { filterType: 'lowpass', freq: 720, gain: 0.24, attack: 0.004, wet: 0.4 });
-      this._tone(130.81, t + 0.16, 2.3, { type: 'sine', gain: 0.22, endFreq: 128, attack: 0.01, wet: 0.85 });
-      this._tone(355, t + 0.16, 1.4, { type: 'triangle', gain: 0.08, attack: 0.01, wet: 0.8 });
+
+      // 1. Warm angry village crowd murmur & swelling chants (zero shrill static!)
+      const murmurBands = [
+        { freq: 290, endFreq: 340, q: 1.8, gain: 0.14, delay: 0.0, dur: 2.3 },
+        { freq: 470, endFreq: 540, q: 2.2, gain: 0.11, delay: 0.04, dur: 2.25 },
+        { freq: 720, endFreq: 660, q: 2.6, gain: 0.075, delay: 0.08, dur: 2.2 },
+        { freq: 960, endFreq: 840, q: 2.8, gain: 0.045, delay: 0.12, dur: 2.05 }
+      ];
+      murmurBands.forEach((b) => {
+        this._noiseBurst(t + b.delay, b.dur, {
+          filterType: 'bandpass',
+          freq: b.freq,
+          endFreq: b.endFreq,
+          q: b.q,
+          gain: b.gain,
+          attack: 0.42,
+          wet: 0.48
+        });
+      });
+
+      // 2. Rhythmic angry crowd shouting swells ("Asın! Asın!") + muffled stomps
+      const chants = [0.06, 0.38, 0.70, 1.02];
+      chants.forEach((offset, idx) => {
+        const swell = 1 + idx * 0.18;
+        const ct = t + offset;
+        // Vocal formant bursts (filtered warm noise shaped like collective shouts)
+        this._noiseBurst(ct, 0.28, {
+          filterType: 'bandpass',
+          freq: 420 + idx * 35,
+          endFreq: 590 + idx * 45,
+          q: 2.8,
+          gain: 0.11 * swell,
+          attack: 0.04,
+          wet: 0.42
+        });
+        this._noiseBurst(ct + 0.02, 0.24, {
+          filterType: 'bandpass',
+          freq: 780 + idx * 40,
+          endFreq: 640 + idx * 30,
+          q: 3.1,
+          gain: 0.065 * swell,
+          attack: 0.04,
+          wet: 0.42
+        });
+        // Muffled crowd chest/vocal low harmonic
+        this._tone(118 + idx * 6, ct, 0.22, {
+          type: 'triangle',
+          gain: 0.055 * swell,
+          endFreq: 98 + idx * 4,
+          attack: 0.03,
+          lpfFreq: 320,
+          wet: 0.35
+        });
+        // Angry foot stomp / low drum thud
+        this._tone(88, ct, 0.19, {
+          type: 'sine',
+          gain: 0.16 * swell,
+          endFreq: 36,
+          attack: 0.006,
+          wet: 0.3
+        });
+      });
+
+      // 3. Heavy execution drop impact at climax (~1.34s)
+      const dropAt = t + 1.34;
+      this._tone(132, dropAt, 0.48, { type: 'sine', gain: 0.38, endFreq: 28, attack: 0.004, wet: 0.46 });
+      this._noiseBurst(dropAt, 0.26, { filterType: 'lowpass', freq: 640, endFreq: 160, q: 0.9, gain: 0.26, attack: 0.004, wet: 0.44 });
+
+      // 4. Collective crowd roar/gasp swelling right after the drop, then fading into dusk
+      this._noiseBurst(dropAt + 0.06, 1.55, {
+        filterType: 'bandpass',
+        freq: 520,
+        endFreq: 310,
+        q: 1.9,
+        gain: 0.18,
+        attack: 0.1,
+        wet: 0.58
+      });
+      this._noiseBurst(dropAt + 0.1, 1.4, {
+        filterType: 'bandpass',
+        freq: 860,
+        endFreq: 420,
+        q: 2.3,
+        gain: 0.085,
+        attack: 0.12,
+        wet: 0.62
+      });
+
+      // Subtle low somber bell tail beneath the fading crowd
+      this._tone(130.81, dropAt + 0.14, 2.2, { type: 'sine', gain: 0.15, endFreq: 128, attack: 0.02, wet: 0.8 });
     }
 
     _playNoLynch() {

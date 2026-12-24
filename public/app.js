@@ -809,7 +809,7 @@
     }
   });
 
-  $('btn-leave-room').addEventListener('click', () => {
+  function leaveCurrentRoom() {
     send({ type: 'leave_room' });
     clearSession();
     gameState = null;
@@ -817,6 +817,15 @@
     url.searchParams.delete('room');
     history.replaceState(null, '', url.toString());
     showScreen('landing');
+  }
+
+  $('btn-leave-room').addEventListener('click', leaveCurrentRoom);
+  $('btn-game-leave')?.addEventListener('click', () => {
+    if (!gameState) return;
+    if (gameState.phase !== 'ended' && !confirm('Oyundan ayrılmak istediğine emin misin? Canlıysan ölü sayılacaksın.')) {
+      return;
+    }
+    leaveCurrentRoom();
   });
 
   $('btn-add-bot').addEventListener('click', () => send({ type: 'add_bot' }));
@@ -1286,6 +1295,7 @@
     const isHost = Boolean(s.me?.isHost);
 
     $('btn-topbar-lobby').classList.toggle('hidden', !isHost);
+    $('btn-game-leave')?.classList.toggle('hidden', isHost);
     if (s.phase === 'night') {
       $('phase-icon').textContent = '🌙';
       $('phase-title').textContent = `${s.round}. Gece`;

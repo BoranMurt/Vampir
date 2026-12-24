@@ -10,6 +10,13 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🚪 Oyuncular İçin Bireysel "Oyundan Ayrıl" Özelliği (Tamamlandı & Doğrulandı)
+- [x] **Bireysel `Oyundan Ayrıl` & Ayrılanın Ölü Sayılması (`lib/gameEngine.js`, `public/index.html`, `public/app.js`):**
+  - Oyun içi `⚙️` Ayarlar menüsüne misafir oyuncular için **`🚪 Oyundan Ayrıl`** (`#btn-game-leave`) eklendi; diğer oyuncuları lobiye döndürmeden yalnızca kendisini çıkarır (`leaveCurrentRoom`).
+  - Aktif oyunda (`night` / `day`) ayrılan canlı oyuncu **`alive = false`, `leftGame = true`** işaretlenip bekleyen aksiyon/önizleme/oyları temizleniyor; **`revealRoleOnDeath`** kuralına göre günlüğe (`🚪 İsim (Rol) oyundan ayrıldı ve ölü sayıldı.`) ve köy kartına yansıyor.
+  - Kurucu ayrılırsa otomatik yeni kurucu atanıyor; ayrılma sonrası `_checkWinCondition()`, `_checkAllNightActionsSubmitted()` ve `_checkAllVotesSubmitted()` çalışıyor (`/app.js?v=17`).
+  - Doğrulama: `node --check`, `node test/e2e.test.js` (`ALL TESTS PASSED`) ve `INDIVIDUAL LEAVE TEST PASSED`.
+
 ### ⚙️ Oyun Header Sadeleştirme & Ayarlar Menüsü (Tamamlandı)
 - [x] **Header İkonlarını Birleştirme & Ayarlar Popover Menüsü (`public/index.html`, `public/styles.css`, `public/app.js`):**
   - Günlük (`📜`) ve Sohbet (`💬`) ikonları birleştirildi; oyun header'ında yalnızca **Sohbet (`💬`)** ikonu kaldı (çekmece içindeki Sohbet / Notlarım / Günlük sekmelerinden tümüne ulaşılıyor).

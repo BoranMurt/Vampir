@@ -216,9 +216,10 @@ function createVampirServer() {
         return;
       }
       const ext = path.extname(safePath).toLowerCase();
+      const isMediaAsset = ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp3', '.ogg', '.wav'].includes(ext);
       res.writeHead(200, {
         'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-        'Cache-Control': 'no-cache'
+        'Cache-Control': isMediaAsset ? 'public, max-age=604800, immutable' : 'no-cache'
       });
       res.end(content);
     });

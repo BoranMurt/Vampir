@@ -210,6 +210,55 @@
     DAY_DECISION_MS: 4800
   };
 
+  function isEventStageActive() {
+    const stage = $('event-stage');
+    return Boolean(
+      (stage && !stage.classList.contains('hidden')) ||
+      cinematicQueue.length > 0
+    );
+  }
+
+  function syncGameMusic() {
+    if (!sfx) return;
+    if (isEventStageActive()) {
+      sfx.setMusicMode('none');
+      return;
+    }
+    const inGameScreen = !$('screen-game')?.classList.contains('hidden');
+    if (inGameScreen) {
+      sfx.setMusicMode(gameState?.phase === 'night' ? 'night' : 'none');
+    }
+  }
+
+  function preloadGameAssets() {
+    const roles = [
+      'vampir', 'doktor', 'polis', 'gozcu', 'deli', 'survivor',
+      'avci', 'buyucu', 'ispiyoncu', 'serikatil', 'hirsiz', 'bombaci',
+      'kotu_buyucu', 'kotu_polis', 'kotu_gozcu', 'kotu_ispiyoncu'
+    ];
+    const scenes = [
+      'attack_strike', 'doctor_heal', 'doctor_tea',
+      'police_arrest', 'police_quiet', 'survivor_shield', 'thief_fail'
+    ];
+    const urls = [
+      ...roles.map((r) => `/assets/roles/${r}.png?v=3`),
+      ...scenes.map((sc) => `/assets/scenes/${sc}.png?v=1`)
+    ];
+    const run = () => {
+      urls.forEach((src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    };
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(run, { timeout: 1500 });
+    } else {
+      setTimeout(run, 400);
+    }
+  }
+  preloadGameAssets();
+
   function clearEventStageAll() {
     stageRunId += 1;
     if (cinematicTimeout) {
@@ -248,9 +297,12 @@
       stage.classList.add('is-exiting');
       cinematicTimeout = setTimeout(() => {
         if (myRun !== stageRunId) return;
+        cinematicTimeout = null;
         if (fxEngine) fxEngine.stop();
         stage.classList.remove('is-exiting');
         stage.classList.add('hidden');
+        // Resume phase music ONLY after all transition cards have completely finished!
+        syncGameMusic();
       }, 400);
     }
   }
@@ -259,6 +311,8 @@
     const myRun = stageRunId;
     const stage = $('event-stage');
     const card = $('event-stage-card');
+    // Silence background music loop while ANY cinematic card & its own SFX are playing
+    if (sfx) sfx.setMusicMode('none');
     const stampEl = $('event-stamp');
     const fxLayer = $('event-fx-layer');
     const visualEl = $('event-stage-visual');
@@ -446,7 +500,7 @@
     // 2. Synced Personal Overnight Feedback Slot (5400ms across all phones!)
     const pEv = state.me?.lastPersonalEvent;
     const hasPersonalSlot = Boolean(state.lastMorningSummary?.hasPersonalSlot);
-    if (prevPhase === 'night' && (pEv?.round === state.round || (hasPersonalSlot && state.phase === 'day'))) {
+    if (prevPhase === 'night' && (pEv?.round === state.round || (hasPersonalSlot && (state.phase === 'day' || state.phase === 'ended')))) {
       if (pEv && pEv.round === state.round) {
         if (pEv.kind === 'saved_doctor') {
           // 2-step attack -> Doctor rescue combo summing cleanly to PERSONAL_FEEDBACK_MS
@@ -662,6 +716,8 @@
 
     if (cinematicQueue.length > 0) {
       showEventStageItem(cinematicQueue.shift());
+    } else {
+      syncGameMusic();
     }
   }
 
@@ -803,10 +859,11 @@
         renderLobby();
       } else {
         showScreen('game');
-        if (sfx) sfx.setMusicMode(gameState.phase === 'night' ? 'night' : 'none');
         renderGame(phaseChanged, prevPhase === 'lobby');
         if (phaseChanged && prevPhase) {
           triggerPhaseCinematic(gameState, prevPhase);
+        } else {
+          syncGameMusic();
         }
       }
     }
@@ -825,7 +882,7 @@
       if (sfx) sfx.setMusicMode('lobby');
     } else {
       if (landingFx) landingFx.stop();
-      if (sfx) sfx.setMusicMode(gameState?.phase === 'night' ? 'night' : 'none');
+      syncGameMusic();
     }
   }
 

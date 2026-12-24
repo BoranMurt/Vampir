@@ -11,6 +11,17 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🎧 Müzik Çakışması, Kart Sırası & Anında Görsel Yükleme (Tamamlandı & Doğrulandı)
+- [x] **1. Arka Plan Müziği & Kart Sesleri Çakışması (`public/app.js`):**
+  - `syncGameMusic()` ve `isEventStageActive()` eklendi: `#event-stage` açıkken veya `cinematicQueue` doluyken arka plan müziği (`night`) **tamamen susturuluyor**. Gece müziği yalnızca tüm ara sahne kartları kapandıktan sonra gerçek gece aksiyon ekranında başlıyor.
+- [x] **2. Kart Gösterim Sıralaması & Oyun Sonu Kontrolü (`public/app.js`, `lib/gameEngine.js`):**
+  - `lib/gameEngine.js` içinde kişisel gece kartı `if (!p.alive) ... else if (intelHighlights)` yapısıyla tekil/çakışmasız doğrulandı (Bombacı hem bomba atıp hem öldüğünde yalnızca `ÖLDÜN!` alıyor).
+  - `public/app.js` içinde `night → ended` geçişindeki eksik senkron lead-in (`state.phase === 'day' || state.phase === 'ended'`) düzeltildi ve kapanış zamanlayıcısı temizlendi.
+- [x] **3. Karakter / Sahne Görsellerinin Anında Yüklenmesi (`server.js`, `public/app.js`):**
+  - **Kök neden bulundu:** [server.js](file:///c:/Users/boran/Desktop/Antigravity/Vampir/server.js) tüm `.png`/`.mp3` dosyalarına `Cache-Control: no-cache` gönderiyordu! Medya varlıkları için `Cache-Control: public, max-age=604800, immutable` eklendi.
+  - `preloadGameAssets()` ile 16 rol portresi ve 7 sahne görseli açılışta arka planda önbelleğe alınıyor (`/app.js?v=23`).
+  - Doğrulama: `node --check server.js`, `node --check public/app.js` ve `node test/e2e.test.js` (`ALL TESTS PASSED`).
+
 ### 🤫 İspiyoncu Fısıltı Sesi & Tüm Rollere Gece "Pas" Hakkı (Tamamlandı & Doğrulandı)
 - [x] **1. İspiyoncu Kartı: Kan Efekti Kaldırıldı & Fısıltı Sesi Eklendi (`public/app.js`, `public/demo.html`, `public/sfx.js`):**
   - `spy_announce` kartındaki `died_murder` (kan/ölüm) VFX'i ve sert sarsıntı kaldırıldı; yerine tarafsız **`protected_shield`** parıltı animasyonu ve hafif titreşim konuldu.

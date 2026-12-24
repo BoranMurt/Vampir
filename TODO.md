@@ -10,6 +10,13 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🗳️ Oylama / Aksiyon Sayacı & Sade `Pas` Sayı Rozeti (Tamamlandı)
+- [x] **Sayaç Taşıma & `Pas` Tek Sayı Rozeti (`public/app.js`, `public/styles.css`, `public/index.html`):**
+  - Canlı oyuncular için üst bardaki küçük `#progress-pill` gizlenip toplam oy / aksiyon sayısı (`3 / 6 oy` veya gece `2 / 6`) doğrudan alttaki sabit aksiyon çubuğunda (`#mobile-action-dock` ve masaüstü çubuğunda) butonların yanına okunaklı rozet (`.action-progress-pill`) olarak eklendi.
+  - `Pas (X/Y)` bölülü formatı kaldırıldı; açık oylamada pas sayısı butonun içinde **tek sayı rozeti** (`Pas [2]`, `.btn-count-badge`) olarak gösteriliyor (gizli oylamada yalnızca `Pas`).
+  - Mobil alt çubuk tek satıra (`flex-wrap: nowrap`) sabitlenip butonlar hafif kompaktlaştırıldı (`/styles.css?v=18`, `/app.js?v=18`).
+  - Doğrulama: `node --check public/app.js` ve `node test/e2e.test.js` (`ALL TESTS PASSED`).
+
 ### 🚪 Oyuncular İçin Bireysel "Oyundan Ayrıl" Özelliği (Tamamlandı & Doğrulandı)
 - [x] **Bireysel `Oyundan Ayrıl` & Ayrılanın Ölü Sayılması (`lib/gameEngine.js`, `public/index.html`, `public/app.js`):**
   - Oyun içi `⚙️` Ayarlar menüsüne misafir oyuncular için **`🚪 Oyundan Ayrıl`** (`#btn-game-leave`) eklendi; diğer oyuncuları lobiye döndürmeden yalnızca kendisini çıkarır (`leaveCurrentRoom`).

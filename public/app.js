@@ -1300,12 +1300,12 @@
       $('phase-icon').textContent = '🌙';
       $('phase-title').textContent = `${s.round}. Gece`;
       $('progress-pill').textContent = `${s.submittedCount}/${s.aliveCount}`;
-      $('progress-pill').classList.remove('hidden');
+      $('progress-pill').classList.toggle('hidden', Boolean(s.me?.alive));
     } else if (s.phase === 'day') {
       $('phase-icon').textContent = '☀️';
       $('phase-title').textContent = `${s.round}. Gün`;
       $('progress-pill').textContent = `${s.submittedCount}/${s.aliveCount} oy`;
-      $('progress-pill').classList.remove('hidden');
+      $('progress-pill').classList.toggle('hidden', Boolean(s.me?.alive));
     } else if (s.phase === 'ended') {
       const winTeam = s.winner?.team;
       $('phase-icon').textContent = winTeam === 'good' ? '🛡️' : winTeam === 'bad' ? '🩸' : '👑';
@@ -1706,16 +1706,19 @@
           : `Oyun: ${votedName}`
         : '';
 
-      const aliveTotal = s.players.filter((p) => p.alive).length;
       const skipCount = secretVotes
         ? 0
         : s.players.filter((p) => p.alive && p.voteTarget === 'skip').length;
-      const skipLabel = secretVotes ? 'Pas' : `Pas (${skipCount}/${aliveTotal})`;
+      const skipBadgeHtml = secretVotes
+        ? ''
+        : `<span class="btn-count-badge" aria-label="${skipCount} kişi pas geçti">${skipCount}</span>`;
+      const voteProgressHtml = `<span class="action-progress-pill" title="Toplam kullanılan oy"><strong>${s.submittedCount}</strong><span class="pill-sep">/</span><span>${s.aliveCount}</span><small>oy</small></span>`;
 
       actionConfig = {
         html: `
           <button data-act="vote" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>Oy Ver</button>
-          <button data-act="skip-vote" class="btn btn-secondary btn-sm" type="button">${skipLabel}</button>
+          <button data-act="skip-vote" class="btn btn-secondary btn-sm btn-with-badge" type="button"><span>Pas</span>${skipBadgeHtml}</button>
+          ${voteProgressHtml}
         `,
         bindings: {
           '[data-act="vote"]': () => {
@@ -1727,6 +1730,9 @@
     }
 
     if (actionConfig) {
+      if (s.phase === 'night') {
+        actionConfig.html += `<span class="action-progress-pill is-night" title="Aksiyon tamamlayan oyuncu"><strong>${s.submittedCount}</strong><span class="pill-sep">/</span><span>${s.aliveCount}</span></span>`;
+      }
       renderActionButtonsInto(deskBar, actionConfig);
       renderActionButtonsInto(mobBar, actionConfig);
       mobHint.textContent = hintText;

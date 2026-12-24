@@ -2677,7 +2677,72 @@ body[data-phase="ended"] .game-layout {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+.btn-with-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.btn-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fde68a;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  color: #fde68a;
+  font-size: 0.86rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-progress-pill strong {
+  font-size: 0.98rem;
+  color: #fff;
+}
+
+.action-progress-pill .pill-sep {
+  opacity: 0.55;
+  margin: 0 1px;
+}
+
+.action-progress-pill small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.85;
+  margin-left: 2px;
+}
+
+.action-progress-pill.is-night {
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(129, 140, 248, 0.38);
+  color: #c7d2fe;
 }
 
 .village-grid {
@@ -3387,12 +3452,22 @@ body[data-phase="ended"] .game-layout {
   .mobile-action-dock .action-bar {
     width: 100%;
     justify-content: stretch;
+    gap: 6px;
+    flex-wrap: nowrap;
   }
 
   .mobile-action-dock .action-bar .btn {
     flex: 1;
+    min-width: 0;
     min-height: 44px;
-    font-size: 0.9rem;
+    padding-inline: 10px;
+    font-size: 0.88rem;
+  }
+
+  .mobile-action-dock .action-progress-pill {
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 0.84rem;
   }
 
   .role-portrait-wrap {

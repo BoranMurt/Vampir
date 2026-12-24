@@ -11,6 +11,13 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🏠 Survivor & Büyücü Evden Çıkmama Kuralı (Tamamlandı & Doğrulandı)
+- [x] **1. Polis Bilgisi Güncellemesi (`lib/gameEngine.js`):**
+  - `triedToLeave` kontrolü güncellendi: **Survivor** (kalkan), **Büyücü** (kimi korursa korusun) ve **Kötü Büyücü** (`ability` kullandığında) evden çıkmadığı için Polis **`EVDEN ÇIKMADI` (`police_quiet`)** bilgisi alıyor. Kötü Büyücü öldürmeye (`kill`) çıktığında ise **`EVDEN ÇIKMAYA ÇALIŞTI!` (`police_arrest`)** dönüyor.
+  - Doğrulama: `ALL 4 POLICE STAY-HOME CASES PASSED` ve `node test/e2e.test.js` (`ALL TESTS PASSED`).
+- [x] **2. Gece Müziği Zamanlaması Doğrulandı (`public/app.js`, `public/sfx.js`):**
+  - `34eae0a` ile `showEventStageItem()` her kartta `sfx.setMusicMode('none')` çağırıyor ve `syncGameMusic()` gece müziğini yalnızca `#event-stage` tamamen kapalıyken başlatıyor.
+
 ### 🎧 Müzik Çakışması, Kart Sırası & Anında Görsel Yükleme (Tamamlandı & Doğrulandı)
 - [x] **1. Arka Plan Müziği & Kart Sesleri Çakışması (`public/app.js`):**
   - `syncGameMusic()` ve `isEventStageActive()` eklendi: `#event-stage` açıkken veya `cinematicQueue` doluyken arka plan müziği (`night`) **tamamen susturuluyor**. Gece müziği yalnızca tüm ara sahne kartları kapandıktan sonra gerçek gece aksiyon ekranında başlıyor.

@@ -18,6 +18,7 @@
       this._unlocked = false;
       this._samples = new Map(); // key -> AudioBuffer
       this._sampleLoading = new Set();
+      this._activeSamples = new Set(); // active AudioBufferSourceNodes for instant stop on card switch
       this._boundUnlock = () => this.unlock();
 
       // iOS 17+ Safari: allow Web Audio even when the iPhone hardware mute switch is ON
@@ -1063,9 +1064,17 @@
         });
     }
 
+    stopSamples() {
+      this._activeSamples.forEach((src) => {
+        try { src.stop(); } catch (_) {}
+      });
+      this._activeSamples.clear();
+    }
+
     _playSample(key, { gain = 0.34, maxDuration = 4.8, fadeIn = 0.18, fadeOut = 0.9, lpfFreq = 4800 } = {}) {
       const buffer = this._samples.get(key);
       if (!buffer || !this._ready()) return false;
+      this.stopSamples();
       const t = this.ctx.currentTime;
       const src = this.ctx.createBufferSource();
       src.buffer = buffer;
@@ -1086,6 +1095,8 @@
       src.connect(filter);
       filter.connect(g);
       g.connect(this.master);
+      this._activeSamples.add(src);
+      src.onended = () => this._activeSamples.delete(src);
       src.start(t);
       src.stop(t + dur + 0.05);
       return true;

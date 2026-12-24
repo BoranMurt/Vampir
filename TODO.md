@@ -11,6 +11,18 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🛡️ Evden Çıkmayan Roller, Kaydırmalı Sohbet, Asılma Sesi Koruması & Ayarlanabilir Kart Süresi (Tamamlandı & Doğrulandı)
+- [x] **1. Evden Çıkmayan Roller Polis Tarafından Engellenmesin (`lib/gameEngine.js`, `test/e2e.test.js`):**
+  - Survivor (kalkan), Büyücü ve Kötü Büyücü (`ability`) evden çıkmadığı için Polis kapılarına gittiğinde **`EVDEN ÇIKMADI`** alıyor ve **engellenmiyor** (`blocked` listesine eklenmiyor; yetenekleri normal çalışıyor). Kötü Büyücü öldürmeye (`kill`) çıktığında ise normal engelleniyor.
+- [x] **2. Lobi & Oyun İçi Kaydırmalı Sohbet (`public/styles.css`):**
+  - `.lobby-chat-box .chat-messages` **`height: 190px; max-height: 190px`** (mobilde `160px`) ve `overflow-y: auto; overscroll-behavior: contain` olarak sabitlendi; `#game-chat-messages` çekmece içinde taşmadan kayıyor.
+- [x] **3. Asılma (`lynch`) Kartı & Sesi Sızıntı Koruması (`public/app.js`, `public/sfx.js`):**
+  - `lastDaySummary` üzerine **katı tur (round) kontrolü** eklendi; eski konsey özeti başka bir tur veya karta sızamaz.
+  - `sfx.stopSamples()` eklendi; başka bir karta geçildiğinde veya sahne temizlendiğinde aktif `lynch-crowd.mp3` anında durduruluyor (`/sfx.js?v=17`).
+- [x] **4. Ayarlanabilir Kart Süresi (`cardBonusSec`) (`lib/gameEngine.js`, `public/index.html`, `public/app.js`):**
+  - **Süre ve Kurallar** bölümüne **`Kart Süresi (+sn)`** (`0–8`, varsayılan **`+3`** sn) ayarı eklendi. `_getTiming()` ile sunucu `revealMs` ve istemci `durationMs` birlikte güncelleniyor (`SUSPENSE_MS` davul senkronu için sabit tutuldu; `/styles.css?v=21`, `/app.js?v=24`).
+  - Doğrulama: `STAY-HOME NOT BLOCKED + CARD BONUS TIMING TEST PASSED` ve `node test/e2e.test.js` (`ALL TESTS PASSED`).
+
 ### 🏠 Survivor & Büyücü Evden Çıkmama Kuralı (Tamamlandı & Doğrulandı)
 - [x] **1. Polis Bilgisi Güncellemesi (`lib/gameEngine.js`):**
   - `triedToLeave` kontrolü güncellendi: **Survivor** (kalkan), **Büyücü** (kimi korursa korusun) ve **Kötü Büyücü** (`ability` kullandığında) evden çıkmadığı için Polis **`EVDEN ÇIKMADI` (`police_quiet`)** bilgisi alıyor. Kötü Büyücü öldürmeye (`kill`) çıktığında ise **`EVDEN ÇIKMAYA ÇALIŞTI!` (`police_arrest`)** dönüyor.

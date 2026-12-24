@@ -267,6 +267,7 @@
     }
     cinematicQueue = [];
     if (fxEngine) fxEngine.stop();
+    if (sfx && sfx.stopSamples) sfx.stopSamples();
     $('event-stage-card').classList.remove('card-swapping');
     $('event-stage').classList.remove('is-exiting');
     $('event-stage').classList.add('hidden');
@@ -311,8 +312,11 @@
     const myRun = stageRunId;
     const stage = $('event-stage');
     const card = $('event-stage-card');
-    // Silence background music loop while ANY cinematic card & its own SFX are playing
-    if (sfx) sfx.setMusicMode('none');
+    // Silence background music loop & stop any lingering previous card sample while ANY cinematic card plays
+    if (sfx) {
+      sfx.setMusicMode('none');
+      if (item.mode !== 'lynch' && sfx.stopSamples) sfx.stopSamples();
+    }
     const stampEl = $('event-stamp');
     const fxLayer = $('event-fx-layer');
     const visualEl = $('event-stage-visual');
@@ -470,8 +474,13 @@
     const T = state.timing || DEFAULT_TIMING;
 
     // 1. Lynch execution or No-Lynch council decision overlay when transitioning out of Day
-    if (prevPhase === 'day' && state.lastDaySummary?.lynched) {
-      const l = state.lastDaySummary.lynched;
+    // Strict round check guarantees a stale day summary can NEVER leak onto another round/card!
+    const expectedDayRound = state.phase === 'ended' ? state.round : state.round - 1;
+    const freshDaySummary = state.lastDaySummary && state.lastDaySummary.round === expectedDayRound
+      ? state.lastDaySummary
+      : null;
+    if (prevPhase === 'day' && freshDaySummary?.lynched) {
+      const l = freshDaySummary.lynched;
       const lTeam = resolveRoleTeam(l.roleName, l.roleTeam, false);
       cinematicQueue.push({
         mode: 'lynch',
@@ -484,13 +493,13 @@
         sub: l.roleName ? '' : 'Köy konseyi infaz kararını verdi',
         durationMs: T.DAY_DECISION_MS
       });
-    } else if (prevPhase === 'day' && state.lastDaySummary && !state.lastDaySummary.lynched) {
+    } else if (prevPhase === 'day' && freshDaySummary && !freshDaySummary.lynched) {
       cinematicQueue.push({
         mode: 'day',
         art: 'no_lynch',
         kicker: 'KÖY KONSEYİ KARARI',
         title: 'KİMSE ASILMADI',
-        sub: state.lastDaySummary.isTie
+        sub: freshDaySummary.isTie
           ? 'Oylar eşit çıktı — kimse asılmadı, gece başlıyor.'
           : 'Konsey kimseyi asmamaya karar verdi — gece başlıyor.',
         durationMs: T.DAY_DECISION_MS
@@ -981,6 +990,10 @@
     if (!gameState?.me?.isHost) return;
     send({ type: 'update_settings', settings: { dayDuration: Number(e.target.value) } });
   });
+  $('setting-card-bonus')?.addEventListener('change', (e) => {
+    if (!gameState?.me?.isHost) return;
+    send({ type: 'update_settings', settings: { cardBonusSec: Number(e.target.value) } });
+  });
   $('setting-survivor-shields').addEventListener('change', (e) => {
     if (!gameState?.me?.isHost) return;
     send({ type: 'update_settings', settings: { survivorShields: Number(e.target.value) } });
@@ -1378,7 +1391,9 @@
       const revealTxt = s.settings.revealRoleOnDeath ? 'Rol Açık' : 'Rol Gizli';
       const voteTxt = s.settings.showVotesPublicly !== false ? 'Oy Açık' : 'Oy Gizli';
       const killTxt = s.settings.singleBadKill ? ' · Tekli Kötü' : '';
-      rulesSummaryEl.textContent = `${s.settings.nightDuration}sn / ${s.settings.dayDuration}sn · ${revealTxt} · ${voteTxt}${killTxt}`;
+      const bonusSec = s.settings.cardBonusSec ?? 3;
+      const bonusTxt = bonusSec > 0 ? ` · +${bonusSec}sn kart` : '';
+      rulesSummaryEl.textContent = `${s.settings.nightDuration}sn / ${s.settings.dayDuration}sn · ${revealTxt} · ${voteTxt}${killTxt}${bonusTxt}`;
     }
 
     $('roles-config-container').querySelectorAll('[data-fixed-role]').forEach((btn) => {
@@ -1410,11 +1425,12 @@
 
     $('setting-night-duration').value = s.settings.nightDuration;
     $('setting-day-duration').value = s.settings.dayDuration;
+    if ($('setting-card-bonus')) $('setting-card-bonus').value = s.settings.cardBonusSec ?? 3;
     $('setting-survivor-shields').value = s.settings.survivorShields;
     $('setting-reveal-death').checked = s.settings.revealRoleOnDeath;
     $('setting-show-votes').checked = s.settings.showVotesPublicly !== false;
     if ($('setting-single-bad-kill')) $('setting-single-bad-kill').checked = Boolean(s.settings.singleBadKill);
-    ['setting-night-duration', 'setting-day-duration', 'setting-survivor-shields', 'setting-reveal-death', 'setting-show-votes', 'setting-single-bad-kill'].forEach((id) => {
+    ['setting-night-duration', 'setting-day-duration', 'setting-card-bonus', 'setting-survivor-shields', 'setting-reveal-death', 'setting-show-votes', 'setting-single-bad-kill'].forEach((id) => {
       if ($(id)) $(id).disabled = !isHost;
     });
 

@@ -11,7 +11,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/assets/logo.png?v=1" />
   <title>KIZIL GECE — Çok Oyunculu Vampir Köylü</title>
-  <link rel="stylesheet" href="/styles.css?v=20" />
+  <link rel="stylesheet" href="/styles.css?v=21" />
 </head>
 <body data-phase="lobby">
   <div class="atmosphere-art bg-night" aria-hidden="true"></div>
@@ -250,6 +250,10 @@
               <label class="rule-item">
                 <span>Gündüz Süresi (sn)</span>
                 <input id="setting-day-duration" type="number" min="20" max="300" step="10" value="90" />
+              </label>
+              <label class="rule-item">
+                <span>Kart Süresi (+sn)</span>
+                <input id="setting-card-bonus" type="number" min="0" max="8" step="1" value="3" />
               </label>
               <label class="rule-item">
                 <span>Survivor Kalkanı</span>
@@ -547,8 +551,8 @@
     </div>
   </div>
 
-  <script src="/sfx.js?v=16"></script>
+  <script src="/sfx.js?v=17"></script>
   <script src="/fx.js?v=4"></script>
-  <script src="/app.js?v=23"></script>
+  <script src="/app.js?v=24"></script>
 </body>
 </html>

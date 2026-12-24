@@ -1590,6 +1590,23 @@ body[data-phase="ended"] .atmosphere {
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+
+.lobby-chat-box .chat-messages {
+  height: 190px;
+  max-height: 190px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 480px) {
+  .lobby-chat-box .chat-messages {
+    height: 160px;
+    max-height: 160px;
+  }
 }
 
 .lobby-chat-box h3 {
@@ -3081,12 +3098,12 @@ body[data-phase="ended"] .game-layout {
 .chat-messages {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding-right: 4px;
-  min-height: 120px;
-  max-height: 440px;
+  min-height: 0;
 }
 
 .chat-msg {

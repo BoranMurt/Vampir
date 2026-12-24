@@ -445,7 +445,7 @@ async function testUnitEngine() {
   assert.strictEqual(thf8.lastPersonalEvent?.kind, 'thief_fail', 'Hırsız must see thief_fail when target was shielded');
   assert.strictEqual(doc8.lastPersonalEvent?.kind, 'protected_shield', 'Shielded Doktor attacked by Hırsız sees protected_shield');
   assert.strictEqual(vmp8.lastPersonalEvent?.kind, 'blocked_police', 'Blocked Vampir sees blocked_police');
-  assert.strictEqual(srv8.lastPersonalEvent?.kind, 'blocked_police', 'Blocked Survivor sees blocked_police');
+  assert.strictEqual(srv8.lastPersonalEvent, null, 'Stay-home Survivor who skipped is NOT blocked by Police');
   room8._clearTimer();
 
   console.log('Unit engine test PASSED');

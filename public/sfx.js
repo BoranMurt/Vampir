@@ -1092,10 +1092,10 @@
 
     _playLynchToll() {
       if (!this._ready()) return;
-      // Play real angry village crowd recording at calibrated non-clipping volume
-      if (this._playSample('lynch_crowd', { gain: 0.34, maxDuration: 4.8, fadeIn: 0.18, fadeOut: 0.9, lpfFreq: 4800 })) {
+      // Play real angry village crowd recording at gentle, balanced non-startling volume
+      if (this._playSample('lynch_crowd', { gain: 0.16, maxDuration: 4.8, fadeIn: 0.42, fadeOut: 1.0, lpfFreq: 4400 })) {
         const t = this.ctx.currentTime;
-        this._tone(128, t + 1.15, 0.45, { type: 'sine', gain: 0.18, endFreq: 75, attack: 0.008, wet: 0.35 });
+        this._tone(128, t + 1.15, 0.45, { type: 'sine', gain: 0.12, endFreq: 75, attack: 0.012, wet: 0.32 });
         return;
       }
       this._preloadSample('lynch_crowd', '/assets/sfx/lynch-crowd.mp3?v=1');

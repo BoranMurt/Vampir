@@ -4,11 +4,20 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
-- *(Şu an bekleyen madde yok — tüm notlar tamamlandı!)*
+- [ ] **Opsiyonel — Özel `survivor_shield_block.png` Kıvılcım/Savunma İllüstrasyonu:**
+  - Görsel üretim sunucusu geçici kapasite hatası (`HTTP 503 / UNAVAILABLE: gemini-nano-banana-3`) verdi. Kapasite açıldığında özel kalkan savunma görseli üretilip `public/assets/scenes/survivor_shield_block.png` konumuna eklenebilir (şu an mevcut eşleşen `survivor_shield.png` görseliyle sorunsuz çalışıyor).
 
 ---
 
 ## ✅ Son Tamamlananlar (Referans)
+
+### 🛡️ İnfaz Sesi Yumuşatma & Survivor Kalkan Kurtarma Ekranı (Tamamlandı & Doğrulandı)
+- [x] **1. İnfaz Kalabalık Sesi Seviyesi (`public/sfx.js`, `public/index.html`, `public/demo.html`):**
+  - `lynch-crowd.mp3` başlangıcı ve tepe seviyesi yumuşatıldı: **`gain: 0.34 → 0.16`**, **`fadeIn: 0.18s → 0.42s`**, **`fadeOut: 1.0s`**, `lpfFreq: 4400 Hz`, alt infaz darbesi `gain: 0.12` (`/sfx.js?v=14`).
+- [x] **2. Gizli Survivor Kalkan Savunma Ekranı (`lib/gameEngine.js`, `public/demo.html`):**
+  - `selfShielded` takibi eklendi: Survivor kendi kalkanını açtığı gece saldırıya uğradığında **yalnızca kendisine özel** (`lastPersonalEvent`, diğer oyunculara tamamen gizli) `roleId: 'survivor'`, `scene: 'survivor_shield'` ve **`KALKANIN SENİ KURTARDI!`** ekranı gösteriliyor (kalan kalkan bilgisiyle birlikte).
+  - Demo sayfasına **`Survivor: Kalkan Kurtardı!`** kartı eklendi.
+  - Doğrulama: `node --check`, `node test/e2e.test.js` (`ALL TESTS PASSED`) ve `SURVIVOR SHIELD PRIVATE FEEDBACK TEST PASSED`.
 
 ### 🔇 Android Chrome & Tüm Seslerdeki Cızırtı Kök Neden Düzeltmesi (Tamamlandı)
 - [x] **Android Web Audio Buffer & Çıkış Zinciri Düzeltmesi (`public/sfx.js`, `public/index.html`, `public/demo.html`):**

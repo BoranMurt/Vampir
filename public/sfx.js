@@ -845,6 +845,7 @@
         case 'morning_safe': return this.playMorningBirds();
         case 'suspense': return this._playSuspense(item.durationMs || 2200);
         case 'morning_bam': return this._playMorningBam();
+        case 'spy_announce': return this._playSpyWhisper();
         case 'lynch': return this._playLynchToll();
         case 'ended': return this.playVictory('bad');
         default: return; // All personal/role feedback overlays stay completely silent!
@@ -1190,6 +1191,33 @@
 
       // Subtle low somber bell tail beneath the fading crowd
       this._tone(130.81, dropAt + 0.14, 2.2, { type: 'sine', gain: 0.15, endFreq: 128, attack: 0.02, wet: 0.8 });
+    }
+
+    _playSpyWhisper() {
+      if (!this._ready()) return;
+      const t = this.ctx.currentTime;
+      // Soft, mysterious ear-to-ear whispered rumor effect (smooth breathy bandpass swells, zero blood/harshness!)
+      const puffs = [
+        { offset: 0.05, dur: 0.36, f1: 1150, f2: 1850, gain: 0.09 },
+        { offset: 0.38, dur: 0.28, f1: 1450, f2: 1050, gain: 0.075 },
+        { offset: 0.72, dur: 0.44, f1: 1020, f2: 1720, gain: 0.085 },
+        { offset: 1.24, dur: 0.32, f1: 1580, f2: 1180, gain: 0.065 },
+        { offset: 1.66, dur: 0.52, f1: 980, f2: 1540, gain: 0.06 }
+      ];
+      puffs.forEach((p) => {
+        this._noiseBurst(t + p.offset, p.dur, {
+          filterType: 'bandpass',
+          freq: p.f1,
+          endFreq: p.f2,
+          q: 3.4,
+          gain: p.gain,
+          attack: 0.09,
+          wet: 0.65
+        });
+      });
+      // Delicate neutral chime glint (hints at secret rumor without sounding sinister)
+      this._tone(587.33, t + 0.12, 0.9, { type: 'sine', gain: 0.045, endFreq: 582, attack: 0.04, wet: 0.8 });
+      this._tone(880.0, t + 0.78, 1.1, { type: 'sine', gain: 0.035, endFreq: 874, attack: 0.06, wet: 0.85 });
     }
 
     _playNoLynch() {

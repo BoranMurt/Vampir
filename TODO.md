@@ -11,6 +11,13 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🤫 İspiyoncu Fısıltı Sesi & Tüm Rollere Gece "Pas" Hakkı (Tamamlandı & Doğrulandı)
+- [x] **1. İspiyoncu Kartı: Kan Efekti Kaldırıldı & Fısıltı Sesi Eklendi (`public/app.js`, `public/demo.html`, `public/sfx.js`):**
+  - `spy_announce` kartındaki `died_murder` (kan/ölüm) VFX'i ve sert sarsıntı kaldırıldı; yerine tarafsız **`protected_shield`** parıltı animasyonu ve hafif titreşim konuldu.
+  - `public/sfx.js` içine kulaktan kulağa **fısıltı ses efekti** (`_playSpyWhisper()`) eklendi ve `playMode` üzerinden bağlandı (`/sfx.js?v=16`, `/app.js?v=22`).
+- [x] **2. Gece Her Role "Pas Geç" Hakkı (`public/app.js`, `lib/gameEngine.js`):**
+  - `bad_dual` (Kötü Büyücü, Kötü Polis, Kötü Gözcü, Kötü İspiyoncu) ve tüm diğer roller (Vampir, Seri Katil, Doktor, Avcı, Gözcü, Hırsız vb.) dahil **her role** gece aksiyon çubuğunda **`Pas`** butonu açıldı; sunucu tarafı zaten tüm roller için `skip` kabul ediyor (`node test/e2e.test.js` `ALL TESTS PASSED`).
+
 ### 👑 Rol Tanıtım Kartı, Muhtar Seçimi Fazı & İspiyoncu Sabah Duyurusu (Tamamlandı & Doğrulandı)
 - [x] **1. İspiyoncu & Kötü İspiyoncu Ortak Sabah Ara Sahne Kartı (`lib/gameEngine.js`, `public/app.js`, `public/styles.css`, `public/demo.html`):**
   - İspiyoncu veya Kötü İspiyoncu gece yeteneğini kullandıysa **ve sabah ölmediyse**, ölenler açıklandıktan sonra herkese titreşimli **`spy_announce`** kartı (`${name} İSPİYONCULUK YAPTI!`) gösteriliyor (`SPY_ANNOUNCE_MS: 4400`, titreşim + `shake-impact`).

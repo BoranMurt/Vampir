@@ -270,20 +270,18 @@
     const dismissBtn = $('btn-dismiss-event');
 
     const isExplosion = item.mode === 'bomb_explosion';
-    const isSpyShake = item.mode === 'spy_announce';
     const shouldShake =
       item.mode === 'died_murder' ||
       item.mode === 'died_bomb' ||
       item.mode === 'blocked_police' ||
       item.mode === 'lynch' ||
       item.mode === 'morning_bam' ||
-      item.mode === 'attack_strike' ||
-      isSpyShake;
+      item.mode === 'attack_strike';
     stage.className = `event-stage mode-${item.mode}${isExplosion ? ' shake-explosion' : shouldShake ? ' shake-impact' : ''}`;
     if (isExplosion && navigator.vibrate) {
       try { navigator.vibrate([120, 45, 220, 60, 140]); } catch (_) {}
-    } else if (isSpyShake && navigator.vibrate) {
-      try { navigator.vibrate([90, 40, 140]); } catch (_) {}
+    } else if (item.mode === 'spy_announce' && navigator.vibrate) {
+      try { navigator.vibrate([35, 45, 55]); } catch (_) {}
     }
     card.classList.remove('card-swapping');
     kickerEl.textContent = item.kicker || '';
@@ -369,7 +367,7 @@
       survivor_shield: 'protected_shield',
       intel_negative: 'day',
       bomb_planted: 'night',
-      spy_announce: 'died_murder',
+      spy_announce: 'protected_shield',
       role_reveal: 'day',
       mayor_intro: 'day',
       mayor_elected: 'saved_doctor'
@@ -1758,6 +1756,7 @@
           html: `
             <button data-act="kill" class="btn btn-primary btn-sm" type="button" ${!canKillTarget ? 'disabled' : ''}>🩸 Öldür</button>
             <button data-act="ability" class="btn btn-secondary btn-sm" type="button" ${!canAbilityTarget ? 'disabled' : ''}>${escapeHtml(abLabel)}</button>
+            <button data-act="skip" class="btn btn-ghost btn-sm" type="button">Pas</button>
           `,
           bindings: {
             '[data-act="kill"]': () => {
@@ -1765,7 +1764,8 @@
             },
             '[data-act="ability"]': () => {
               if (canAbilityTarget) send({ type: 'night_action', action: { type: 'ability', targetId: selectedTargetId } });
-            }
+            },
+            '[data-act="skip"]': () => send({ type: 'night_action', action: { type: 'skip' } })
           }
         };
       } else if (me.roleId === 'ispiyoncu' && (me.spyUsesLeft ?? 0) <= 0) {
@@ -1788,14 +1788,10 @@
             ? 'Tekli Saldırı: Kötüler çoğunluk oyuyla 1 kişi öldürür'
             : '';
 
-        const allowSkip =
-          me.actionType === 'optional_target_other' ||
-          me.roleId === 'buyucu' ||
-          me.roleId === 'polis';
         actionConfig = {
           html: `
             <button data-act="confirm" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>Onayla</button>
-            ${allowSkip ? '<button data-act="skip" class="btn btn-secondary btn-sm" type="button">Pas</button>' : ''}
+            <button data-act="skip" class="btn btn-secondary btn-sm" type="button">Pas</button>
           `,
           bindings: {
             '[data-act="confirm"]': () => {

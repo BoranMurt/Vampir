@@ -367,7 +367,7 @@
     <div id="grid-silent-cards" class="demo-cards-grid"></div>
   </main>
 
-  <script src="/sfx.js?v=15"></script>
+  <script src="/sfx.js?v=16"></script>
   <script src="/fx.js?v=4"></script>
   <script>
     (() => {
@@ -608,7 +608,7 @@
         const barEl = $('event-stage-bar');
 
         const isExplosion = item.mode === 'bomb_explosion';
-        const shouldShake = ['died_murder', 'died_bomb', 'blocked_police', 'lynch', 'morning_bam', 'attack_strike', 'spy_announce'].includes(item.mode);
+        const shouldShake = ['died_murder', 'died_bomb', 'blocked_police', 'lynch', 'morning_bam', 'attack_strike'].includes(item.mode);
         stage.className = `event-stage mode-${item.mode}${isExplosion ? ' shake-explosion' : shouldShake ? ' shake-impact' : ''}`;
         if (isExplosion && navigator.vibrate) {
           try { navigator.vibrate([120, 45, 220, 60, 140]); } catch (_) {}
@@ -656,7 +656,7 @@
           doctor_tea: 'day', morning_safe: 'day', morning_bam: 'died_murder',
           suspense: 'night', bomb_explosion: 'died_bomb', attack_strike: 'died_murder', thief_fail: 'protected_shield',
           wizard_cast: 'protected_shield', survivor_shield: 'protected_shield', intel_negative: 'day',
-          spy_announce: 'died_murder', role_reveal: 'day', mayor_intro: 'day', mayor_elected: 'saved_doctor'
+          spy_announce: 'protected_shield', role_reveal: 'day', mayor_intro: 'day', mayor_elected: 'saved_doctor'
         };
         if (fxEngine) fxEngine.start(fxModeMap[item.mode] || item.mode);
         if (sfx) sfx.playMode(item.mode, item);

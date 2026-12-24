@@ -2446,6 +2446,84 @@
     }
   });
 
+  // Fullscreen & Installable PWA support (Android native Fullscreen API + iOS Add-to-Home-Screen guide)
+  function isStandaloneMode() {
+    try {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isFullscreenActive() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function syncFullscreenUi() {
+    const standalone = isStandaloneMode();
+    document.body.classList.toggle('is-standalone', standalone);
+    const active = isFullscreenActive();
+    document.querySelectorAll('[data-fullscreen-toggle]').forEach((btn) => {
+      btn.classList.toggle('is-fs-active', active);
+      btn.textContent = active ? '⤡' : '⛶';
+      btn.title = active ? 'Tam Ekrandan Çık' : 'Tam Ekran';
+      btn.setAttribute('aria-label', active ? 'Tam Ekrandan Çık' : 'Tam Ekran');
+    });
+  }
+
+  async function toggleFullscreen() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    const iosFsModal = $('ios-fullscreen-modal');
+
+    if (isFullscreenActive() && exit) {
+      try {
+        await exit.call(document);
+      } catch (_) {}
+      syncFullscreenUi();
+      return;
+    }
+
+    if (req) {
+      try {
+        await req.call(el);
+        syncFullscreenUi();
+        return;
+      } catch (_) {
+        // Fallback below (e.g., iOS Safari non-video element)
+      }
+    }
+
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIos && iosFsModal) {
+      iosFsModal.classList.remove('hidden');
+    } else {
+      showToast('Tam ekran için tarayıcı menüsünden "Ana Ekrana Ekle" seçeneğini kullanabilirsin.');
+    }
+  }
+
+  document.querySelectorAll('[data-fullscreen-toggle]').forEach((btn) => {
+    btn.addEventListener('click', toggleFullscreen);
+  });
+  document.addEventListener('fullscreenchange', syncFullscreenUi);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenUi);
+
+  const iosFsModal = $('ios-fullscreen-modal');
+  $('btn-close-ios-fs')?.addEventListener('click', () => iosFsModal?.classList.add('hidden'));
+  $('btn-ok-ios-fs')?.addEventListener('click', () => iosFsModal?.classList.add('hidden'));
+  iosFsModal?.addEventListener('click', (e) => {
+    if (e.target === iosFsModal) iosFsModal.classList.add('hidden');
+  });
+  syncFullscreenUi();
+
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+
   window.__playVampirDemo = playDemoSequence;
 
   if (isDemoMode) {

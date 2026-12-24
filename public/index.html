@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090a10" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kızıl Gece" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/assets/logo.png?v=1" />
   <title>KIZIL GECE — Çok Oyunculu Vampir Köylü</title>
-  <link rel="stylesheet" href="/styles.css?v=12" />
+  <link rel="stylesheet" href="/styles.css?v=15" />
 </head>
 <body data-phase="lobby">
   <div class="atmosphere-art bg-night" aria-hidden="true"></div>
@@ -32,6 +39,7 @@
   <!-- LANDING SCREEN -->
   <main id="screen-landing" class="screen screen-landing">
     <canvas id="landing-fx-canvas" class="landing-fx-canvas" aria-hidden="true"></canvas>
+    <button id="btn-fullscreen-landing" class="fullscreen-pill-btn" data-fullscreen-toggle type="button" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
     <button id="btn-toggle-sfx-landing" class="sfx-pill-btn" data-sfx-toggle type="button" title="Sesi Aç / Kapat" aria-label="Sesi Aç / Kapat">🔊</button>
     <div class="landing-card">
       <div class="brand">
@@ -95,6 +103,7 @@
         </button>
       </div>
       <div class="topbar-right">
+        <button id="btn-fullscreen-lobby" class="icon-btn" data-fullscreen-toggle type="button" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
         <button id="btn-toggle-sfx-lobby" class="icon-btn" data-sfx-toggle type="button" title="Sesi Aç / Kapat" aria-label="Sesi Aç / Kapat">🔊</button>
         <button id="btn-open-guide-lobby" class="icon-btn lobby-guide-btn" type="button" title="Roller Rehberi" aria-label="Roller Rehberi">📖<span class="lobby-btn-desktop-only"> Roller</span></button>
         <button id="btn-leave-room" class="btn btn-danger-ghost btn-sm lobby-leave-btn" type="button">Ayrıl</button>
@@ -268,6 +277,7 @@
         <span id="progress-pill" class="progress-mini">0/0</span>
       </div>
       <div class="topbar-icon-actions">
+        <button id="btn-fullscreen-game" class="icon-btn" data-fullscreen-toggle type="button" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
         <button id="btn-toggle-sfx-game" class="icon-btn" data-sfx-toggle type="button" title="Sesi Aç / Kapat" aria-label="Sesi Aç / Kapat">🔊</button>
         <button id="btn-open-drawer-chat" class="icon-btn drawer-trigger" type="button" title="Sohbet" aria-label="Sohbet">
           <span id="drawer-chat-label">💬</span>
@@ -485,8 +495,29 @@
     </div>
   </div>
 
+  <!-- iOS Safari Tam Ekran (Ana Ekrana Ekle) Rehber Modalı -->
+  <div id="ios-fullscreen-modal" class="photo-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-fs-title">
+    <div class="photo-modal-card photo-source-card">
+      <div class="photo-modal-header">
+        <div>
+          <h2 id="ios-fs-title">iPhone'da Tam Ekran</h2>
+          <p class="panel-sub">Safari adres çubuğunu tamamen gizlemek için:</p>
+        </div>
+        <button id="btn-close-ios-fs" class="btn btn-ghost btn-sm" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <ol class="ios-fs-steps">
+        <li>Safari'de alttaki <strong>Paylaş (↑)</strong> butonuna dokun.</li>
+        <li><strong>"Ana Ekrana Ekle"</strong> seçeneğini seç ve ekle.</li>
+        <li><strong>Kızıl Gece</strong>'yi ana ekrandaki simgesinden aç — tam ekran ve adres çubuksuz çalışır!</li>
+      </ol>
+      <div class="photo-modal-footer" style="justify-content:flex-end;margin-top:12px;">
+        <button id="btn-ok-ios-fs" class="btn btn-primary btn-sm" type="button">Anladım</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/sfx.js?v=9"></script>
   <script src="/fx.js?v=4"></script>
-  <script src="/app.js?v=14"></script>
+  <script src="/app.js?v=15"></script>
 </body>
 </html>

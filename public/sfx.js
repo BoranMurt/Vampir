@@ -99,7 +99,7 @@
       if (this.master && this.ctx) {
         const now = this.ctx.currentTime;
         this.master.gain.cancelScheduledValues(now);
-        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.85, now, 0.04);
+        this.master.gain.setTargetAtTime(this.muted ? 0 : 0.62, now, 0.04);
       }
       if (this.muted) {
         this._stopLoopInternal();
@@ -121,17 +121,24 @@
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       try {
-        const ctx = new AudioCtx();
-        const compressor = ctx.createDynamicsCompressor();
-        // Gentle studio safety limiter only — avoids pumping quiet tails into hiss!
-        compressor.threshold.value = -6;
-        compressor.knee.value = 24;
-        compressor.ratio.value = 2.2;
-        compressor.attack.value = 0.008;
-        compressor.release.value = 0.25;
+        // Use 'playback' latencyHint so Android Chrome allocates a generous audio buffer
+        // (eliminates continuous buffer-underrun crackling / cızırtı even at low volume!).
+        let ctx;
+        try {
+          ctx = new AudioCtx({ latencyHint: 'playback' });
+        } catch (_) {
+          ctx = new AudioCtx();
+        }
 
         const master = ctx.createGain();
-        master.gain.value = this.muted ? 0 : 0.85;
+        // Clean digital headroom (0.62) prevents inter-sample clipping when loops + SFX stack
+        master.gain.value = this.muted ? 0 : 0.62;
+
+        // Remove inaudible sub-bass rumble (<75 Hz) that rattles small Android phone speakers
+        const masterSubCut = ctx.createBiquadFilter();
+        masterSubCut.type = 'highpass';
+        masterSubCut.frequency.value = 75;
+        masterSubCut.Q.value = 0.7;
 
         // Warm studio rolloff to eliminate phone-speaker buzz/aliasing
         const masterWarmth = ctx.createBiquadFilter();
@@ -141,7 +148,7 @@
 
         // 100% NOISE-FREE Algorithmic Stereo Velvet Hall Delay (zero ConvolverNode hiss/grain!)
         const reverbSend = ctx.createGain();
-        reverbSend.gain.value = 1.0;
+        reverbSend.gain.value = 0.85;
 
         const delayL = ctx.createDelay(1.0);
         delayL.delayTime.value = 0.137;
@@ -158,12 +165,12 @@
         dampR.Q.value = 0.4;
 
         const fbL = ctx.createGain();
-        fbL.gain.value = 0.34;
+        fbL.gain.value = 0.30;
         const fbR = ctx.createGain();
-        fbR.gain.value = 0.32;
+        fbR.gain.value = 0.28;
 
         const wetGain = ctx.createGain();
-        wetGain.gain.value = 0.24;
+        wetGain.gain.value = 0.20;
 
         reverbSend.connect(delayL);
         reverbSend.connect(delayR);
@@ -177,10 +184,11 @@
         dampL.connect(wetGain);
         dampR.connect(wetGain);
 
-        master.connect(masterWarmth);
-        wetGain.connect(masterWarmth);
-        masterWarmth.connect(compressor);
-        compressor.connect(ctx.destination);
+        // Single clean signal path without harsh DynamicsCompressorNode pumping/crackling on Android
+        master.connect(masterSubCut);
+        wetGain.connect(masterSubCut);
+        masterSubCut.connect(masterWarmth);
+        masterWarmth.connect(ctx.destination);
 
         this.ctx = ctx;
         this.master = master;
@@ -1054,7 +1062,7 @@
         });
     }
 
-    _playSample(key, { gain = 0.28, maxDuration = 4.8, fadeIn = 0.18, fadeOut = 0.9, lpfFreq = 5200 } = {}) {
+    _playSample(key, { gain = 0.34, maxDuration = 4.8, fadeIn = 0.18, fadeOut = 0.9, lpfFreq = 4800 } = {}) {
       const buffer = this._samples.get(key);
       if (!buffer || !this._ready()) return false;
       const t = this.ctx.currentTime;
@@ -1066,13 +1074,6 @@
       filter.frequency.setValueAtTime(lpfFreq, t);
       filter.Q.setValueAtTime(0.6, t);
 
-      const limiter = this.ctx.createDynamicsCompressor();
-      limiter.threshold.setValueAtTime(-14, t);
-      limiter.knee.setValueAtTime(12, t);
-      limiter.ratio.setValueAtTime(4, t);
-      limiter.attack.setValueAtTime(0.005, t);
-      limiter.release.setValueAtTime(0.18, t);
-
       const g = this.ctx.createGain();
       const dur = Math.min(buffer.duration, maxDuration);
       g.gain.setValueAtTime(0.001, t);
@@ -1082,8 +1083,7 @@
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       }
       src.connect(filter);
-      filter.connect(limiter);
-      limiter.connect(g);
+      filter.connect(g);
       g.connect(this.master);
       src.start(t);
       src.stop(t + dur + 0.05);
@@ -1093,9 +1093,9 @@
     _playLynchToll() {
       if (!this._ready()) return;
       // Play real angry village crowd recording at calibrated non-clipping volume
-      if (this._playSample('lynch_crowd', { gain: 0.28, maxDuration: 4.8, fadeIn: 0.18, fadeOut: 0.9, lpfFreq: 5200 })) {
+      if (this._playSample('lynch_crowd', { gain: 0.34, maxDuration: 4.8, fadeIn: 0.18, fadeOut: 0.9, lpfFreq: 4800 })) {
         const t = this.ctx.currentTime;
-        this._tone(128, t + 1.15, 0.45, { type: 'sine', gain: 0.2, endFreq: 28, attack: 0.006, wet: 0.35 });
+        this._tone(128, t + 1.15, 0.45, { type: 'sine', gain: 0.18, endFreq: 75, attack: 0.008, wet: 0.35 });
         return;
       }
       this._preloadSample('lynch_crowd', '/assets/sfx/lynch-crowd.mp3?v=1');

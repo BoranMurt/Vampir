@@ -10,6 +10,14 @@
 
 ## ✅ Son Tamamlananlar (Referans)
 
+### 🔇 Android Chrome & Tüm Seslerdeki Cızırtı Kök Neden Düzeltmesi (Tamamlandı)
+- [x] **Android Web Audio Buffer & Çıkış Zinciri Düzeltmesi (`public/sfx.js`, `public/index.html`, `public/demo.html`):**
+  - `new AudioContext({ latencyHint: 'playback' })` eklendi (Android Chrome'un küçük `interactive` tamponu kaynaklı sürekli buffer underrun cızırtısını giderir).
+  - İki katlı `DynamicsCompressorNode` (master + `_playSample`) kaldırıldı; Android'de düşük seste bile görülen pompalama/bozulma temizlendi.
+  - Küçük telefon hoparlörlerini titreten alt-basları kesmek için **`highpass 75 Hz`** filtresi (`masterSubCut`) eklendi (`masterWarmth` `lowpass 4200 Hz` korundu).
+  - `master` çıkış kazancı `0.85 → 0.62`, `reverbSend` `1.0 → 0.85`, `wetGain` `0.24 → 0.20` düşürülerek temiz dijital headroom sağlandı (`/sfx.js?v=13`).
+  - Doğrulama: `node --check public/sfx.js` ve `node test/e2e.test.js` (`ALL TESTS PASSED`).
+
 ### 🗣️ Gerçek Kızgın Köy Kalabalığı MP3 Entegrasyonu (Tamamlandı)
 - [x] **İnfaz Kartı Gerçek Kalabalık Sesi (`public/assets/sfx/lynch-crowd.mp3`, `public/sfx.js`, `public/index.html`, `public/demo.html`):**
   - `Angry Crowd Sound Effect.mp3` (**1.34 MB / 55.75 sn**) tam MP3 frame sınırlarından kesilerek **117.6 KB / 5.02 sn** boyutuna optimize edilip `public/assets/sfx/lynch-crowd.mp3` olarak projeye eklendi.

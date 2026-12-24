@@ -13,7 +13,7 @@
 
 ### 🛡️ İnfaz Sesi Yumuşatma & Survivor Kalkan Kurtarma Ekranı (Tamamlandı & Doğrulandı)
 - [x] **1. İnfaz Kalabalık Sesi Seviyesi (`public/sfx.js`, `public/index.html`, `public/demo.html`):**
-  - `lynch-crowd.mp3` başlangıcı ve tepe seviyesi yumuşatıldı: **`gain: 0.34 → 0.16`**, **`fadeIn: 0.18s → 0.42s`**, **`fadeOut: 1.0s`**, `lpfFreq: 4400 Hz`, alt infaz darbesi `gain: 0.12` (`/sfx.js?v=14`).
+  - `lynch-crowd.mp3` daha da yumuşatıldı: **`gain: 0.34 → 0.16 → 0.075`**, **`fadeIn: 0.55s`**, **`fadeOut: 1.1s`**, `lpfFreq: 4000 Hz`, alt infaz darbesi `gain: 0.09` (`/sfx.js?v=15`).
 - [x] **2. Gizli Survivor Kalkan Savunma Ekranı (`lib/gameEngine.js`, `public/demo.html`):**
   - `selfShielded` takibi eklendi: Survivor kendi kalkanını açtığı gece saldırıya uğradığında **yalnızca kendisine özel** (`lastPersonalEvent`, diğer oyunculara tamamen gizli) `roleId: 'survivor'`, `scene: 'survivor_shield'` ve **`KALKANIN SENİ KURTARDI!`** ekranı gösteriliyor (kalan kalkan bilgisiyle birlikte).
   - Demo sayfasına **`Survivor: Kalkan Kurtardı!`** kartı eklendi.

@@ -149,7 +149,11 @@ async function testUnitEngine() {
   assert.strictEqual(room.lastMorningSummary.savedCount, undefined, 'savedCount must NOT be exposed publicly');
   assert.strictEqual(gozcu.lastPersonalEvent?.kind, 'saved_doctor', 'Saved player must receive saved_doctor personal event');
   assert.strictEqual(doc.lastPersonalEvent?.kind, 'doctor_heal', 'Doctor must receive doctor_heal personal event');
-  assert.strictEqual(deli.lastPersonalEvent?.kind, 'blocked_police', 'Blocked player must receive blocked_police personal event');
+  if (deli.displayRole === 'buyucu') {
+    assert.strictEqual(Boolean(deli.lastPersonalEvent), false, 'Stay-home disguised Deli (Büyücü) is NOT blocked by Police');
+  } else {
+    assert.strictEqual(deli.lastPersonalEvent?.kind, 'blocked_police', 'Blocked player must receive blocked_police personal event');
+  }
 
   // Day 1: Everyone votes out Vampir -> Good (+ Survivor) wins!
   for (const p of room.getAlivePlayers()) {

@@ -4,6 +4,12 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **9. Web / Masaüstü Ara Sahne (`.event-stage`) Tam Ekran Arka Plan Düzeltmesi (`public/gothic.css`, `public/index.html`):**
+  - [x] Mobil (`< 680px`) kurallara hiç dokunmadan, masaüstünde `.event-stage:before` arka planını `auto max(500px, 70vh) no-repeat` yerine `background-size: cover; background-position: center;` yaparak tüm ara sahneleri tam ekran kaplat.
+  - [x] Gece/infaz/son/istihbarat ara sahnelerinde (`.mode-night, .mode-lynch, .mode-ended, .mode-intel_positive`) dikey `dikey.webp` yerine geniş ekran `kale.webp` görselini kullan.
+  - [x] `event`, `sealed`, `reveal` sayfalarını da masaüstü geniş konteyner kurallarına ekle.
+  - [x] `public/index.html` içinde `gothic.css?v=5` sürümünü güncelle ve testleri doğrula.
+
 - [x] **8. Web / Masaüstü Ekran Ölçüleri & Ölçeklendirme (`public/gothic.css`, `public/index.html` — `feat/desktop-web-layout`):**
   - [x] Mobil (`< 680px`) ve dar tablet görünümleri hiç bozmadan, tüm oyun/kurulum/lobi/rehber sayfalarını masaüstünde (`>= 680px` / `>= 901px` / `>= 1024px`) genişlet.
   - [x] `create`, `join`, `how`, `config`, `rules` sayfalarını `520px` mobil sütun kısıtından çıkarıp geniş web düzenine geçir.

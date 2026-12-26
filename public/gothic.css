@@ -2725,18 +2725,40 @@ footer:has(.confirmation) {
    Gives all non-home pages full web width and natural ~135-145% scale feel.
    ========================================================================== */
 @media (min-width: 680px) and (min-height: 511px) {
+  #scene:not(.home) {
+    background-size: cover;
+    background-position: center;
+  }
   #scene:not(.home):after {
-    background: linear-gradient(90deg, #09081022, #09091078 24%, #08091088 50%, #09091078 76%, #09081022);
+    background: linear-gradient(90deg, #09081018, #0909105c 28%, #0809106e 50%, #0909105c 72%, #09081018);
+  }
+  /* Full-bleed desktop backgrounds for all ara sahneler / event stages */
+  .event-stage:before {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  .event-stage:is(.mode-night, .mode-lynch, .mode-ended, .mode-intel_positive):before {
+    background-image: linear-gradient(#09081180, #090910c8 50%, #090a11eb), url(assets/kale.webp);
+    background-size: cover;
+    background-position: center;
+  }
+  .event-stage:is(.mode-day, .mode-morning_bam, .mode-morning_safe, .mode-mayor_elected):before {
+    background-size: cover;
+    background-position: center;
   }
   :is(
       [data-page='create'],
       [data-page='join'],
       [data-page='how'],
       [data-page='config'],
-      [data-page='rules']
+      [data-page='rules'],
+      [data-page='sealed'],
+      [data-page='reveal'],
+      [data-page='event']
     )
     #app {
-    max-width: min(82vw, 720px);
+    max-width: min(84vw, 760px);
   }
 }
 
@@ -2769,10 +2791,13 @@ footer:has(.confirmation) {
       [data-page='join'],
       [data-page='how'],
       [data-page='config'],
-      [data-page='rules']
+      [data-page='rules'],
+      [data-page='sealed'],
+      [data-page='reveal'],
+      [data-page='event']
     )
     #app {
-    max-width: min(84vw, 820px);
+    max-width: min(86vw, 880px);
   }
   :is(
       [data-page='host'],
@@ -3111,10 +3136,13 @@ footer:has(.confirmation) {
       [data-page='join'],
       [data-page='how'],
       [data-page='config'],
-      [data-page='rules']
+      [data-page='rules'],
+      [data-page='sealed'],
+      [data-page='reveal'],
+      [data-page='event']
     )
     #app {
-    max-width: 880px;
+    max-width: 940px;
   }
   :is(
       [data-page='host'],

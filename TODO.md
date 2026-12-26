@@ -4,6 +4,13 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **5. Ekstra E2E Test Paketi, 16 Kişilik Performans Testi & Uç Senaryo Denetimi (`feat/e2e-load-and-edge-tests`):**
+  - [x] Uç senaryo testleri (`test/edge-cases.test.js`): Büyü kalkanı + 2 saldırgan (katılım sırası bağımsızlığı dahil), Hırsız + Büyü kalkanı + Vampir, 2 Büyücü, Doktor + Büyü kalkanı + 2 saldırgan, Bombacı patlaması vs kalkan/Doktor, Polis zincirleri ve İspiyoncu hak/duyuru kenar durumları, Deli kılık değiştirme, `singleBadKill`, kazanma koşulları (draw/neutral/seri katil/bombacı) ve 16 oyunculu gizlilik/veri sızıntısı denetimi.
+  - [x] 16 kişilik canlı/yerel WebSocket yük ve performans testi (`test/load-16-players.test.js`): 16 gerçek eşzamanlı WS istemcisi ile lobi, `mayor`, çoklu gece/gündüz turları, `night_preview`, sohbet, reconnect, `return_lobby` + 2. oyun; gecikme (min/avg/p95/max), payload boyutu, bellek (`heapUsed`/`rss`) ve broadcast tutarlılığı ölçümü.
+  - [x] Ekran geçişleri, ara sahne kuyruğu ve senkronizasyon testleri (`test/transitions-sync.test.js`): tüm faz geçişlerinde (`lobby → mayor → night → day → night → ended`) istemci animasyon sürelerinin sunucu `revealDurationMs` ile tam eşleşmesi, `saved_doctor` iki aşamalı kartı (`CARD_SWAP_MS`), pas geçen oyuncunun sessiz eşzamanlı kartı, `cardBonusSec` (`0/3/8`), `lastDaySummary` tur sızıntı koruması, `reconnect` sırasında `phaseChanged` / `app.inert` kilidi ve statik varlık kontrolü.
+  - [x] Kod/güvenlik/altyapı ek denetimi (`lib/ws.js`, `server.js`, `lib/gameEngine.js`, `public/app.js`, `public/ui.js`): tespit edilen gerçek hataları (sıraya bağlı yarış durumu, crossfade drift, `roleDefs` kaynaklı payload şişmesi) raporlama ve testleri `package.json` + `.github/workflows/ci.yml` içine bağlama.
+  - [x] Tüm testleri çalıştırıp doğrulama ve ayrıntılı Türkçe test & bulgu raporu sunma.
+
 - [x] **4. Düzenli Git Branch & CI/CD Süreci Kurulumu (Vampir + Global Kural):**
   - `C:\Users\boran\.gemini\config\GEMINI.md` içine tüm projeler için geçerli Git branching + Pull Request + CI/CD kuralı eklendi.
   - Vampir reposuna `.github/workflows/ci.yml` eklendi (sözdizimi kontrolü + `npm test`).

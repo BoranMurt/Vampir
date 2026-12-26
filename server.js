@@ -5,7 +5,7 @@ const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const { SimpleWebSocketServer } = require('./lib/ws');
-const { VampirRoom, generateRoomCode } = require('./lib/gameEngine');
+const { VampirRoom, generateRoomCode, ROLE_DEFS, NIGHT_PHASES } = require('./lib/gameEngine');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const MIME_TYPES = {
@@ -275,7 +275,9 @@ function createVampirServer() {
         type: 'joined',
         roomCode: code,
         playerId: player.id,
-        token: player.token
+        token: player.token,
+        roleDefs: ROLE_DEFS,
+        nightPhases: NIGHT_PHASES
       });
       broadcastRoom(code);
       return;
@@ -295,7 +297,9 @@ function createVampirServer() {
             type: 'joined',
             roomCode: code,
             playerId: existing.id,
-            token: existing.token
+            token: existing.token,
+            roleDefs: ROLE_DEFS,
+            nightPhases: NIGHT_PHASES
           });
           broadcastRoom(code);
           return;
@@ -312,7 +316,9 @@ function createVampirServer() {
         type: 'joined',
         roomCode: code,
         playerId: player.id,
-        token: player.token
+        token: player.token,
+        roleDefs: ROLE_DEFS,
+        nightPhases: NIGHT_PHASES
       });
       broadcastRoom(code);
       return;

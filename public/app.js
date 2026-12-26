@@ -30,6 +30,7 @@
   let reconnectTimer = null;
   let session = { roomCode: null, playerId: null, token: null };
   let gameState = null;
+  let serverRoleDefs = null;
   let clockOffsetMs = 0;
   let cinematicTimeout = null;
   const $ = (id) => document.getElementById(id);
@@ -52,7 +53,7 @@
     if (roleTeam && ['good', 'bad', 'neutral'].includes(roleTeam)) return roleTeam;
     if (!roleName) return null;
     const clean = String(roleName).replace(/\s*💥\s*/g, '').trim().toLowerCase();
-    const defs = Object.values(gameState?.roleDefs || FALLBACK_ROLES);
+    const defs = Object.values(serverRoleDefs || gameState?.roleDefs || FALLBACK_ROLES);
     const match = defs.find((r) => r.name.toLowerCase() === clean);
     return match?.team || null;
   }
@@ -97,6 +98,7 @@
   if (sfx) sfx.startAmbient();
 
   const CARD_SWAP_MS = 320;
+  const STAGE_EXIT_MS = 400;
   const DEFAULT_TIMING = {
     ROLE_REVEAL_MS: 4200,
     MAYOR_INTRO_MS: 3200,
@@ -206,7 +208,7 @@
         $('app').inert = false;
         // Resume phase music ONLY after all transition cards have completely finished!
         syncGameMusic();
-      }, 400);
+      }, STAGE_EXIT_MS);
     }
   }
 
@@ -749,6 +751,7 @@
       session.roomCode = msg.roomCode;
       session.playerId = msg.playerId;
       session.token = msg.token;
+      if (msg.roleDefs) serverRoleDefs = msg.roleDefs;
       saveSession();
       const url = new URL(location.href);
       url.searchParams.set('room', msg.roomCode);

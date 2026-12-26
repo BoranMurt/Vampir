@@ -5,7 +5,11 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/e2e.test.js"
+    "test": "node test/e2e.test.js",
+    "test:edge": "node test/edge-cases.test.js",
+    "test:load": "node test/load-16-players.test.js",
+    "test:sync": "node test/transitions-sync.test.js",
+    "test:all": "node test/e2e.test.js && node test/edge-cases.test.js && node test/transitions-sync.test.js && node test/load-16-players.test.js"
   },
   "engines": {
     "node": ">=18.0.0"

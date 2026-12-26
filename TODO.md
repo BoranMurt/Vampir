@@ -4,6 +4,14 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **8. Web / Masaüstü Ekran Ölçüleri & Ölçeklendirme (`public/gothic.css`, `public/index.html` — `feat/desktop-web-layout`):**
+  - [x] Mobil (`< 680px`) ve dar tablet görünümleri hiç bozmadan, tüm oyun/kurulum/lobi/rehber sayfalarını masaüstünde (`>= 680px` / `>= 901px` / `>= 1024px`) genişlet.
+  - [x] `create`, `join`, `how`, `config`, `rules` sayfalarını `520px` mobil sütun kısıtından çıkarıp geniş web düzenine geçir.
+  - [x] `host`, `guest`, `mayor`, `night`, `day`, `ghost`, `end`, `guide` sayfalarını, alt buton çubuklarını (`footer`), modalları (`.sheet`, `.photo-modal-card`) ve ara sahne kartlarını (`.event-stage-card`) masaüstünde doğal ~%135–%150 konforunda ölçeklendir (yazı tipi, butonlar, ikonlar, kartlar, inputlar, avatarlar).
+  - [x] Arka plan sahnelerinde (`#scene:not(.home)`) ortadaki dar karanlık şeridi yumuşatıp tam ekran derinliği koru.
+  - [x] `public/index.html` içinde `gothic.css?v=4` sürümünü güncelle.
+  - [x] `node test/e2e.test.js` (`ALL TESTS PASSED`) ve CSS parantez dengesi (`671/671`) doğrulandı. (Görsel tarayıcı kontrolü kullanıcı tarafından yerel/canlı ortamda yapılabilir.)
+
 - [x] **4. Düzenli Git Branch & CI/CD Süreci Kurulumu (Vampir + Global Kural):**
   - `C:\Users\boran\.gemini\config\GEMINI.md` içine tüm projeler için geçerli Git branching + Pull Request + CI/CD kuralı eklendi.
   - Vampir reposuna `.github/workflows/ci.yml` eklendi (sözdizimi kontrolü + `npm test`).

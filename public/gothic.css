@@ -2719,3 +2719,424 @@ footer:has(.confirmation) {
     margin-top: 0;
   }
 }
+
+/* ==========================================================================
+   Web / Desktop Responsive Sizing (keeps mobile < 680px untouched)
+   Gives all non-home pages full web width and natural ~135-145% scale feel.
+   ========================================================================== */
+@media (min-width: 680px) and (min-height: 511px) {
+  #scene:not(.home):after {
+    background: linear-gradient(90deg, #09081022, #09091078 24%, #08091088 50%, #09091078 76%, #09081022);
+  }
+  :is(
+      [data-page='create'],
+      [data-page='join'],
+      [data-page='how'],
+      [data-page='config'],
+      [data-page='rules']
+    )
+    #app {
+    max-width: min(82vw, 720px);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 560px) {
+  body {
+    font-size: 18px;
+  }
+  small {
+    font-size: 14px;
+  }
+  h1 {
+    font-size: 48px;
+  }
+  h2 {
+    font-size: 32px;
+  }
+  h3 {
+    font-size: 20px;
+  }
+  p {
+    font-size: 18px;
+  }
+  .cap {
+    font-size: 13px;
+  }
+
+  /* Widen all non-home pages so none look like a narrow mobile column */
+  :is(
+      [data-page='create'],
+      [data-page='join'],
+      [data-page='how'],
+      [data-page='config'],
+      [data-page='rules']
+    )
+    #app {
+    max-width: min(84vw, 820px);
+  }
+  :is(
+      [data-page='host'],
+      [data-page='guest'],
+      [data-page='mayor'],
+      [data-page='night'],
+      [data-page='day'],
+      [data-page='ghost'],
+      [data-page='end'],
+      [data-page='guide']
+    )
+    #app {
+    max-width: min(88vw, 1220px);
+  }
+
+  /* Header, icons, buttons & footer */
+  header {
+    padding: max(18px, env(safe-area-inset-top)) 28px 10px;
+  }
+  header b {
+    font-size: 30px;
+  }
+  header strong {
+    font-size: 22px;
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .icon {
+    width: 54px;
+    height: 54px;
+    min-height: 54px;
+  }
+  .icon svg {
+    width: 24px;
+    height: 24px;
+  }
+  .btn {
+    min-height: 64px;
+    font-size: 19px;
+    padding: 12px 22px;
+    border-radius: 11px;
+  }
+  .btn svg {
+    width: 22px;
+    height: 22px;
+  }
+  .text {
+    font-size: 17px;
+  }
+  footer {
+    max-width: 720px;
+    padding: 14px 28px max(24px, 3vh) !important;
+  }
+  footer .text {
+    font-size: 16px;
+    gap: 8px;
+  }
+  footer .text svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  /* Home landing slight scale boost to match desktop proportions */
+  .menu {
+    max-width: 470px;
+    gap: 16px;
+  }
+  .menu .btn {
+    min-height: 68px;
+    font-size: 21px;
+  }
+  .index {
+    font-size: 15px;
+  }
+
+  /* Setup, forms, rules & how-to-play */
+  .intro {
+    padding: clamp(28px, 5vh, 64px) 0 26px;
+  }
+  .intro p {
+    max-width: 560px;
+    font-size: 18px;
+  }
+  .form,
+  .box {
+    padding: 26px 28px;
+    border-radius: 18px;
+  }
+  label {
+    font-size: 17px;
+    margin: 18px 0 10px;
+  }
+  input {
+    min-height: 58px;
+    font-size: 19px;
+    padding: 0 18px;
+    border-radius: 10px;
+  }
+  .code {
+    font-size: 26px;
+  }
+  .entry-photo {
+    width: 104px;
+    height: 104px;
+  }
+  .item {
+    min-height: 70px;
+    font-size: 18px;
+    padding: 12px 4px;
+    gap: 16px;
+  }
+  .item small {
+    font-size: 15px;
+  }
+  .adjust input {
+    width: 64px;
+    min-height: 48px;
+    font-size: 19px;
+  }
+  .adjust b {
+    min-width: 38px;
+    font-size: 19px;
+  }
+  .switch {
+    height: 32px;
+    width: 56px;
+    padding: 4px;
+  }
+  .switch:before {
+    width: 24px;
+    height: 24px;
+  }
+  .steps article {
+    gap: 22px;
+    padding: 16px 0;
+  }
+  .steps article b {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+  }
+  .steps article:not(:last-child):after {
+    left: 28px;
+    top: 72px;
+    bottom: -16px;
+  }
+  .steps p {
+    font-size: 17px;
+  }
+  .section {
+    min-height: 68px;
+  }
+  .section strong,
+  .section small {
+    font-size: 16px;
+  }
+  .tabs {
+    padding: 6px;
+    margin: 16px 0 22px;
+  }
+  .tabs button {
+    font-size: 17px;
+    min-height: 50px;
+  }
+  .poolrow {
+    min-height: 68px;
+  }
+  .poolpick {
+    font-size: 17px;
+    gap: 12px;
+  }
+  .poolrow .thumb {
+    width: 42px;
+  }
+  .hint,
+  .warn,
+  .poolhead {
+    font-size: 16px;
+  }
+  aside {
+    font-size: 16px;
+  }
+
+  /* Lobby & game boards */
+  .invite {
+    padding: clamp(22px, 4vh, 48px) 0 12px;
+  }
+  .invite > button {
+    font-size: 56px;
+  }
+  .invite .text {
+    font-size: 16px;
+  }
+  .task {
+    padding: clamp(24px, 4vh, 52px) 0 20px;
+  }
+  .task h1 {
+    font-size: clamp(38px, 3.6vw, 54px);
+  }
+  .task p {
+    max-width: 680px;
+    font-size: 19px;
+  }
+  .board-head .section h2 {
+    font-size: 30px;
+  }
+  .board-head .section .text {
+    font-size: 16px;
+  }
+  .people,
+  .results {
+    gap: 16px;
+  }
+  .person,
+  .results button {
+    min-height: 98px;
+    padding: 16px 18px;
+    gap: 14px;
+    font-size: 18px;
+    border-radius: 14px;
+  }
+  .person > :is(.photo, .crest) {
+    width: clamp(48px, 4.2vw, 64px) !important;
+    height: clamp(48px, 4.2vw, 64px) !important;
+  }
+  .person small,
+  .results small,
+  .person.extra small {
+    font-size: 14px;
+  }
+  .person.marked {
+    padding-right: 34px;
+  }
+  .person.marked small {
+    font-size: 13px;
+  }
+  .confirmation {
+    min-height: 62px;
+    font-size: 17px;
+    padding: 8px 14px;
+  }
+  .summary-note {
+    font-size: 16px;
+  }
+  .round-note svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Roles guide */
+  .roles {
+    gap: 22px;
+  }
+  .roles button {
+    padding: 6px 6px 12px;
+    gap: 8px;
+    border-radius: 72px 72px 14px 14px;
+  }
+  .roles button span:not(.badge) {
+    font-size: 17px;
+  }
+  .badge {
+    font-size: 14px;
+  }
+
+  /* End screen */
+  .result h1 {
+    font-size: 52px;
+  }
+  .trio {
+    height: clamp(150px, 22vh, 230px);
+    margin: 28px auto 44px;
+  }
+
+  /* Sheets, modals & event stage */
+  .sheet {
+    max-width: 680px;
+    padding: 24px 32px 28px;
+    border-radius: 26px;
+  }
+  .sheet .section h2 {
+    font-size: 34px;
+  }
+  .photo-modal-card {
+    max-width: 480px;
+    padding: 26px;
+    border-radius: 22px;
+  }
+  .photo-modal-header h2 {
+    font-size: 30px;
+  }
+  .event-stage-card {
+    width: min(92vw, 640px);
+    padding: 28px 0;
+  }
+  .event-stage-kicker {
+    font-size: 15px;
+  }
+  .event-stage-title {
+    font-size: clamp(38px, 4.2vw, 56px);
+  }
+  .event-stage-sub {
+    max-width: 520px;
+    font-size: 20px;
+  }
+  .event-stage-visual {
+    width: clamp(180px, 24vh, 270px);
+  }
+  .mode-role_reveal .deck {
+    width: min(46vh, 390px);
+  }
+  .event-stage-progress {
+    width: min(85%, 440px);
+    height: 4px;
+  }
+  .deck {
+    width: min(44vh, 380px);
+  }
+  .inside > .tarot {
+    max-width: min(370px, 48vh);
+  }
+  .toast-container,
+  #connection {
+    width: min(480px, 90%);
+  }
+  .toast,
+  #connection {
+    font-size: 17px;
+    padding: 14px 22px;
+  }
+}
+
+@media (min-width: 1440px) and (min-height: 760px) {
+  :is(
+      [data-page='create'],
+      [data-page='join'],
+      [data-page='how'],
+      [data-page='config'],
+      [data-page='rules']
+    )
+    #app {
+    max-width: 880px;
+  }
+  :is(
+      [data-page='host'],
+      [data-page='guest'],
+      [data-page='mayor'],
+      [data-page='night'],
+      [data-page='day'],
+      [data-page='ghost'],
+      [data-page='end'],
+      [data-page='guide']
+    )
+    #app {
+    max-width: min(90vw, 1340px);
+  }
+  .people,
+  .results {
+    gap: 18px;
+  }
+  .person,
+  .results button {
+    min-height: 108px;
+    padding: 18px 20px;
+    font-size: 19px;
+  }
+}

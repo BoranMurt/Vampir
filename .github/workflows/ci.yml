@@ -40,3 +40,9 @@ jobs:
 
       - name: Run unit and WebSocket E2E tests
         run: npm test
+
+      - name: Run edge-case, sync, and 16-player load tests
+        run: |
+          npm run test:edge
+          npm run test:sync
+          npm run test:load

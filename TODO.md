@@ -4,6 +4,24 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **7. `roleDefs` & `nightPhases` Payload Küçültmesi (`lib/gameEngine.js`, `server.js`, `public/app.js`, `public/ui.js`):**
+  - [x] `getStateFor()` içinden her yayında tekrar gönderilen statik `roleDefs` ve `nightPhases` alanları kaldırıldı.
+  - [x] `roleDefs` ve `nightPhases` bilgisi yalnızca `joined` mesajında bir kez gönderiliyor; `public/app.js` ve `public/ui.js` önbellekten kullanıyor.
+  - [x] `test/load-16-players.test.js` ile doğrulandı: tekil `state` **`13.67 KB → 8.38 KB` (-%38.7)**, toplam trafik **`54.08 MB → 33.64 MB` (-%37.8)**, zirve heap **`30.73 MB → 20.41 MB`**.
+
+- [x] **6. Onaylı Düzeltmeler — Bot-Only Çökme/Flaş Koruması, Hırsız 2-Pass & `CARD_SWAP_MS` Senkron (`lib/gameEngine.js`, `public/app.js`, `test/`):**
+  - [x] **ÖNCELİK 1 (Çökme/Kart Flaş Koruması):** Hayatta sadece botlar kaldığında `_checkAllNightActionsSubmitted()` / `_checkAllVotesSubmitted()` fazı senkron özyineleme yerine `setTimeout` (`revealDurationMs` kadar) ile ilerletsin; 4 ms'de 26 faz geçişi ve olası `Maximum call stack size exceeded` riski tamamen kapatılsın.
+  - [x] **ÖNCELİK 2 (Hırsız Sıra Bağımsızlığı):** Phase 3'te önce tüm normal saldırılar (`Vampir`, `Seri Katil`, `Kötü_*`, `Bombacı`, `singleBadKill`), ardından `thiefIntents` çözülerek Büyü kalkanı + Hırsız + Vampir katılım sırası bağımsızlığı giderilsin.
+  - [x] **ÖNCELİK 3 (`CARD_SWAP_MS` Senkron Kayması):** `revealDurationMs` hesabına kartlar arası `320 ms` crossfade ve kapanış `400 ms` fade-out payı eklensin; tüm oyuncuların ara sahne bitişi sunucu sayacıyla (`phaseActiveAt`) tam hizalansın (`0 ms drift`).
+  - [x] Tüm testleri (`edge-cases`, `transitions-sync`, `load-16-players`, `e2e`) ve bot-only cascade regresyon testini çalıştırıp doğrula.
+
+- [x] **5. Ekstra E2E Test Paketi, 16 Kişilik Performans Testi & Uç Senaryo Denetimi (`feat/e2e-load-and-edge-tests`):**
+  - [x] Uç senaryo testleri (`test/edge-cases.test.js`): Büyü kalkanı + 2 saldırgan (katılım sırası bağımsızlığı dahil), Hırsız + Büyü kalkanı + Vampir, 2 Büyücü, Doktor + Büyü kalkanı + 2 saldırgan, Bombacı patlaması vs kalkan/Doktor, Polis zincirleri ve İspiyoncu hak/duyuru kenar durumları, Deli kılık değiştirme, `singleBadKill`, kazanma koşulları (draw/neutral/seri katil/bombacı) ve 16 oyunculu gizlilik/veri sızıntısı denetimi.
+  - [x] 16 kişilik canlı/yerel WebSocket yük ve performans testi (`test/load-16-players.test.js`): 16 gerçek eşzamanlı WS istemcisi ile lobi, `mayor`, çoklu gece/gündüz turları, `night_preview`, sohbet, reconnect, `return_lobby` + 2. oyun; gecikme (min/avg/p95/max), payload boyutu, bellek (`heapUsed`/`rss`) ve broadcast tutarlılığı ölçümü.
+  - [x] Ekran geçişleri, ara sahne kuyruğu ve senkronizasyon testleri (`test/transitions-sync.test.js`): tüm faz geçişlerinde (`lobby → mayor → night → day → night → ended`) istemci animasyon sürelerinin sunucu `revealDurationMs` ile tam eşleşmesi, `saved_doctor` iki aşamalı kartı (`CARD_SWAP_MS`), pas geçen oyuncunun sessiz eşzamanlı kartı, `cardBonusSec` (`0/3/8`), `lastDaySummary` tur sızıntı koruması, `reconnect` sırasında `phaseChanged` / `app.inert` kilidi ve statik varlık kontrolü.
+  - [x] Kod/güvenlik/altyapı ek denetimi (`lib/ws.js`, `server.js`, `lib/gameEngine.js`, `public/app.js`, `public/ui.js`): tespit edilen gerçek hataları (sıraya bağlı yarış durumu, crossfade drift, `roleDefs` kaynaklı payload şişmesi) raporlama ve testleri `package.json` + `.github/workflows/ci.yml` içine bağlama.
+  - [x] Tüm testleri çalıştırıp doğrulama ve ayrıntılı Türkçe test & bulgu raporu sunma.
+
 - [x] **4. Düzenli Git Branch & CI/CD Süreci Kurulumu (Vampir + Global Kural):**
   - `C:\Users\boran\.gemini\config\GEMINI.md` içine tüm projeler için geçerli Git branching + Pull Request + CI/CD kuralı eklendi.
   - Vampir reposuna `.github/workflows/ci.yml` eklendi (sözdizimi kontrolü + `npm test`).

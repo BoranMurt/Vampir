@@ -1057,7 +1057,7 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
   function update(s, changed) {
     const wasHost = state?.me?.isHost;
     state = s;
-    roles = s.roleDefs;
+    if (s.roleDefs) roles = s.roleDefs;
     if (changed) {
       close();
       selected = null;

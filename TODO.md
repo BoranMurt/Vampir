@@ -4,6 +4,11 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **7. `roleDefs` & `nightPhases` Payload Küçültmesi (`lib/gameEngine.js`, `server.js`, `public/app.js`, `public/ui.js`):**
+  - [x] `getStateFor()` içinden her yayında tekrar gönderilen statik `roleDefs` ve `nightPhases` alanları kaldırıldı.
+  - [x] `roleDefs` ve `nightPhases` bilgisi yalnızca `joined` mesajında bir kez gönderiliyor; `public/app.js` ve `public/ui.js` önbellekten kullanıyor.
+  - [x] `test/load-16-players.test.js` ile doğrulandı: tekil `state` **`13.67 KB → 8.38 KB` (-%38.7)**, toplam trafik **`54.08 MB → 33.64 MB` (-%37.8)**, zirve heap **`30.73 MB → 20.41 MB`**.
+
 - [x] **6. Onaylı Düzeltmeler — Bot-Only Çökme/Flaş Koruması, Hırsız 2-Pass & `CARD_SWAP_MS` Senkron (`lib/gameEngine.js`, `public/app.js`, `test/`):**
   - [x] **ÖNCELİK 1 (Çökme/Kart Flaş Koruması):** Hayatta sadece botlar kaldığında `_checkAllNightActionsSubmitted()` / `_checkAllVotesSubmitted()` fazı senkron özyineleme yerine `setTimeout` (`revealDurationMs` kadar) ile ilerletsin; 4 ms'de 26 faz geçişi ve olası `Maximum call stack size exceeded` riski tamamen kapatılsın.
   - [x] **ÖNCELİK 2 (Hırsız Sıra Bağımsızlığı):** Phase 3'te önce tüm normal saldırılar (`Vampir`, `Seri Katil`, `Kötü_*`, `Bombacı`, `singleBadKill`), ardından `thiefIntents` çözülerek Büyü kalkanı + Hırsız + Vampir katılım sırası bağımsızlığı giderilsin.

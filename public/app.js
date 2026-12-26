@@ -30,6 +30,7 @@
   let reconnectTimer = null;
   let session = { roomCode: null, playerId: null, token: null };
   let gameState = null;
+  let serverRoleDefs = null;
   let clockOffsetMs = 0;
   let cinematicTimeout = null;
   const $ = (id) => document.getElementById(id);
@@ -52,7 +53,7 @@
     if (roleTeam && ['good', 'bad', 'neutral'].includes(roleTeam)) return roleTeam;
     if (!roleName) return null;
     const clean = String(roleName).replace(/\s*💥\s*/g, '').trim().toLowerCase();
-    const defs = Object.values(gameState?.roleDefs || FALLBACK_ROLES);
+    const defs = Object.values(serverRoleDefs || gameState?.roleDefs || FALLBACK_ROLES);
     const match = defs.find((r) => r.name.toLowerCase() === clean);
     return match?.team || null;
   }
@@ -750,6 +751,7 @@
       session.roomCode = msg.roomCode;
       session.playerId = msg.playerId;
       session.token = msg.token;
+      if (msg.roleDefs) serverRoleDefs = msg.roleDefs;
       saveSession();
       const url = new URL(location.href);
       url.searchParams.set('room', msg.roomCode);

@@ -79,7 +79,7 @@
     night: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><path d="M10 82 Q50 64 90 82" stroke="rgba(255,255,255,0.22)" stroke-width="2.2" fill="none"/><g class="celestial-rise"><path d="M58 18c-14 1.5-25 13-25 27 0 14 11 26 25 26 6.5 0 12.5-2.2 17-6-13 2.5-24-7-24-20 0-13 10-23 23-23-4.5-3-10-4.5-16-4Z" fill="#ef4444"/><circle cx="24" cy="28" r="2.2" fill="#fde68a"/><circle cx="78" cy="34" r="2.4" fill="#fde68a"/><circle cx="34" cy="48" r="1.6" fill="#e2e8f0"/></g></svg>`,
     day: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><path d="M10 82 Q50 64 90 82" stroke="rgba(253,230,138,0.4)" stroke-width="2.2" fill="none"/><g class="celestial-rise"><circle cx="50" cy="54" r="20" fill="#f59e0b"/><path d="M50 18v10M22 33l7 7M78 33l-7 7M12 56h10M78 56h10" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></g></svg>`,
     lynch: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><path d="M22 86V16h48" stroke="#fca5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="lynch-swing"><line x1="64" y1="16" x2="64" y2="44" stroke="#fca5a5" stroke-width="3"/><circle cx="64" cy="56" r="11" stroke="#ef4444" stroke-width="3.2"/></g></svg>`,
-    skull: `<svg class="skull-pulse" viewBox="0 0 100 100" width="92" height="92" fill="none"><path d="M50 14c-19 0-33 13-33 30 0 11 6 20 14 25v11c0 3 2 5 5 5h28c3 0 5-2 5-5V69c8-5 14-14 14-25 0-17-14-30-33-30Z" fill="#f1f5f9" stroke="#ef4444" stroke-width="2.5"/><circle cx="38" cy="46" r="7.5" fill="#090a10"/><circle cx="62" cy="46" r="7.5" fill="#090a10"/><path d="M46 60l4-6 4 6h-8Z" fill="#090a10"/><path d="M39 74v10M50 74v10M61 74v10" stroke="#090a10" stroke-width="3" stroke-linecap="round"/></svg>`,
+    skull: '<img src="/assets/vanitas.svg?v=1" alt="" width="130" height="130">',
     ended: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 14c0 0-24 27-24 44a24 24 0 0 0 48 0C74 41 50 14 50 14Z" fill="#dc2645" stroke="#fda4af" stroke-width="2.5"/></g></svg>`,
     ended_bad: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 14c0 0-24 27-24 44a24 24 0 0 0 48 0C74 41 50 14 50 14Z" fill="#dc2645" stroke="#fda4af" stroke-width="2.5"/></g></svg>`,
     ended_good: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 12l28 11v21c0 20-12 34-28 42-16-8-28-22-28-42V23l28-11Z" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="3.2"/><path d="M36 50l10 10 19-20" stroke="#fde68a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
@@ -87,27 +87,6 @@
     bomb_blast: `<svg class="bomb-blast-svg" viewBox="0 0 100 100" width="98" height="98" fill="none"><circle cx="50" cy="52" r="42" fill="rgba(249,115,22,0.28)"/><path d="M50 6l9 22 24-11-10 23 23 11-24 8 10 24-24-11-8 22-9-22-24 11 10-24-23-8 23-11-10-23 24 11Z" fill="#f97316" stroke="#fde047" stroke-width="2.2" stroke-linejoin="round"/><circle cx="50" cy="52" r="18" fill="#fef08a"/><circle cx="50" cy="52" r="9" fill="#ffffff"/></svg>`,
     no_lynch: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><line x1="50" y1="18" x2="50" y2="78" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/><line x1="30" y1="78" x2="70" y2="78" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="30" x2="80" y2="30" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/><path d="M20 30l-9 22h18l-9-22Z" stroke="#fde68a" stroke-width="2.4" fill="rgba(253,230,138,0.16)"/><path d="M80 30l-9 22h18l-9-22Z" stroke="#fde68a" stroke-width="2.4" fill="rgba(253,230,138,0.16)"/></g></svg>`
   };
-
-  const BLOOD_DRIP_SVG = `
-    <svg class="blood-drip-svg" viewBox="0 0 400 220" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="bloodGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#7f1d1d" stop-opacity="0.96"/>
-          <stop offset="65%" stop-color="#dc2626" stop-opacity="0.88"/>
-          <stop offset="100%" stop-color="#991b1b" stop-opacity="0.8"/>
-        </linearGradient>
-      </defs>
-      <path d="M0,0 L400,0 L400,45 Q388,45 388,92 Q388,108 378,108 Q368,108 368,62 Q355,48 342,60 Q338,145 326,145 Q314,145 314,72 Q298,42 280,55 Q272,188 260,188 Q248,188 248,66 Q230,44 214,58 Q206,122 195,122 Q184,122 184,56 Q165,40 150,58 Q144,174 132,174 Q120,174 120,66 Q104,48 90,62 Q82,132 71,132 Q60,132 60,55 Q42,40 28,58 Q22,110 12,110 Q0,110 0,48 Z" fill="url(#bloodGrad)"/>
-    </svg>`;
-
-  const HEAL_PARTICLES_HTML = `
-    <div class="heal-particles">
-      <span class="heal-plus" style="left:14%;animation-delay:0s">+</span>
-      <span class="heal-plus" style="left:32%;animation-delay:0.45s">+</span>
-      <span class="heal-plus" style="left:54%;animation-delay:0.2s">+</span>
-      <span class="heal-plus" style="left:72%;animation-delay:0.7s">+</span>
-      <span class="heal-plus" style="left:86%;animation-delay:0.35s">+</span>
-    </div>`;
 
   let cinematicQueue = [];
   let stageRunId = 0;
@@ -251,12 +230,9 @@
 
     const isExplosion = item.mode === 'bomb_explosion';
     const shouldShake =
-      item.mode === 'died_murder' ||
       item.mode === 'died_bomb' ||
       item.mode === 'blocked_police' ||
-      item.mode === 'lynch' ||
-      item.mode === 'morning_bam' ||
-      item.mode === 'attack_strike';
+      item.mode === 'lynch';
     $('app').inert = true;
     stage.className = `event-stage mode-${item.mode}${isExplosion ? ' shake-explosion' : shouldShake ? ' shake-impact' : ''}`;
     if (!ui.reduced() && isExplosion && navigator.vibrate) {
@@ -339,10 +315,8 @@
       doctor_heal: 'saved_doctor',
       doctor_tea: 'day',
       morning_safe: 'day',
-      morning_bam: 'died_murder',
       bomb_explosion: 'died_bomb',
       suspense: 'night',
-      attack_strike: 'died_murder',
       thief_fail: 'protected_shield',
       wizard_cast: 'protected_shield',
       survivor_shield: 'protected_shield',
@@ -351,10 +325,10 @@
       spy_announce: 'protected_shield',
       role_reveal: 'day',
       mayor_intro: 'day',
-      mayor_elected: 'saved_doctor'
+      mayor_elected: 'victory'
     };
     fxLayer.innerHTML = '';
-    if (fxEngine && !ui.reduced()) fxEngine.start(fxModeMap[item.mode] || item.mode);
+    if (fxEngine && !ui.reduced()) fxEngine.start(item.winTeam ? 'victory' : fxModeMap[item.mode] || item.mode, visualEl);
     if (sfx) sfx.playMode(item.mode, item);
 
     // Center visual: custom ComfyUI scene, role portrait, or custom SVG

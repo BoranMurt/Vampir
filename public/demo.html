@@ -368,7 +368,7 @@
   </main>
 
   <script src="/sfx.js?v=16"></script>
-  <script src="/fx.js?v=4"></script>
+  <script src="/fx.js?v=5"></script>
   <script>
     (() => {
       'use strict';
@@ -387,7 +387,7 @@
         night: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><path d="M10 82 Q50 64 90 82" stroke="rgba(255,255,255,0.22)" stroke-width="2.2" fill="none"/><g class="celestial-rise"><path d="M58 18c-14 1.5-25 13-25 27 0 14 11 26 25 26 6.5 0 12.5-2.2 17-6-13 2.5-24-7-24-20 0-13 10-23 23-23-4.5-3-10-4.5-16-4Z" fill="#ef4444"/><circle cx="24" cy="28" r="2.2" fill="#fde68a"/><circle cx="78" cy="34" r="2.4" fill="#fde68a"/><circle cx="34" cy="48" r="1.6" fill="#e2e8f0"/></g></svg>`,
         day: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><path d="M10 82 Q50 64 90 82" stroke="rgba(253,230,138,0.4)" stroke-width="2.2" fill="none"/><g class="celestial-rise"><circle cx="50" cy="54" r="20" fill="#f59e0b"/><path d="M50 18v10M22 33l7 7M78 33l-7 7M12 56h10M78 56h10" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/></g></svg>`,
         lynch: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><path d="M22 86V16h48" stroke="#fca5a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="lynch-swing"><line x1="64" y1="16" x2="64" y2="44" stroke="#fca5a5" stroke-width="3"/><circle cx="64" cy="56" r="11" stroke="#ef4444" stroke-width="3.2"/></g></svg>`,
-        skull: `<svg class="skull-pulse" viewBox="0 0 100 100" width="92" height="92" fill="none"><path d="M50 14c-19 0-33 13-33 30 0 11 6 20 14 25v11c0 3 2 5 5 5h28c3 0 5-2 5-5V69c8-5 14-14 14-25 0-17-14-30-33-30Z" fill="#f1f5f9" stroke="#ef4444" stroke-width="2.5"/><circle cx="38" cy="46" r="7.5" fill="#090a10"/><circle cx="62" cy="46" r="7.5" fill="#090a10"/><path d="M46 60l4-6 4 6h-8Z" fill="#090a10"/><path d="M39 74v10M50 74v10M61 74v10" stroke="#090a10" stroke-width="3" stroke-linecap="round"/></svg>`,
+        skull: '<img src="/assets/vanitas.svg?v=1" alt="" width="130" height="130">',
         ended_bad: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 14c0 0-24 27-24 44a24 24 0 0 0 48 0C74 41 50 14 50 14Z" fill="#dc2645" stroke="#fda4af" stroke-width="2.5"/></g></svg>`,
         ended_good: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M50 12l28 11v21c0 20-12 34-28 42-16-8-28-22-28-42V23l28-11Z" fill="rgba(16,185,129,0.28)" stroke="#34d399" stroke-width="3.2"/><path d="M36 50l10 10 19-20" stroke="#fde68a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`,
         ended_neutral: `<svg viewBox="0 0 100 100" width="94" height="94" fill="none"><g class="celestial-rise"><path d="M18 70l8-34 24 18 24-18 8 34H18Z" fill="rgba(245,158,11,0.34)" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="30" r="4.5" fill="#fde68a"/><circle cx="50" cy="22" r="5.5" fill="#fbbf24"/><circle cx="74" cy="30" r="4.5" fill="#fde68a"/><rect x="20" y="74" width="60" height="7" rx="3.5" fill="#f59e0b"/></g></svg>`,
@@ -653,12 +653,12 @@
 
         const fxModeMap = {
           police_arrest: 'blocked_police', police_quiet: 'night', doctor_heal: 'saved_doctor',
-          doctor_tea: 'day', morning_safe: 'day', morning_bam: 'died_murder',
-          suspense: 'night', bomb_explosion: 'died_bomb', attack_strike: 'died_murder', thief_fail: 'protected_shield',
+          doctor_tea: 'day', morning_safe: 'day',
+          suspense: 'night', bomb_explosion: 'died_bomb', thief_fail: 'protected_shield',
           wizard_cast: 'protected_shield', survivor_shield: 'protected_shield', intel_negative: 'day',
-          spy_announce: 'protected_shield', role_reveal: 'day', mayor_intro: 'day', mayor_elected: 'saved_doctor'
+          spy_announce: 'protected_shield', role_reveal: 'day', mayor_intro: 'day', mayor_elected: 'victory'
         };
-        if (fxEngine) fxEngine.start(fxModeMap[item.mode] || item.mode);
+        if (fxEngine && !matchMedia('(prefers-reduced-motion: reduce)').matches) fxEngine.start(item.winTeam ? 'victory' : fxModeMap[item.mode] || item.mode, visualEl);
         if (sfx) sfx.playMode(item.mode, item);
 
         visualEl.innerHTML = '';

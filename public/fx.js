@@ -1,9 +1,19 @@
 (() => {
   'use strict';
 
-  // Zero-dependency 60fps Canvas 2D Motion & VFX Engine for Vampir
-  // Renders choreographed intros (blade slashes, X cuts, explosions, embers, blood drips,
-  // arcane shield clash, police bars slam, flying bats, sunrise rays, lynch stamp dust).
+  // Light, metal and accent colours for the moving seal around the scene art.
+  const SEALS = {
+    attack_strike: ['#cc173f', '#f8b076', '#ff4b46'],
+    died_murder: ['#a21230', '#db9b6c', '#ef5656'],
+    morning_bam: ['#986441', '#f1d09d', '#e5bc85'],
+    protected_shield: ['#62558c', '#ffe0aa', '#c5b7fa'],
+    blocked_police: ['#3b5979', '#d6c3aa', '#91acc7'],
+    saved_doctor: ['#246252', '#f8de9e', '#9ae1c3'],
+    victory: ['#ac6834', '#ffda97', '#ffeabe']
+  };
+  const TAU = Math.PI * 2;
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const easeOut = n => 1 - (1 - clamp(n)) ** 3;
 
   class VampirFX {
     constructor(canvas) {
@@ -13,7 +23,7 @@
       this.mode = null;
       this.startTime = 0;
       this.particles = [];
-      this.drips = [];
+      this.visual = null;
       this.bats = [];
       this.width = 0;
       this.height = 0;
@@ -38,15 +48,16 @@
       }
       this.mode = null;
       this.particles = [];
-      this.drips = [];
+      this.visual = null;
       this.bats = [];
       if (this.ctx) this.ctx.clearRect(0, 0, this.width, this.height);
     }
 
-    start(mode) {
+    start(mode, visual) {
       this.stop();
       this._resize();
       this.mode = mode;
+      this.visual = visual;
       this.startTime = performance.now();
       this._seed(mode);
       this.rafId = requestAnimationFrame(this._tick);
@@ -58,33 +69,12 @@
       const cx = w / 2;
       const cy = h / 2;
 
-      if (mode === 'died_murder') {
-        // Blood droplets & sparks exploding from X slash
-        for (let i = 0; i < 65; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = 2.5 + Math.random() * 8.5;
+      if (SEALS[mode]) {
+        for (let i = 0; i < 60; i++) {
           this.particles.push({
-            x: cx + (Math.random() - 0.5) * 90,
-            y: cy + (Math.random() - 0.5) * 90,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 1.5,
-            r: 2 + Math.random() * 5,
-            alpha: 0.95,
-            delay: i < 32 ? 120 : 340,
-            color: Math.random() > 0.25 ? '#dc2626' : '#fca5a5',
-            gravity: 0.22
-          });
-        }
-        // Top viscous blood drips
-        const count = Math.max(12, Math.floor(w / 28));
-        for (let i = 0; i < count; i++) {
-          this.drips.push({
-            x: (i + 0.5) * (w / count) + (Math.random() - 0.5) * 14,
-            w: 6 + Math.random() * 14,
-            len: 0,
-            maxLen: 70 + Math.random() * (h * 0.34),
-            speed: 0.7 + Math.random() * 1.9,
-            delay: 280 + Math.random() * 500
+            angle: Math.random() * TAU, length: 0.55 + Math.random() * 1.35,
+            speed: 0.65 + Math.random() * 0.55, phase: Math.random(),
+            size: 0.7 + Math.random() * 2.2
           });
         }
       } else if (mode === 'died_bomb') {
@@ -106,53 +96,6 @@
               : ['#fef08a', '#fb923c', '#f97316', '#ef4444'][Math.floor(Math.random() * 4)],
             gravity: isSmoke ? -0.03 : 0.09,
             delay: 220
-          });
-        }
-      } else if (mode === 'saved_doctor') {
-        // Rising luminous emerald/gold healing motes & '+' crosses
-        for (let i = 0; i < 52; i++) {
-          this.particles.push({
-            x: Math.random() * w,
-            y: h + Math.random() * 160,
-            vx: (Math.random() - 0.5) * 0.8,
-            vy: -(1.4 + Math.random() * 2.6),
-            size: 10 + Math.random() * 14,
-            isCross: i % 3 === 0,
-            alpha: 0.4 + Math.random() * 0.6,
-            wobble: Math.random() * Math.PI * 2,
-            color: i % 4 === 0 ? '#fde68a' : '#34d399'
-          });
-        }
-      } else if (mode === 'protected_shield') {
-        // Deflected crimson sparks bursting off the arcane dome
-        for (let i = 0; i < 75; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = 3 + Math.random() * 7;
-          this.particles.push({
-            x: cx,
-            y: cy,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
-            r: 2 + Math.random() * 4,
-            alpha: 1,
-            delay: 320,
-            color: i % 2 === 0 ? '#a78bfa' : '#fde68a',
-            gravity: 0.06
-          });
-        }
-      } else if (mode === 'blocked_police') {
-        // Impact dust when iron bars slam
-        for (let i = 0; i < 40; i++) {
-          this.particles.push({
-            x: Math.random() * w,
-            y: h * 0.88,
-            vx: (Math.random() - 0.5) * 3,
-            vy: -(1 + Math.random() * 3.5),
-            r: 4 + Math.random() * 10,
-            alpha: 0.5,
-            delay: 280,
-            color: '#93c5fd',
-            gravity: 0.04
           });
         }
       } else if (mode === 'night') {
@@ -209,35 +152,125 @@
       }
     }
 
-    _drawSlash(ctx, x1, y1, x2, y2, progress, color, glow) {
-      if (progress <= 0) return;
-      const p = Math.min(1, progress);
-      const ex = x1 + (x2 - x1) * p;
-      const ey = y1 + (y2 - y1) * p;
-      const fade = progress > 1 ? Math.max(0, 1 - (progress - 1) * 0.9) : 1;
-      if (fade <= 0.01) return;
+    // Each scene uses its own clock, so 60 Hz and 120 Hz phones see the same motion.
+    _drawSeal(ctx, elapsed) {
+      const [glow, metal, accent] = SEALS[this.mode];
+      const attack = this.mode === 'attack_strike';
+      const broken = this.mode === 'died_murder';
+      const dawn = this.mode === 'morning_bam';
+      const gate = this.mode === 'blocked_police';
+      const shield = this.mode === 'protected_shield';
+      const t = elapsed / 1000;
+      const art = this.visual?.getBoundingClientRect();
+      const x = art?.width ? art.left + art.width / 2 : this.width / 2;
+      const y = art?.width ? art.top + art.height / 2 : this.height / 2;
+      const r = (art?.width || Math.min(this.width * 0.48, 220)) / 2 + 12;
+      const strike = Math.exp(-(((t - 0.48) / 0.19) ** 2));
+      const breakUp = broken ? easeOut((t - 0.48) / 1.25) : 0;
+      const intensity = easeOut(t / 0.54) * (0.55 + 0.07 * Math.sin(t * 2.8) + (attack || broken ? 0.37 * strike : 0));
 
       ctx.save();
-      ctx.globalAlpha = fade;
-      ctx.lineCap = 'round';
-      ctx.shadowColor = glow;
-      ctx.shadowBlur = 24;
+      ctx.translate(x, y);
+      const aura = ctx.createRadialGradient(0, 0, r * 0.78, 0, 0, r * 2.25);
+      aura.addColorStop(0, glow);
+      aura.addColorStop(0.4, glow + '66');
+      aura.addColorStop(1, glow + '00');
+      ctx.globalAlpha = intensity;
+      ctx.fillStyle = aura;
+      ctx.fillRect(-r * 2.3, -r * 2.3, r * 4.6, r * 4.6);
 
-      // Outer crimson glow stroke
-      ctx.strokeStyle = glow;
-      ctx.lineWidth = 14 * (1 - p * 0.25);
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(ex, ey);
-      ctx.stroke();
+      // Pointed arches, each on its own pivot so the seal can fracture.
+      const reach = attack ? 0.94 * (1 - easeOut(t / 0.54)) : 0;
+      const orbit = r * (1 + reach) + 8;
+      ctx.save();
+      ctx.rotate((dawn ? -0.022 : 0.055) * t);
+      for (let i = 0; i < 24; i++) {
+        ctx.rotate(TAU / 24);
+        ctx.save();
+        const shard = this.particles[i];
+        ctx.translate(0, -orbit - breakUp * r * shard.length * 0.48);
+        ctx.rotate(breakUp * (shard.phase - 0.5) * 4);
+        const span = orbit * 0.125;
+        const tip = i % 3 === 0 ? 18 : 9;
+        ctx.globalAlpha = intensity * (1 - breakUp * 0.91);
+        ctx.strokeStyle = metal;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-span, 1);
+        ctx.quadraticCurveTo(-3, -1, 0, -tip);
+        ctx.quadraticCurveTo(3, -1, span, 1);
+        ctx.stroke();
+        ctx.fillStyle = i % 3 === 0 ? metal : accent;
+        ctx.beginPath();
+        ctx.moveTo(0, -7);
+        ctx.lineTo(2.2, -2);
+        ctx.lineTo(0, 3);
+        ctx.lineTo(-2.2, -2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
 
-      // Razor bright core
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(ex, ey);
-      ctx.stroke();
+      // Two crescents converge to attack. Wards ripple outwards, iron gates close in pairs.
+      const sweep = easeOut(t / (dawn ? 1.9 : 0.66));
+      ctx.save();
+      ctx.rotate(gate ? 0 : (attack ? -1.6 * sweep - 0.28 * t : 0.12 * t));
+      ctx.shadowColor = accent;
+      ctx.shadowBlur = 9;
+      ctx.strokeStyle = metal;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        if (side < 0) ctx.rotate(Math.PI);
+        if (gate) ctx.translate((1 - sweep) * this.width * 0.45, 0);
+        ctx.globalAlpha = intensity * (1 - breakUp);
+        ctx.lineWidth = attack ? 2 : 1.2;
+        const angle = (attack ? 1.13 : 1.54) * sweep;
+        ctx.beginPath();
+        ctx.arc(0, 0, orbit + 1, -angle, angle);
+        ctx.stroke();
+        if (attack || gate) {
+          ctx.fillStyle = accent;
+          ctx.beginPath();
+          ctx.arc(0, 0, orbit + 5, -angle, angle);
+          ctx.arc(0, 0, orbit + 10, angle, -angle, true);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+
+      if (shield || attack || broken) {
+        const wave = easeOut((t - 0.43) / 1.4);
+        ctx.globalAlpha = 0.65 * (1 - wave) * sweep;
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = shield ? 2 : 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + r * wave * 0.88, 0, TAU);
+        ctx.stroke();
+      }
+
+      // Bright facets turn into ash on death, drift down at dawn or rise during healing.
+      this.particles.forEach((p, i) => {
+        const burst = broken && i < 38;
+        const age = burst ? clamp((t - 0.48 - p.phase * 0.17) * p.speed / 1.7)
+          : (p.phase + t * p.speed * (attack ? 0.48 : 0.22)) % 1;
+        const dist = r * (1.02 + p.length * (attack ? 1 - age : burst ? easeOut(age) : age));
+        const angle = p.angle + (attack ? age ** 2 * 1.5 : 0.14 * t);
+        const dy = burst ? age ** 2 * 115 : (dawn ? 1 : -1) * age * 42;
+        const size = p.size * (burst ? 1.7 : 1);
+        ctx.save();
+        ctx.translate(Math.cos(angle) * dist, Math.sin(angle) * dist + dy);
+        ctx.rotate(burst ? p.angle + age * 6 : attack ? angle : 0);
+        ctx.globalAlpha = Math.sin(age * Math.PI) * Math.min(1, t * 5) * (burst ? 1 : 0.77);
+        ctx.fillStyle = i % 3 ? accent : metal;
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 1.8);
+        ctx.lineTo(size * 0.6, 0);
+        ctx.lineTo(0, size * 1.8);
+        ctx.lineTo(-size * 0.6, 0);
+        ctx.fill();
+        ctx.restore();
+      });
       ctx.restore();
     }
 
@@ -269,54 +302,8 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      if (this.mode === 'died_murder') {
-        // 1) First diagonal slash (0ms - 280ms)
-        const s1 = elapsed / 240;
-        this._drawSlash(ctx, cx - 150, cy - 150, cx + 150, cy + 150, s1, '#fff5f5', '#ef4444');
-        // 2) Second crossing slash forming dramatic X (260ms - 520ms)
-        if (elapsed > 250) {
-          const s2 = (elapsed - 250) / 240;
-          this._drawSlash(ctx, cx + 150, cy - 150, cx - 150, cy + 150, s2, '#fff5f5', '#dc2626');
-        }
-        // Flash on impact
-        if (elapsed > 140 && elapsed < 260) {
-          ctx.fillStyle = `rgba(220, 38, 38, ${(1 - (elapsed - 140) / 120) * 0.35})`;
-          ctx.fillRect(0, 0, w, h);
-        }
-        if (elapsed > 360 && elapsed < 500) {
-          ctx.fillStyle = `rgba(239, 68, 68, ${(1 - (elapsed - 360) / 140) * 0.42})`;
-          ctx.fillRect(0, 0, w, h);
-        }
-        // Dripping blood streaks from top
-        ctx.save();
-        for (const d of this.drips) {
-          if (elapsed < d.delay) continue;
-          d.len = Math.min(d.maxLen, d.len + d.speed);
-          const grad = ctx.createLinearGradient(d.x, 0, d.x, d.len + 12);
-          grad.addColorStop(0, 'rgba(127, 29, 29, 0.92)');
-          grad.addColorStop(0.75, 'rgba(220, 38, 38, 0.85)');
-          grad.addColorStop(1, 'rgba(153, 27, 27, 0.92)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.roundRect(d.x - d.w / 2, -6, d.w, d.len, d.w / 2);
-          ctx.fill();
-        }
-        ctx.restore();
-        // Flying blood splatter particles
-        for (const p of this.particles) {
-          if (elapsed < p.delay || p.alpha <= 0.02) continue;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += p.gravity;
-          p.vx *= 0.985;
-          p.alpha *= 0.982;
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
+      if (SEALS[this.mode]) {
+        this._drawSeal(ctx, elapsed);
       } else if (this.mode === 'died_bomb') {
         // Lit fuse spark before detonation (0-240ms), then shockwave + explosion
         if (elapsed < 240) {
@@ -367,106 +354,6 @@
           }
           ctx.globalAlpha = 1;
         }
-      } else if (this.mode === 'saved_doctor') {
-        // Rotating emerald light rays + rising glowing + particles
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(elapsed * 0.00045);
-        for (let i = 0; i < 8; i++) {
-          ctx.rotate(Math.PI / 4);
-          const g = ctx.createLinearGradient(0, 0, 0, -Math.max(w, h) * 0.6);
-          g.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
-          g.addColorStop(1, 'rgba(16, 185, 129, 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.moveTo(-18, 0);
-          ctx.lineTo(18, 0);
-          ctx.lineTo(54, -Math.max(w, h) * 0.55);
-          ctx.lineTo(-54, -Math.max(w, h) * 0.55);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
-
-        for (const p of this.particles) {
-          p.y += p.vy;
-          p.x += Math.sin(elapsed * 0.003 + p.wobble) * 0.6 + p.vx;
-          if (p.y < -40) p.y = h + 30;
-          ctx.save();
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = p.color;
-          ctx.shadowColor = p.color;
-          ctx.shadowBlur = 12;
-          if (p.isCross) {
-            ctx.font = `800 ${Math.round(p.size)}px system-ui, sans-serif`;
-            ctx.fillText('+', p.x, p.y);
-          } else {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * 0.24, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-      } else if (this.mode === 'protected_shield') {
-        // Incoming crimson strike deflected at 320ms by glowing violet hex shield!
-        if (elapsed < 460) {
-          this._drawSlash(ctx, cx - 180, cy - 160, cx - 15, cy - 10, elapsed / 300, '#fff', '#ef4444');
-        }
-        const domeP = Math.min(1, elapsed / 450);
-        const pulse = 1 + Math.sin(elapsed * 0.008) * 0.04;
-        ctx.save();
-        ctx.strokeStyle = 'rgba(167, 139, 250, 0.85)';
-        ctx.shadowColor = '#8b5cf6';
-        ctx.shadowBlur = 28;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 130 * domeP * pulse, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-
-        for (const p of this.particles) {
-          if (elapsed < p.delay || p.alpha <= 0.02) continue;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += p.gravity;
-          p.alpha *= 0.968;
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      } else if (this.mode === 'blocked_police') {
-        // Sweeping Red & Blue police siren beams + heavy iron bars slamming down!
-        const sweep = Math.sin(elapsed * 0.007);
-        const g1 = ctx.createRadialGradient(w * (0.2 + sweep * 0.15), 0, 20, w * 0.25, h * 0.4, w * 0.7);
-        g1.addColorStop(0, 'rgba(37, 99, 235, 0.45)');
-        g1.addColorStop(1, 'rgba(37, 99, 235, 0)');
-        ctx.fillStyle = g1;
-        ctx.fillRect(0, 0, w, h);
-
-        const g2 = ctx.createRadialGradient(w * (0.8 - sweep * 0.15), 0, 20, w * 0.75, h * 0.4, w * 0.7);
-        g2.addColorStop(0, 'rgba(239, 68, 68, 0.4)');
-        g2.addColorStop(1, 'rgba(239, 68, 68, 0)');
-        ctx.fillStyle = g2;
-        ctx.fillRect(0, 0, w, h);
-
-        // Slamming steel bars (drop from top 0-300ms)
-        const drop = Math.min(1, Math.pow(elapsed / 290, 2));
-        const barCount = Math.max(5, Math.floor(w / 72));
-        const barH = h * drop;
-        ctx.save();
-        for (let i = 1; i < barCount; i++) {
-          const bx = (i * w) / barCount;
-          const bg = ctx.createLinearGradient(bx - 6, 0, bx + 6, 0);
-          bg.addColorStop(0, 'rgba(30, 41, 59, 0.78)');
-          bg.addColorStop(0.5, 'rgba(148, 163, 184, 0.55)');
-          bg.addColorStop(1, 'rgba(15, 23, 42, 0.82)');
-          ctx.fillStyle = bg;
-          ctx.fillRect(bx - 5, 0, 10, barH);
-        }
-        ctx.restore();
       } else if (this.mode === 'night') {
         // Twinkling stars + flying vampire bats across the night sky
         for (const s of this.particles) {

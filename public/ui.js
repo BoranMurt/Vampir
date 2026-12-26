@@ -263,17 +263,9 @@ ${section('Oyuncular', row(`<strong>${n} / 16</strong>`, host && n < 16 ? B('bot
           const mine = p.id === me.id,
             offline = !p.isBot && !p.connected,
             manage = host && !mine;
-          let label = offline
-            ? 'Çevrimdışı'
-            : p.isHost
-              ? 'Kurucu'
-              : p.isBot
-                ? 'Bot'
-                : p.ready
-                  ? 'Hazır'
-                  : 'Bekliyor';
+          let label = offline ? 'Çevrimdışı' : p.isHost ? 'Kurucu' : p.ready ? 'Hazır' : 'Bekliyor';
           return `<button class="person" data-a="${mine ? 'avatar' : 'manage:' + p.id}" ${!mine && !host ? 'disabled' : ''} title="${esc(p.name)}">${face(p, n > 10 ? 32 : 42)}
-<span>${esc(p.name)}${mine ? ' · Sen' : ''}<small class="${offline ? 'bad' : p.isHost ? 'gold' : p.ready ? 'good' : ''}">${p.isHost ? I('crown', 13) : p.ready && !offline ? I('check', 13) : ''}${label}</small></span>${manage ? '<i class="dots">⋮</i>' : ''}</button>`;
+<span>${esc(p.name)}${mine ? ' · Sen' : ''}${p.isBot ? '' : `<small class="${offline ? 'bad' : p.isHost ? 'gold' : p.ready ? 'good' : ''}">${p.isHost ? I('crown', 13) : p.ready && !offline ? I('check', 13) : ''}${label}</small>`}</span>${manage ? '<i class="dots">⋮</i>' : ''}</button>`;
         })
         .join('')}</div>
 <div class="box">${list(host ? 'config' : 'overview', 'settings', host ? 'Oyun ayarları' : 'Oda kuralları', teams.map((t) => total(t) + ' ' + team[t].toLocaleLowerCase('tr')).join(' · '))}${host ? '' : list('how', 'circle-help', 'İlk kez mi oynuyorsun?', 'Dört adımda oyunu öğren')}</div>
@@ -495,7 +487,6 @@ ${!host ? '<p class="hint">Kurucunun oyunu başlatması bekleniyor.</p>' : ''}`,
     const tags = [];
     if (mine) tags.push('Sen');
     if (p.isMayor) tags.push(I('crown', 13) + ' Muhtar');
-    if (p.isBot) tags.push('Bot');
     if (!p.alive) {
       const bombed =
         lastMorningSummary?.round === state.round &&
@@ -582,11 +573,10 @@ ${face(p, players.length > 10 ? 32 : 42)}<span>${esc(p.name)}<small class="${p.i
     const header = `<header>${icon('settings', 'settings', 'Ayarlar')}<b id="phase-title">${mayor ? 'Muhtar seçimi' : round + (night ? '. Gece' : '. Gün · Konsey')}</b><strong id="timer-text">--:--</strong></header><div class="track"><i id="timer-fill"></i></div>`;
     const veil = privateMode && night && !act.readOnly;
     const task = `<div class="task">${I(mayor ? 'crown' : night ? 'moon' : 'sun', 30)}${head(veil ? 'Gece hamlesi' : act.title, veil ? 'Rolün gizli. Ayrıntılar için Rolüm’e dokun.' : act.help)}</div>`;
-    const body =
-      act.solo && !veil
-        ? `<div class="solo">${act.type === 'shield' ? I('shield-check', 52) + '<h2>' + me.shieldsLeft + ' kalkan kaldı</h2>' : I('bomb', 44) + '<h2>' + act.bombs.map((p) => esc(p.name)).join(', ') + '</h2>'}${progress}</div>`
-        : section('Köy meydanı', progress) +
-          `<div id="village-grid" class="people ${players.length > 10 ? 'dense' : ''}">${players.map((p) => playerCard(p, act, locked)).join('')}</div>`;
+    const solo = act.solo && !veil;
+    const body = solo
+      ? `<div class="solo">${act.type === 'shield' ? I('shield-check', 52) + '<h2>' + me.shieldsLeft + ' kalkan kaldı</h2>' : I('bomb', 44) + '<h2>' + act.bombs.map((p) => esc(p.name)).join(', ') + '</h2>'}${progress}</div>`
+      : `<div id="village-grid" class="people ${players.length > 10 ? 'dense' : ''}">${players.map((p) => playerCard(p, act, locked)).join('')}</div>`;
     let summary = '';
     if (!mayor) {
       const d = state.lastDaySummary,
@@ -605,14 +595,16 @@ ${face(p, players.length > 10 ? 32 : 42)}<span>${esc(p.name)}<small class="${p.i
       if (result)
         summary = `<div class="summary-note">${result}${!night && me.lastPrivateResult && !privateMode ? '<small>' + esc(me.lastPrivateResult) + '</small>' : ''}</div>`;
     }
-    return frame(
-      task +
-        ((!veil && !locked && act.actions) || '') +
-        body +
-        (publicVotes() ? B('votes', 'Oy dökümü', 'vote', 'text') : '') +
-        summary,
-      buttons + nav,
-      header,
+    const votes = publicVotes() ? B('votes', 'Oy dökümü', 'vote', 'text') : '';
+    const heading = solo ? '' : section('Köy meydanı', row(votes, progress));
+    const info = summary
+      ? `<button class="round-note" data-a="summary">${summary}${I('chevron-right', 16)}</button>`
+      : '';
+    return (
+      header +
+      `<div class="board-head">${task}${(!veil && !locked && act.actions) || ''}${heading}</div>
+      <div class="scroll board-list" tabindex="0" role="region" aria-label="${solo ? 'Hamle' : 'Oyuncular'}">${body}</div>` +
+      foot(info + buttons + nav)
     );
   }
   function end() {
@@ -762,6 +754,9 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
   function open(key, v) {
     panel = key;
     switch (key) {
+      case 'summary':
+        sheet('Tur bilgisi', app.querySelector('.summary-note').innerHTML);
+        break;
       case 'chat':
       case 'journal':
       case 'log':
@@ -1122,6 +1117,13 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
             saved_doctor: 'heart',
             spy_announce: 'eye',
             died_murder: 'skull',
+            attack_strike: 'droplet',
+            doctor_heal: 'heart',
+            police_arrest: 'lock-keyhole',
+            blocked_police: 'lock-keyhole',
+            wizard_cast: 'shield',
+            protected_shield: 'shield',
+            survivor_shield: 'shield',
             died_bomb: 'bomb',
             bomb_explosion: 'bomb',
           }[item.mode] || 'sparkles';

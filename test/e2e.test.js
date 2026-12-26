@@ -17,6 +17,14 @@ function electMayor(room, targetId = null) {
 }
 
 async function testUnitEngine() {
+  const fullRoom = new VampirRoom('NAMES', () => {});
+  fullRoom.addPlayer({ name: 'MİNE' });
+  for (let i = 1; i < 16; i++) fullRoom.addBot();
+  const names = fullRoom.getPlayerList().map(p => p.name.toLocaleLowerCase('tr'));
+  assert.strictEqual(new Set(names).size, 16);
+  assert.ok(names.every(name => /^\p{L}+$/u.test(name) && !name.startsWith('bot')));
+  assert.throws(() => fullRoom.addBot(), /16/);
+
   // 1. Test Deli disguise + Avci + Doktor + Polis + Gozcu + Bombaci + Survivor + Hirsiz
   let broadcasts = 0;
   const room = new VampirRoom('TEST1', () => { broadcasts++; });

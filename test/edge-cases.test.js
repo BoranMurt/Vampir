@@ -220,11 +220,34 @@ function testThiefShieldOrderSensitivity() {
   console.log('  [CHECK] Thief+Vamp vs Shield (Vamp first): ', JSON.stringify(vampBeforeThief));
 
   if (JSON.stringify(thiefBeforeVamp) !== JSON.stringify(vampBeforeThief)) {
-    console.log('  [BUG CONFIRMED] Join-order dependency detected: Thief+Vampir vs Magic Shield produces different outcomes depending on player list order!');
-    return { orderBiasFound: true, thiefBeforeVamp, vampBeforeThief };
+    throw new Error('Join-order dependency detected: Thief+Vampir vs Magic Shield must be order-independent');
   }
+  assert.strictEqual(thiefBeforeVamp.targetAlive, false, 'Shield broken by Vampir must let Thief kill target');
+  assert.strictEqual(thiefBeforeVamp.thiefRoleAfter, 'gozcu', 'Thief must steal role when shield is broken');
+  assert.strictEqual(thiefBeforeVamp.thiefEvent, 'role_stolen');
   console.log('  [PASS] Thief+Vamp vs Shield is order-independent');
   return { orderBiasFound: false, thiefBeforeVamp, vampBeforeThief };
+}
+
+function testBotOnlyNoSynchronousCascade() {
+  let transitions = 0;
+  const room = new VampirRoom('BOTFIX', () => { transitions += 1; });
+  const h = room.addPlayer({ name: 'Boran' });
+  for (let i = 0; i < 12; i++) room.addBot();
+  room.startGame(h.id);
+  room.submitVote(h.id, h.id);
+  assert.strictEqual(room.phase, 'night');
+
+  // Human player dies during night -> only bots remain alive
+  transitions = 0;
+  h.alive = false;
+  room._checkAllNightActionsSubmitted();
+
+  assert.strictEqual(transitions, 0, 'Bot-only night must NOT synchronously cascade through multiple rounds');
+  assert.strictEqual(room.phase, 'night', 'Phase must wait for timer instead of jumping straight to ended');
+  assert(room.phaseTimer !== null, 'A scheduled timer must be active to advance the bot-only round');
+  room._clearTimer();
+  console.log('  [PASS] Bot-only round waits cleanly on timer (zero synchronous cascade / stack risk)');
 }
 
 function testPoliceAndSpyEdgeCases() {
@@ -486,4 +509,5 @@ testPoliceAndSpyEdgeCases();
 testWinConditionsEdgeCases();
 testPrivacyLeakAudit16Players();
 testHostTransferAndReconnectState();
+testBotOnlyNoSynchronousCascade();
 console.log('EDGE CASE SUITE FINISHED', orderCheck.orderBiasFound ? '(WITH 1 REAL ORDER-BIAS FINDING)' : '(CLEAN)');

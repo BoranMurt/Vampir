@@ -7,6 +7,7 @@ const { VampirRoom, ROLE_DEFS } = require('../lib/gameEngine');
 
 const ROOT = path.join(__dirname, '..');
 const CARD_SWAP_MS = 320;
+const STAGE_EXIT_MS = 400;
 
 // Mirrors public/app.js triggerPhaseCinematic queue timing calculation exactly
 // so we can verify every player archetype finishes cutscenes at the exact server phaseActiveAt.
@@ -70,7 +71,8 @@ function computeClientCinematicTotalMs(state, prevPhase) {
     cardCount: durations.length,
     durations,
     sumDurations,
-    withSwapOverheadMs: sumDurations + swapOverhead
+    withSwapOverheadMs: sumDurations + swapOverhead,
+    withSwapAndExitMs: sumDurations + swapOverhead + STAGE_EXIT_MS
   };
 }
 
@@ -93,9 +95,9 @@ function testCutsceneSyncAcrossCardBonusValues() {
       const st = room.getStateFor(p.id);
       const calc = computeClientCinematicTotalMs(st, 'lobby');
       assert.strictEqual(
-        calc.sumDurations,
+        calc.withSwapAndExitMs,
         st.revealDurationMs,
-        `[bonus=${bonusSec}] lobby->mayor sumDurations must equal server revealDurationMs`
+        `[bonus=${bonusSec}] lobby->mayor wall-clock must equal server revealDurationMs`
       );
     }
 
@@ -108,9 +110,9 @@ function testCutsceneSyncAcrossCardBonusValues() {
       const st = room.getStateFor(p.id);
       const calc = computeClientCinematicTotalMs(st, 'mayor');
       assert.strictEqual(
-        calc.sumDurations,
+        calc.withSwapAndExitMs,
         st.revealDurationMs,
-        `[bonus=${bonusSec}] mayor->night sumDurations must equal server revealDurationMs`
+        `[bonus=${bonusSec}] mayor->night wall-clock must equal server revealDurationMs`
       );
     }
 
@@ -149,16 +151,12 @@ function testCutsceneSyncAcrossCardBonusValues() {
     for (const p of list) {
       const st = room.getStateFor(p.id);
       const calc = computeClientCinematicTotalMs(st, 'night');
-      const expectedTotal =
-        p.id === surv.id
-          ? st.revealDurationMs - CARD_SWAP_MS
-          : st.revealDurationMs;
       assert.strictEqual(
-        calc.sumDurations,
-        expectedTotal,
-        `[bonus=${bonusSec} player=${p.role}] personal+morning durations must match server revealDurationMs`
+        calc.withSwapAndExitMs,
+        st.revealDurationMs,
+        `[bonus=${bonusSec} player=${p.role}] wall-clock with swaps+exit must match server revealDurationMs (0ms drift)`
       );
-      allSwaps.push({ role: p.role, cards: calc.cardCount, sum: calc.sumDurations, withSwaps: calc.withSwapOverheadMs });
+      allSwaps.push({ role: p.role, cards: calc.cardCount, sum: calc.sumDurations, withSwaps: calc.withSwapAndExitMs });
     }
     // Verify that rescued player's total wall-clock time WITH swaps equals every other player's total wall-clock time WITH swaps!
     const wallClocks = new Set(allSwaps.map((x) => x.withSwaps));
@@ -179,7 +177,7 @@ function testCutsceneSyncAcrossCardBonusValues() {
     for (const p of list) {
       const st = room.getStateFor(p.id);
       const calc = computeClientCinematicTotalMs(st, 'day');
-      assert.strictEqual(calc.sumDurations, st.revealDurationMs);
+      assert.strictEqual(calc.withSwapAndExitMs, st.revealDurationMs);
     }
 
     // Verify no stale day summary leak on subsequent check
@@ -189,10 +187,9 @@ function testCutsceneSyncAcrossCardBonusValues() {
     const staleExpectedRound = staleSt.phase === 'ended' ? staleSt.round : staleSt.round - 1;
     assert.notStrictEqual(staleSt.lastDaySummary.round, staleExpectedRound, 'Stale day summary must be filtered by round check');
 
-    // Note the swap drift vs server revealDurationMs (informative metric!)
     const sample = allSwaps[0];
     console.log(
-      `  [SYNC bonus=+${bonusSec}s] server revealDurationMs=${room._getTiming ? '' : ''}${sample.sum}ms | cards=${sample.cards} | wallClockWithSwaps=${sample.withSwaps}ms (+${sample.withSwaps - sample.sum}ms crossfade drift)`
+      `  [SYNC bonus=+${bonusSec}s] server revealDurationMs=${sample.withSwaps}ms | cards=${sample.cards} | wallClockWithSwaps+Exit=${sample.withSwaps}ms (0ms drift)`
     );
     room._clearTimer();
   }

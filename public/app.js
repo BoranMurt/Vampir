@@ -97,6 +97,7 @@
   if (sfx) sfx.startAmbient();
 
   const CARD_SWAP_MS = 320;
+  const STAGE_EXIT_MS = 400;
   const DEFAULT_TIMING = {
     ROLE_REVEAL_MS: 4200,
     MAYOR_INTRO_MS: 3200,
@@ -206,7 +207,7 @@
         $('app').inert = false;
         // Resume phase music ONLY after all transition cards have completely finished!
         syncGameMusic();
-      }, 400);
+      }, STAGE_EXIT_MS);
     }
   }
 

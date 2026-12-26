@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master, main]
+  push:
+    branches: [master, main, 'feat/**', 'fix/**', 'refactor/**', 'chore/**', 'hotfix/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Syntax & Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Syntax check (server, engine, client)
+        run: |
+          node --check server.js
+          node --check lib/gameEngine.js
+          node --check public/app.js
+          node --check public/ui.js
+          node --check public/fx.js
+          node --check public/sfx.js
+          node --check public/icons.js
+
+      - name: Run unit and WebSocket E2E tests
+        run: npm test

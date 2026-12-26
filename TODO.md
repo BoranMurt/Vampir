@@ -4,6 +4,16 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **4. Düzenli Git Branch & CI/CD Süreci Kurulumu (Vampir + Global Kural):**
+  - `C:\Users\boran\.gemini\config\GEMINI.md` içine tüm projeler için geçerli Git branching + Pull Request + CI/CD kuralı eklendi.
+  - Vampir reposuna `.github/workflows/ci.yml` eklendi (sözdizimi kontrolü + `npm test`).
+  - Vampir için kısa ve net `CONTRIBUTING.md` rehberi oluşturuldu (doğrudan `master`'a push yok, `fix/*` / `feat/*` dalları, PR + yeşil CI + `/health` kontrolü sonrası merge).
+- [x] **1. Hırsızın korunma türünü öğrenmesi (Gizlilik Düzeltmesi — `lib/gameEngine.js`):**
+  - Büyücü/Survivor koruması ve Doktor kurtarması durumlarının ikisinde de aynı `thief_fail` mesajı, animasyonu ve özel notu kullanılıyor (`"Bu gece <isim>'nin rolünü çalamadın. Başka bir gece tekrar deneyebilirsin."`). Regresyon testi eklendi (`test/e2e.test.js`).
+- [x] **2. Büyücü ve Kötü Büyücü'nün Gözcü'ye görünmesi (`lib/gameEngine.js`):**
+  - Büyücü ve Kötü Büyücü (`ability`) koruma yaparken ziyaret kaydı (`recordVisit`) kaldırıldı. Kötü Büyücü (`kill`) ziyaret kaydı oluşturmaya devam ediyor. Regresyon testi eklendi (`test/e2e.test.js`).
+- [x] **3. Doktor kurtarma geçiş senkronizasyonu (`public/app.js`, `public/index.html`):**
+  - `CARD_SWAP_MS = 320` sabiti eklendi ve `closeCurrentEventStage()` ile paylaşıldı. `saved_doctor` iki aşamalı animasyonunun toplam süresinden aradaki `320 ms` geçiş düşülerek (`availableMs = Math.max(200, T.PERSONAL_FEEDBACK_MS - CARD_SWAP_MS)`) kurtarılan oyuncunun tüm diğer oyuncularla aynı anda ortak sabah sahnesine geçmesi sağlandı (`cardBonusSec` ile dinamik uyumlu; `/app.js?v=28`).
 - [ ] **Opsiyonel — Özel `survivor_shield_block.png` ve `spy_announce.png` İllüstrasyonları:**
   - Görsel üretim sunucusu geçici kapasite hatası (`HTTP 503 / UNAVAILABLE: gemini-nano-banana-3`) veriyor; mevcut eşleşen `survivor_shield.png` ve `ispiyoncu.png` görselleriyle sorunsuz çalışıyor.
 

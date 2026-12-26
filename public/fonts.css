@@ -1,0 +1,49 @@
+@font-face {
+  font-family: Logo;
+  font-weight: 700;
+  src: url(assets/cinzel-decorative-latin-700-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: Caps;
+  font-weight: 600;
+  src: url(assets/cinzel-latin-600-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: Caps;
+  font-weight: 600;
+  src: url(assets/cinzel-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: Text;
+  font-weight: 600;
+  src: url(assets/manrope-latin-600-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: Text;
+  font-weight: 600;
+  src: url(assets/manrope-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: Text;
+  font-weight: 800;
+  src: url(assets/manrope-latin-800-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: Text;
+  font-weight: 800;
+  src: url(assets/manrope-latin-ext-800-normal.woff2) format('woff2');
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: Title;
+  font-weight: 600;
+  src: url(assets/cormorant-garamond-latin-600-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: Title;
+  font-weight: 600;
+  src: url(assets/cormorant-garamond-latin-ext-600-normal.woff2) format('woff2');
+  unicode-range: U+0100-024F, U+1E00-1EFF;
+}

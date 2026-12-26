@@ -13,6 +13,9 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
+  '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
   '.json': 'application/json; charset=utf-8'
@@ -216,7 +219,7 @@ function createVampirServer() {
         return;
       }
       const ext = path.extname(safePath).toLowerCase();
-      const isMediaAsset = ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp3', '.ogg', '.wav'].includes(ext);
+      const isMediaAsset = ['.woff2', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp3', '.ogg', '.wav'].includes(ext);
       res.writeHead(200, {
         'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
         'Cache-Control': isMediaAsset ? 'public, max-age=604800, immutable' : 'no-cache'

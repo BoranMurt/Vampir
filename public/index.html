@@ -11,13 +11,16 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/assets/logo.png?v=1" />
   <title>KIZIL GECE — Çok Oyunculu Vampir Köylü</title>
-  <link rel="stylesheet" href="/styles.css?v=21" />
+  <link rel="stylesheet" href="/fonts.css?v=1" />
+  <link rel="stylesheet" href="/gothic.css?v=1" />
 </head>
 <body data-phase="lobby">
-  <div class="atmosphere-art bg-night" aria-hidden="true"></div>
-  <div class="atmosphere-art bg-day" aria-hidden="true"></div>
-  <div class="atmosphere" aria-hidden="true"></div>
-
+  <div id="scene" class="home" aria-hidden="true"></div>
+  <canvas id="landing-fx-canvas" aria-hidden="true"></canvas>
+  <div id="sparks" aria-hidden="true"></div>
+  <main id="app"></main>
+  <div id="overlay"></div>
+  <div id="connection" hidden role="status">Bağlantı kesildi. Yeniden bağlanıyor…</div>
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- Full-Screen Blurred Dramatic Event & Transition Overlay (with 60fps Canvas VFX) -->
@@ -36,426 +39,6 @@
     </div>
   </div>
 
-  <!-- LANDING SCREEN -->
-  <main id="screen-landing" class="screen screen-landing">
-    <canvas id="landing-fx-canvas" class="landing-fx-canvas" aria-hidden="true"></canvas>
-    <button id="btn-fullscreen-landing" class="fullscreen-pill-btn" data-fullscreen-toggle type="button" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
-    <button id="btn-toggle-sfx-landing" class="sfx-pill-btn" data-sfx-toggle type="button" title="Sesi Aç / Kapat" aria-label="Sesi Aç / Kapat">🔊</button>
-    <div class="landing-card">
-      <div class="brand">
-        <div class="brand-emblem" aria-hidden="true">
-          <img class="brand-logo-img" src="/assets/logo.png?v=1" alt="Kızıl Gece Logosu" />
-        </div>
-        <h1 class="brand-title">KIZIL GECE</h1>
-        <p class="subtitle"><span class="sub-ornament">✦</span> Gece karanlığında kimseye güvenme <span class="sub-ornament">✦</span></p>
-      </div>
-
-      <div class="mode-tabs" role="tablist">
-        <button id="tab-create" class="mode-tab active" role="tab" aria-selected="true" type="button">Oda Kur</button>
-        <button id="tab-join" class="mode-tab" role="tab" aria-selected="false" type="button">Odaya Katıl</button>
-      </div>
-
-      <form id="form-entry" class="entry-form">
-        <div class="landing-avatar-row">
-          <button id="btn-landing-avatar" class="landing-avatar-btn" type="button" title="Profil fotoğrafı ekle veya değiştir" aria-label="Profil fotoğrafı ekle veya değiştir">
-            <img id="landing-avatar-img" class="avatar-photo-img hidden" alt="Profil fotoğrafın" />
-            <span id="landing-avatar-initials" class="landing-avatar-initials">?</span>
-            <span class="avatar-cam-badge landing-cam-badge" aria-hidden="true">📷</span>
-          </button>
-          <div class="landing-avatar-meta">
-            <span class="landing-avatar-label">Profil Fotoğrafı <small>(İsteğe bağlı)</small></span>
-            <button id="btn-landing-photo-cta" class="btn btn-secondary btn-sm landing-photo-cta" type="button">📷 Fotoğraf Ekle / Çek</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="input-name">Oyuncu Adın</label>
-          <input id="input-name" type="text" maxlength="20" placeholder="Örn: Boran" autocomplete="nickname" required />
-        </div>
-
-        <div id="field-room-code" class="field hidden">
-          <label for="input-room-code">Oda Kodu</label>
-          <input id="input-room-code" type="text" maxlength="5" placeholder="Örn: K7M2P" autocomplete="off" />
-        </div>
-
-        <button id="btn-submit-entry" class="btn btn-primary btn-lg btn-sheen" type="submit">
-          Yeni Lobi Oluştur
-        </button>
-      </form>
-
-      <div class="landing-footer">
-        <button id="btn-open-guide-landing" class="btn btn-secondary btn-guide-full" type="button">📖 Roller ve Gece Sırası Rehberi</button>
-      </div>
-    </div>
-  </main>
-
-  <!-- LOBBY SCREEN -->
-  <section id="screen-lobby" class="screen screen-lobby hidden">
-    <header class="topbar lobby-topbar-slim">
-      <div class="topbar-left">
-        <img class="lobby-mini-logo" src="/assets/logo.png?v=1" alt="Kızıl Gece" />
-        <div class="room-pill" title="Oda Kodu">
-          <span class="room-pill-label">Oda</span>
-          <strong id="lobby-room-code">-----</strong>
-        </div>
-        <button id="btn-copy-link" class="btn btn-secondary btn-sm lobby-invite-btn" type="button" title="Davet Linkini Kopyala">
-          <span aria-hidden="true">🔗</span><span class="lobby-btn-label"> Davet</span><span class="lobby-btn-desktop-only"> Linki</span>
-        </button>
-      </div>
-      <div class="topbar-right">
-        <button id="btn-open-guide-lobby" class="icon-btn lobby-guide-btn" type="button" title="Roller Rehberi" aria-label="Roller Rehberi">📖<span class="lobby-btn-desktop-only"> Roller</span></button>
-        <div class="settings-menu-wrap">
-          <button id="btn-lobby-settings-menu" class="icon-btn settings-gear-btn" type="button" title="Ayarlar" aria-label="Ayarlar" aria-haspopup="menu" aria-expanded="false">⚙️</button>
-          <div id="lobby-settings-menu" class="settings-popover hidden" role="menu" aria-label="Lobi Ayarları">
-            <button id="btn-fullscreen-lobby" class="settings-menu-item" data-fullscreen-toggle data-menu-label="true" role="menuitem" type="button">
-              <span class="menu-item-icon" aria-hidden="true">⛶</span>
-              <span class="menu-item-label">Tam Ekran</span>
-            </button>
-            <button id="btn-toggle-sfx-lobby" class="settings-menu-item" data-sfx-toggle data-menu-label="true" role="menuitem" type="button">
-              <span class="menu-item-icon" aria-hidden="true">🔊</span>
-              <span class="menu-item-label">Sesi Kapat</span>
-            </button>
-            <button id="btn-leave-room" class="settings-menu-item is-danger" role="menuitem" type="button">
-              <span class="menu-item-icon" aria-hidden="true">🚪</span>
-              <span class="menu-item-label">Ayrıl</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <div id="lobby-grid" class="lobby-grid">
-      <!-- Players Column -->
-      <div class="panel">
-        <div class="panel-header">
-          <div>
-            <h2>Oyuncular <span id="lobby-player-count" class="badge">0 / 16</span></h2>
-            <p class="panel-sub">Başlamak için en az 4 oyuncu gerekir</p>
-          </div>
-          <div id="host-player-actions" class="host-only hidden">
-            <button id="btn-add-bot" class="btn btn-secondary btn-sm" type="button">+ Bot Ekle</button>
-          </div>
-        </div>
-        <ul id="lobby-players-list" class="player-list"></ul>
-
-        <!-- Guest Focused Area: Ready Button + Role Guide + How to Play (non-host only) -->
-        <div id="guest-lobby-banner" class="guest-lobby-banner hidden">
-          <div class="guest-waiting-row">
-            <span class="pulse-dot"></span>
-            <strong>Kurucunun oyunu başlatması bekleniyor...</strong>
-          </div>
-          <p id="guest-lobby-summary" class="panel-sub"></p>
-
-          <div class="guest-actions-row">
-            <button id="btn-toggle-ready" class="btn btn-primary" type="button">Hazır</button>
-            <button id="btn-open-guide-guest" class="btn btn-secondary" type="button">📖 Rolleri Gör</button>
-          </div>
-        </div>
-
-        <!-- Lobby Chat -->
-        <div class="lobby-chat-box">
-          <h3>Lobi Sohbeti</h3>
-          <div id="lobby-chat-messages" class="chat-messages"></div>
-          <form id="form-lobby-chat" class="chat-form">
-            <input id="input-lobby-chat" type="text" maxlength="240" placeholder="Lobiye yaz..." autocomplete="off" />
-            <button class="btn btn-secondary btn-sm" type="submit">Gönder</button>
-          </form>
-        </div>
-
-        <!-- How to Play (Guest Only — placed below Lobby Chat) -->
-        <div id="guest-how-to-play" class="how-to-play-card hidden" style="margin-top:12px;">
-          <h3>Oyun Nasıl İşler?</h3>
-          <ul class="how-to-list">
-            <li><span>🌙</span><div><strong>Gece:</strong> Telefonundan gizli rolünü görürsün; yeteneğini bir oyuncuya uygular ya da pas geçersin.</div></li>
-            <li><span>☀️</span><div><strong>Sabah:</strong> Gece olanlar (saldırılar, kurtarmalar, engellemeler) ekranında efektlerle açıklanır.</div></li>
-            <li><span>⚖️</span><div><strong>Gündüz Konseyi:</strong> Yüz yüze tartışarak kasabadaki Vampir ve gizli tehditleri bulup oylamayla asmaya çalışırsın.</div></li>
-          </ul>
-        </div>
-      </div>
-
-      <!-- Settings Column (Host Only) -->
-      <div id="lobby-settings-panel" class="panel host-only hidden">
-        <div class="panel-header">
-          <div>
-            <h2>Rol ve Oyun Ayarları</h2>
-            <p id="settings-mode-note" class="panel-sub">Kurucu ayarları belirler</p>
-          </div>
-          <div class="settings-header-right">
-            <span id="role-total-badge" class="badge">0 / 0 Rol</span>
-            <button id="btn-recommend-settings" class="btn btn-secondary btn-sm host-only hidden" type="button">Otomatik Dengele</button>
-          </div>
-        </div>
-
-        <!-- Accordion 1: Team Totals Summary + Random Team Slots (open by default) -->
-        <details class="settings-acc" data-acc="slots" open>
-          <summary class="settings-acc-head">
-            <span class="acc-title">🎯 Rastgele Slotlar</span>
-            <span class="acc-right">
-              <span id="team-totals-summary" class="team-totals-summary"></span>
-              <span class="acc-chevron" aria-hidden="true">▾</span>
-            </span>
-          </summary>
-          <div class="settings-acc-body">
-            <div id="balance-warning-bar" class="balance-warning-bar hidden"></div>
-            <div class="random-slots-grid">
-              <div class="slot-card team-good">
-                <span class="slot-title">Rastgele İyi</span>
-                <div class="stepper">
-                  <button class="step-btn" data-random-team="good" data-delta="-1" type="button" aria-label="Rastgele İyi Azalt">−</button>
-                  <span id="rand-count-good" class="step-val">0</span>
-                  <button class="step-btn" data-random-team="good" data-delta="1" type="button" aria-label="Rastgele İyi Artır">+</button>
-                </div>
-                <span id="total-team-good" class="slot-total-sub">Toplam: 0</span>
-              </div>
-              <div class="slot-card team-bad">
-                <span class="slot-title">Rastgele Kötü</span>
-                <div class="stepper">
-                  <button class="step-btn" data-random-team="bad" data-delta="-1" type="button" aria-label="Rastgele Kötü Azalt">−</button>
-                  <span id="rand-count-bad" class="step-val">0</span>
-                  <button class="step-btn" data-random-team="bad" data-delta="1" type="button" aria-label="Rastgele Kötü Artır">+</button>
-                </div>
-                <span id="total-team-bad" class="slot-total-sub">Toplam: 0</span>
-              </div>
-              <div class="slot-card team-neutral">
-                <span class="slot-title">Rastgele Tarafsız</span>
-                <div class="stepper">
-                  <button class="step-btn" data-random-team="neutral" data-delta="-1" type="button" aria-label="Rastgele Tarafsız Azalt">−</button>
-                  <span id="rand-count-neutral" class="step-val">0</span>
-                  <button class="step-btn" data-random-team="neutral" data-delta="1" type="button" aria-label="Rastgele Tarafsız Artır">+</button>
-                </div>
-                <span id="total-team-neutral" class="slot-total-sub">Toplam: 0</span>
-              </div>
-            </div>
-          </div>
-        </details>
-
-        <!-- Accordions 2-4: Specific Fixed Roles & Pool Toggles by Team (collapsed by default) -->
-        <div id="roles-config-container" class="roles-acc-stack"></div>
-
-        <!-- Accordion 5: Match Rules (collapsed by default) -->
-        <details class="settings-acc" data-acc="rules">
-          <summary class="settings-acc-head">
-            <span class="acc-title">⏱️ Süre ve Kurallar</span>
-            <span class="acc-right">
-              <span id="rules-summary-pill" class="acc-summary-pill">35sn / 90sn</span>
-              <span class="acc-chevron" aria-hidden="true">▾</span>
-            </span>
-          </summary>
-          <div class="settings-acc-body">
-            <div class="rules-grid">
-              <label class="rule-item">
-                <span>Gece Süresi (sn)</span>
-                <input id="setting-night-duration" type="number" min="15" max="180" step="5" value="35" />
-              </label>
-              <label class="rule-item">
-                <span>Gündüz Süresi (sn)</span>
-                <input id="setting-day-duration" type="number" min="20" max="300" step="10" value="90" />
-              </label>
-              <label class="rule-item">
-                <span>Kart Süresi (+sn)</span>
-                <input id="setting-card-bonus" type="number" min="0" max="8" step="1" value="3" />
-              </label>
-              <label class="rule-item">
-                <span>Survivor Kalkanı</span>
-                <input id="setting-survivor-shields" type="number" min="1" max="5" step="1" value="2" />
-              </label>
-              <label class="rule-item rule-checkbox">
-                <input id="setting-reveal-death" type="checkbox" checked />
-                <span>Ölenin rolü açıklansın</span>
-              </label>
-              <label class="rule-item rule-checkbox">
-                <input id="setting-show-votes" type="checkbox" checked />
-                <span>Oylamada kimin kime oy verdiği görünsün</span>
-              </label>
-              <label class="rule-item rule-checkbox">
-                <input id="setting-single-bad-kill" type="checkbox" />
-                <span>Kötüler gece toplam 1 kişi öldürebilsin (ortak çoğunluk oyu)</span>
-              </label>
-            </div>
-          </div>
-        </details>
-
-        <div class="lobby-start-bar">
-          <button id="btn-start-game" class="btn btn-primary btn-lg host-only hidden" type="button">
-            Oyunu Başlat
-          </button>
-          <p id="waiting-host-msg" class="waiting-note">Kurucunun oyunu başlatması bekleniyor...</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- GAME SCREEN (Compact Zero-Scroll Mobile-First Layout) -->
-  <section id="screen-game" class="screen screen-game hidden">
-    <header class="topbar game-topbar-slim">
-      <div class="phase-slim-left">
-        <span id="phase-icon" class="phase-icon-sm">🌙</span>
-        <strong id="phase-title" class="phase-title-sm">1. Gece</strong>
-        <span id="timer-text" class="timer-pill">00:35</span>
-        <span id="progress-pill" class="progress-mini">0/0</span>
-      </div>
-      <div class="topbar-icon-actions">
-        <button id="btn-open-drawer-chat" class="icon-btn drawer-trigger" type="button" title="Sohbet, Notlar ve Günlük" aria-label="Sohbet, Notlar ve Günlük">
-          <span id="drawer-chat-label">💬</span>
-          <span id="chat-unread-dot" class="unread-dot hidden"></span>
-        </button>
-        <button id="btn-open-guide-game" class="icon-btn" type="button" title="Roller Rehberi" aria-label="Roller Rehberi">📖</button>
-        <div class="settings-menu-wrap">
-          <button id="btn-game-settings-menu" class="icon-btn settings-gear-btn" type="button" title="Ayarlar" aria-label="Ayarlar" aria-haspopup="menu" aria-expanded="false">⚙️</button>
-          <div id="game-settings-menu" class="settings-popover hidden" role="menu" aria-label="Oyun Ayarları">
-            <button id="btn-fullscreen-game" class="settings-menu-item" data-fullscreen-toggle data-menu-label="true" role="menuitem" type="button">
-              <span class="menu-item-icon" aria-hidden="true">⛶</span>
-              <span class="menu-item-label">Tam Ekran</span>
-            </button>
-            <button id="btn-toggle-sfx-game" class="settings-menu-item" data-sfx-toggle data-menu-label="true" role="menuitem" type="button">
-              <span class="menu-item-icon" aria-hidden="true">🔊</span>
-              <span class="menu-item-label">Sesi Kapat</span>
-            </button>
-            <button id="btn-topbar-lobby" class="settings-menu-item is-danger host-only hidden" role="menuitem" type="button">
-              <span class="menu-item-icon" aria-hidden="true">↺</span>
-              <span class="menu-item-label">Lobiye Dön</span>
-            </button>
-            <button id="btn-game-leave" class="settings-menu-item is-danger hidden" role="menuitem" type="button">
-              <span class="menu-item-icon" aria-hidden="true">🚪</span>
-              <span class="menu-item-label">Oyundan Ayrıl</span>
-            </button>
-          </div>
-        </div>
-      </div>
-      <div class="topbar-timer-track"><div id="timer-fill" class="timer-fill"></div></div>
-    </header>
-
-    <!-- Winner Banner (only on phase === 'ended') -->
-    <div id="winner-banner" class="winner-banner hidden">
-      <div class="winner-content">
-        <div id="winner-emblem" class="winner-emblem" aria-hidden="true"></div>
-        <div id="winner-title" class="winner-title">Oyun Bitti!</div>
-        <p id="winner-reason" class="winner-reason"></p>
-        <div id="winner-avatars" class="winner-avatars"></div>
-      </div>
-    </div>
-
-    <div class="game-layout game-layout-focused">
-      <div class="game-main">
-        <!-- Compact Expandable Role Strip -->
-        <div id="my-role-card" class="role-card role-card-compact">
-          <div class="role-compact-row">
-            <div id="my-role-portrait-wrap" class="role-portrait-wrap" title="Rol detayını aç/kapat">
-              <img id="my-role-portrait-img" class="role-portrait-img hidden" alt="" />
-              <div id="my-role-emblem" class="role-emblem" aria-hidden="true"></div>
-            </div>
-            <div class="role-compact-info">
-              <div class="role-name-row">
-                <strong id="my-role-name">---</strong>
-                <span id="my-role-team" class="team-pill">---</span>
-              </div>
-              <div id="my-role-mini-note" class="role-mini-note"></div>
-            </div>
-            <div class="role-compact-btns">
-              <button id="btn-expand-role" class="btn btn-ghost btn-xs" type="button">Detay</button>
-              <button id="btn-toggle-role-privacy" class="btn btn-ghost btn-xs" type="button" title="Rolü gizle">👁️</button>
-            </div>
-          </div>
-          <div id="my-role-body" class="role-expand-body hidden">
-            <p id="my-role-desc" class="role-desc"></p>
-            <div id="my-role-extra" class="role-extra hidden"></div>
-          </div>
-        </div>
-
-        <!-- Single-Line Optional Compact Status Bar -->
-        <div id="compact-status-strip" class="compact-status-strip hidden"></div>
-
-        <!-- Village Houses / Player Cards Grid (Center Stage) -->
-        <div class="village-section">
-          <div class="village-header">
-            <div class="village-title-group">
-              <h2 id="village-heading">Köy Meydanı</h2>
-              <span id="council-badge" class="council-badge hidden">🔥 Konsey</span>
-            </div>
-            <div id="action-bar-desktop" class="action-bar action-bar-desktop"></div>
-          </div>
-          <div id="village-grid" class="village-grid"></div>
-        </div>
-
-        <!-- Bottom Return-to-Lobby Action on Game End (Host Only) -->
-        <div id="winner-bottom-actions" class="winner-bottom-actions hidden">
-          <button id="btn-return-lobby" class="btn btn-primary btn-lg host-only hidden" type="button">↺ Lobiye Dön (Yeni Oyun)</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Collapsible Chat / Notes / Log Drawer Overlay -->
-    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
-    <aside id="side-drawer" class="side-drawer hidden" aria-label="Sohbet ve Günlük">
-      <div class="drawer-header">
-        <div class="side-tabs" role="tablist">
-          <button class="side-tab active" data-side-tab="chat" type="button">Sohbet</button>
-          <button class="side-tab" data-side-tab="notes" type="button">Notlarım</button>
-          <button class="side-tab" data-side-tab="log" type="button">Günlük</button>
-        </div>
-        <button id="btn-close-drawer" class="btn btn-ghost btn-xs" type="button" aria-label="Kapat">✕</button>
-      </div>
-
-      <div id="side-panel-chat" class="side-panel">
-        <div id="chat-status-hint" class="chat-hint"></div>
-        <div id="game-chat-messages" class="chat-messages"></div>
-        <form id="form-game-chat" class="chat-form">
-          <input id="input-game-chat" type="text" maxlength="240" placeholder="Mesaj yaz..." autocomplete="off" />
-          <button id="btn-send-game-chat" class="btn btn-secondary btn-sm" type="submit">Gönder</button>
-        </form>
-      </div>
-
-      <div id="side-panel-notes" class="side-panel hidden">
-        <ul id="private-notes-list" class="log-list"></ul>
-      </div>
-
-      <div id="side-panel-log" class="side-panel hidden">
-        <ul id="public-log-list" class="log-list"></ul>
-      </div>
-    </aside>
-
-    <!-- Mobile Sticky Thumb Action Bar -->
-    <div id="mobile-action-dock" class="mobile-action-dock hidden">
-      <div id="mobile-dock-hint" class="mobile-dock-hint"></div>
-      <div id="action-bar-mobile" class="action-bar"></div>
-    </div>
-  </section>
-
-  <!-- ROLE GUIDE MODAL -->
-  <dialog id="dialog-guide" class="guide-dialog">
-    <div class="dialog-header">
-      <h2>Roller ve Gece Sırası Rehberi</h2>
-      <button id="btn-close-guide" class="btn btn-ghost btn-sm" type="button" aria-label="Kapat">✕</button>
-    </div>
-    <div class="dialog-body">
-      <details id="guide-order-acc" class="settings-acc guide-order-acc">
-        <summary class="settings-acc-head">
-          <span class="acc-title">🌙 Oynanış Sırası</span>
-          <span class="acc-right">
-            <span class="acc-summary-pill">4 Gece Fazı</span>
-            <span class="acc-chevron" aria-hidden="true">▾</span>
-          </span>
-        </summary>
-        <div class="settings-acc-body">
-          <div class="guide-phases-steps">
-            <span class="phase-step-pill"><strong>1. Engelleme</strong> Polis / K. Polis (SK hariç)</span>
-            <span class="phase-step-pill"><strong>2. Koruma</strong> Survivor, Büyücü</span>
-            <span class="phase-step-pill"><strong>3. Saldırı &amp; Çalma</strong> SK, Kötüler, Hırsız, Bombacı</span>
-            <span class="phase-step-pill"><strong>4. Kurtarma &amp; Bilgi</strong> Doktor, Avcı, Gözcü, İspiyoncu</span>
-          </div>
-        </div>
-      </details>
-      <div id="guide-filter-tabs" class="guide-filter-tabs">
-        <button class="guide-ftab active" data-guide-team="all" type="button">Tümü (16)</button>
-        <button class="guide-ftab" data-guide-team="good" type="button">İyi (7)</button>
-        <button class="guide-ftab" data-guide-team="bad" type="button">Kötü (5)</button>
-        <button class="guide-ftab" data-guide-team="neutral" type="button">Tarafsız (4)</button>
-      </div>
-      <div id="guide-roles-list" class="guide-grid"></div>
-    </div>
-  </dialog>
-
-  <!-- Hidden File Inputs for Avatar Photo (iOS Safari & Android Chrome compatible) -->
   <input id="avatar-file-input" type="file" accept="image/*" class="sr-file-input" />
   <input id="avatar-camera-input" type="file" accept="image/jpeg,image/png,image/webp" capture="user" class="sr-file-input" />
 
@@ -464,15 +47,16 @@
     <div class="photo-modal-card photo-source-card">
       <div class="photo-modal-header">
         <div>
-          <h2 id="photo-source-title">Profil Fotoğrafı</h2>
-          <p class="panel-sub">Nasıl eklemek istersin?</p>
+          <h2 id="photo-source-title">Profil fotoğrafı</h2>
+          <p class="panel-sub">Bir arma veya fotoğraf seç.</p>
         </div>
         <button id="btn-close-photo-source" class="btn btn-ghost btn-sm" type="button" aria-label="Kapat">✕</button>
       </div>
+      <div id="crests" class="avatars"></div>
       <div class="photo-source-actions">
-        <label id="btn-choose-camera" for="avatar-camera-input" class="btn btn-primary btn-lg full-width">📸 Kamera ile Çek</label>
-        <label id="btn-choose-gallery" for="avatar-file-input" class="btn btn-secondary btn-lg full-width">🖼️ Galeriden Seç</label>
-        <button id="btn-remove-photo" class="btn btn-danger-ghost btn-lg full-width hidden" type="button">🗑️ Fotoğrafı Kaldır</button>
+        <label id="btn-choose-camera" for="avatar-camera-input" class="btn btn-primary btn-lg full-width">Fotoğraf çek</label>
+        <label id="btn-choose-gallery" for="avatar-file-input" class="btn btn-secondary btn-lg full-width">Galeriden seç</label>
+        <button id="btn-remove-photo" class="btn btn-danger-ghost btn-lg full-width hidden" type="button">Fotoğrafı kaldır</button>
       </div>
       <p id="photo-http-hint" class="photo-http-hint hidden">Yerel ağ (HTTP) bağlantısında harici kamera açılır; canlı sitede (Render.com HTTPS) uygulama içi canlı kamera kullanılır.</p>
     </div>
@@ -553,6 +137,8 @@
 
   <script src="/sfx.js?v=17"></script>
   <script src="/fx.js?v=4"></script>
-  <script src="/app.js?v=24"></script>
+  <script src="/icons.js?v=1"></script>
+  <script src="/ui.js?v=1"></script>
+  <script src="/app.js?v=25"></script>
 </body>
 </html>

@@ -7,40 +7,6 @@
     neutral: 'Tarafsız'
   };
 
-  // Crisp custom SVG icons for all 12 Vampir / Feign roles
-  const ROLE_ICONS = {
-    vampir: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c2-4 5-5 8-2 3-3 6-2 8 2-2 2-3 4-4 7l-4-3-4 3c-1-3-2-5-4-7Z"/><path d="M9 12l1.5 4L12 12M12 12l1.5 4L15 12"/></svg>`,
-    doktor: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`,
-    deli: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 9.5c.8-1 2.2-1 3 0M13.5 10.5l2-2M8 15.5c2 2 6 2 8-1"/></svg>`,
-    polis: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3Z"/><path d="M12 8l1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 14l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4L12 8Z"/></svg>`,
-    gozcu: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>`,
-    buyucu: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z"/><path d="M18 4l.8 2L21 6.8l-2.2.8L18 9.8l-.8-2.2L15 6.8l2.2-.8L18 4Z"/></svg>`,
-    avci: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2"/></svg>`,
-    ispiyoncu: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5V4Z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>`,
-    serikatil: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3l-9.5 9.5M19 3c-3 0-7 2-9.5 4.5L7 10l4 4 2.5-2.5C16 9 19 6 19 3Z"/><path d="M7 14l-3.5 3.5a1.8 1.8 0 0 0 2.5 2.5L9.5 16.5"/></svg>`,
-    survivor: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4Z"/><path d="M12 7v10M8 12h8"/></svg>`,
-    hirsiz: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11c2-3 5-4 9-4s7 1 9 4c-2 3-5 4-9 4s-7-1-9-4Z"/><circle cx="9" cy="11" r="1.4"/><circle cx="15" cy="11" r="1.4"/></svg>`,
-    bombaci: `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="14" r="6.5"/><path d="M15 9l2-2c1-1 2.5-1 3.5 0"/><path d="M19 3v2M21 5h-2"/></svg>`
-  };
-
-  const ROLE_FX_LABEL = {
-    vampir: '🩸 Hedef',
-    kotu_polis: '🩸/⛓️ Hedef',
-    kotu_gozcu: '🩸/👁️ Hedef',
-    kotu_buyucu: '🩸/✦ Hedef',
-    kotu_ispiyoncu: '🩸/📜 Hedef',
-    serikatil: '🔪 Hedef',
-    doktor: '+ Müdahale',
-    buyucu: '✦ Koruma',
-    polis: '⛓️ Engel',
-    gozcu: '👁️ İzleniyor',
-    avci: '◎ Sorgu',
-    bombaci: '💣 Bomba',
-    hirsiz: '🎭 Çalınacak',
-    ispiyoncu: '📜 İnceleniyor',
-    survivor: '🛡️ Kalkan'
-  };
-
   const FALLBACK_ROLES = {
     deli: { id: 'deli', artId: 'deli', name: 'Deli', team: 'good', shortDesc: 'Kendini başka bir iyi rol sanır ama yeteneği işlemez ve yanlış/rastgele bilgi alır.' },
     polis: { id: 'polis', artId: 'polis', name: 'Polis', team: 'good', shortDesc: 'Gece seçtiği oyuncunun yeteneğini engeller. Üst üste aynı kişiyi engelleyemez; Seri Katil\'i durduramaz.' },
@@ -62,19 +28,10 @@
 
   let ws = null;
   let reconnectTimer = null;
-  let entryMode = 'create'; // create | join
   let session = { roomCode: null, playerId: null, token: null };
   let gameState = null;
   let clockOffsetMs = 0;
-  let selectedTargetId = null;
-  let roleHidden = false;
-  let roleExpanded = false;
-  let activeSideTab = 'chat';
-  let drawerOpen = false;
-  let lastSeenChatCount = 0;
   let cinematicTimeout = null;
-  const openLobbyAccordions = new Set(['slots']);
-
   const $ = (id) => document.getElementById(id);
 
   function escapeHtml(str) {
@@ -108,17 +65,6 @@
     const cls = team ? `team-${team}` : '';
     const teamWord = team ? ` · ${TEAM_LABELS[team]}` : '';
     return { cls, label: `${roleName}${teamWord}` };
-  }
-
-  function roleArtId(roleId) {
-    const defs = gameState?.roleDefs || FALLBACK_ROLES;
-    return defs[roleId]?.artId || roleId;
-  }
-
-  function roleIcon(roleId) {
-    const defs = gameState?.roleDefs || FALLBACK_ROLES;
-    const def = defs[roleId];
-    return ROLE_ICONS[roleId] || ROLE_ICONS[def?.baseRole] || ROLE_ICONS[def?.artId] || ROLE_ICONS.deli;
   }
 
   function showToast(message, kind = 'error') {
@@ -168,34 +114,8 @@
   const sfx = window.VampirSFX ? new window.VampirSFX() : null;
   const fxEngine = window.VampirFX ? new window.VampirFX($('event-fx-canvas')) : null;
   const landingFx = window.VampirLandingFX ? new window.VampirLandingFX($('landing-fx-canvas')) : null;
-  if (landingFx) landingFx.start();
+  if (landingFx && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) landingFx.start();
   if (sfx) sfx.startAmbient();
-
-  function syncSfxButtons() {
-    const muted = sfx ? sfx.isMuted() : true;
-    document.querySelectorAll('[data-sfx-toggle]').forEach((btn) => {
-      const icon = muted ? '🔇' : '🔊';
-      const label = muted ? 'Sesi Aç' : 'Sesi Kapat';
-      if (btn.dataset.menuLabel === 'true') {
-        const iconEl = btn.querySelector('.menu-item-icon');
-        const labelEl = btn.querySelector('.menu-item-label');
-        if (iconEl) iconEl.textContent = icon;
-        if (labelEl) labelEl.textContent = label;
-      } else {
-        btn.textContent = icon;
-      }
-      btn.classList.toggle('is-muted', muted);
-      btn.setAttribute('aria-pressed', String(!muted));
-      btn.title = label;
-    });
-  }
-  document.querySelectorAll('[data-sfx-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (sfx) sfx.toggleMute();
-    });
-  });
-  if (sfx) sfx.onChange(syncSfxButtons);
-  syncSfxButtons();
 
   const DEFAULT_TIMING = {
     ROLE_REVEAL_MS: 4200,
@@ -224,7 +144,7 @@
       sfx.setMusicMode('none');
       return;
     }
-    const inGameScreen = !$('screen-game')?.classList.contains('hidden');
+    const inGameScreen = gameState && gameState.phase !== 'lobby';
     if (inGameScreen) {
       sfx.setMusicMode(gameState?.phase === 'night' ? 'night' : 'none');
     }
@@ -271,6 +191,7 @@
     $('event-stage-card').classList.remove('card-swapping');
     $('event-stage').classList.remove('is-exiting');
     $('event-stage').classList.add('hidden');
+    $('app').inert = false;
   }
 
   function closeCurrentEventStage(expectedRunId = stageRunId) {
@@ -302,6 +223,7 @@
         if (fxEngine) fxEngine.stop();
         stage.classList.remove('is-exiting');
         stage.classList.add('hidden');
+        $('app').inert = false;
         // Resume phase music ONLY after all transition cards have completely finished!
         syncGameMusic();
       }, 400);
@@ -335,10 +257,11 @@
       item.mode === 'lynch' ||
       item.mode === 'morning_bam' ||
       item.mode === 'attack_strike';
+    $('app').inert = true;
     stage.className = `event-stage mode-${item.mode}${isExplosion ? ' shake-explosion' : shouldShake ? ' shake-impact' : ''}`;
-    if (isExplosion && navigator.vibrate) {
+    if (!ui.reduced() && isExplosion && navigator.vibrate) {
       try { navigator.vibrate([120, 45, 220, 60, 140]); } catch (_) {}
-    } else if (item.mode === 'spy_announce' && navigator.vibrate) {
+    } else if (!ui.reduced() && item.mode === 'spy_announce' && navigator.vibrate) {
       try { navigator.vibrate([35, 45, 55]); } catch (_) {}
     }
     card.classList.remove('card-swapping');
@@ -431,7 +354,7 @@
       mayor_elected: 'saved_doctor'
     };
     fxLayer.innerHTML = '';
-    if (fxEngine) fxEngine.start(fxModeMap[item.mode] || item.mode);
+    if (fxEngine && !ui.reduced()) fxEngine.start(fxModeMap[item.mode] || item.mode);
     if (sfx) sfx.playMode(item.mode, item);
 
     // Center visual: custom ComfyUI scene, role portrait, or custom SVG
@@ -458,6 +381,8 @@
       visualEl.innerHTML = STAGE_ART[item.art || item.mode] || STAGE_ART.ended;
     }
 
+    // Decorate queued events without adding a separate animation timer.
+    ui.decorateStage(item);
     const durationMs = item.durationMs || 4800;
     barEl.style.transition = 'none';
     barEl.style.transform = 'scaleX(1)';
@@ -789,6 +714,7 @@
     ws = new WebSocket(`${proto}//${location.host}`);
 
     ws.addEventListener('open', () => {
+      $('connection').hidden = true;
       if (reconnectTimer) {
         clearTimeout(reconnectTimer);
         reconnectTimer = null;
@@ -812,6 +738,7 @@
 
     ws.addEventListener('close', () => {
       if (session.roomCode && session.token) {
+        $('connection').hidden = false;
         reconnectTimer = setTimeout(() => connectSocket(), 2000);
       }
     });
@@ -827,6 +754,11 @@
 
   function handleServerMessage(msg) {
     if (msg.type === 'error') {
+      if (!gameState && session.token) {
+        const code = session.roomCode;
+        clearSession();
+        if (code) ui.invite(code);
+      }
       showToast(msg.message || 'Bir hata oluştu.');
       return;
     }
@@ -835,7 +767,7 @@
       showToast(msg.message || 'Odadan çıkarıldın.');
       clearSession();
       gameState = null;
-      showScreen('landing');
+      returnHome();
       return;
     }
 
@@ -857,1348 +789,48 @@
       clockOffsetMs = gameState.serverNow - Date.now();
 
       const phaseChanged = prevPhase !== gameState.phase || prevRound !== gameState.round;
-      if (phaseChanged) {
-        selectedTargetId = null;
-      }
-
       document.body.dataset.phase = gameState.phase;
+      if (landingFx) landingFx.stop();
+      if (phaseChanged) {
+        closeLiveCameraModal();
+        closePhotoSourceModal();
+        closePhotoCropModal();
+        $('ios-fullscreen-modal').classList.add('hidden');
+      }
       if (gameState.phase === 'lobby') {
-        clearEventStageAll();
-        showScreen('lobby');
-        renderLobby();
-      } else {
-        showScreen('game');
-        renderGame(phaseChanged, prevPhase === 'lobby');
-        if (phaseChanged && prevPhase) {
-          triggerPhaseCinematic(gameState, prevPhase);
-        } else {
-          syncGameMusic();
-        }
+        if (phaseChanged) clearEventStageAll();
+        if (sfx) sfx.setMusicMode('lobby');
+      }
+      ui.update(gameState, phaseChanged);
+      if (gameState.phase !== 'lobby') {
+        if (phaseChanged && prevPhase) triggerPhaseCinematic(gameState, prevPhase);
+        else syncGameMusic();
       }
     }
   }
 
-  function showScreen(name) {
-    $('screen-landing').classList.toggle('hidden', name !== 'landing');
-    $('screen-lobby').classList.toggle('hidden', name !== 'lobby');
-    $('screen-game').classList.toggle('hidden', name !== 'game');
-    if (name === 'landing') {
-      document.body.dataset.phase = 'lobby';
-      if (landingFx) landingFx.start();
-      if (sfx) sfx.setMusicMode('landing');
-    } else if (name === 'lobby') {
-      if (landingFx) landingFx.stop();
-      if (sfx) sfx.setMusicMode('lobby');
-    } else {
-      if (landingFx) landingFx.stop();
-      syncGameMusic();
-    }
+  function returnHome() {
+    clearEventStageAll();
+    document.body.dataset.phase = 'lobby';
+    const url = new URL(location.href);
+    url.searchParams.delete('room');
+    history.replaceState(null, '', url);
+    ui.reset();
+    if (sfx) sfx.setMusicMode('landing');
+    if (landingFx && !ui.reduced()) landingFx.start();
   }
-
-  // Entry mode switching
-  function setEntryMode(mode) {
-    entryMode = mode;
-    $('tab-create').classList.toggle('active', mode === 'create');
-    $('tab-join').classList.toggle('active', mode === 'join');
-    $('tab-create').setAttribute('aria-selected', String(mode === 'create'));
-    $('tab-join').setAttribute('aria-selected', String(mode === 'join'));
-    $('field-room-code').classList.toggle('hidden', mode !== 'join');
-    $('input-room-code').required = mode === 'join';
-    $('btn-submit-entry').textContent = mode === 'create' ? 'Yeni Lobi Oluştur' : 'Odaya Katıl';
-  }
-
-  $('tab-create').addEventListener('click', () => setEntryMode('create'));
-  $('tab-join').addEventListener('click', () => setEntryMode('join'));
-
-  $('form-entry').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const name = $('input-name').value.trim();
-    if (!name) return showToast('Lütfen bir oyuncu adı gir.');
-    const photoPayload = savedAvatarData || undefined;
-
-    if (entryMode === 'create') {
-      send({ type: 'create_room', name, photoData: photoPayload });
-    } else {
-      const code = $('input-room-code').value.trim().toUpperCase();
-      if (code.length < 4) return showToast('Geçerli bir oda kodu gir.');
-      send({ type: 'join_room', name, roomCode: code, photoData: photoPayload });
-    }
-  });
-
-  // Lobby actions
-  $('btn-copy-link').addEventListener('click', async () => {
-    if (!gameState) return;
-    const shareUrl = `${location.origin}/?room=${gameState.code}`;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      showToast('Davet linki kopyalandı! Arkadaşlarına gönder.', 'success');
-    } catch (_) {
-      prompt('Davet linkini kopyala:', shareUrl);
-    }
-  });
 
   function leaveCurrentRoom() {
     send({ type: 'leave_room' });
     clearSession();
     gameState = null;
-    const url = new URL(location.href);
-    url.searchParams.delete('room');
-    history.replaceState(null, '', url.toString());
-    showScreen('landing');
+    returnHome();
   }
 
-  $('btn-leave-room').addEventListener('click', leaveCurrentRoom);
-  $('btn-game-leave')?.addEventListener('click', () => {
-    if (!gameState) return;
-    if (gameState.phase !== 'ended' && !confirm('Oyundan ayrılmak istediğine emin misin? Canlıysan ölü sayılacaksın.')) {
-      return;
-    }
-    leaveCurrentRoom();
-  });
-
-  $('btn-add-bot').addEventListener('click', () => send({ type: 'add_bot' }));
-  $('btn-toggle-ready').addEventListener('click', () => send({ type: 'toggle_ready' }));
-  $('btn-recommend-settings').addEventListener('click', () => send({ type: 'recommend_settings' }));
-  $('btn-start-game').addEventListener('click', () => send({ type: 'start_game' }));
-  $('btn-return-lobby').addEventListener('click', () => send({ type: 'return_lobby' }));
-  $('btn-topbar-lobby').addEventListener('click', () => {
-    if (!gameState?.me?.isHost) return;
-    if (gameState.phase !== 'ended' && !confirm('Aktif oyunu sonlandırıp lobiye dönmek istiyor musun?')) {
-      return;
-    }
-    send({ type: 'return_lobby' });
-  });
-
-  // Random team count steppers
-  document.querySelectorAll('[data-random-team]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (!gameState || !gameState.me?.isHost) return;
-      const team = btn.dataset.randomTeam;
-      const delta = Number(btn.dataset.delta);
-      const current = gameState.settings.randomCounts[team] || 0;
-      const next = Math.max(0, Math.min(16, current + delta));
-      send({ type: 'update_settings', settings: { randomCounts: { [team]: next } } });
-    });
-  });
-
-  // Rule inputs
-  $('setting-night-duration').addEventListener('change', (e) => {
-    if (!gameState?.me?.isHost) return;
-    send({ type: 'update_settings', settings: { nightDuration: Number(e.target.value) } });
-  });
-  $('setting-day-duration').addEventListener('change', (e) => {
-    if (!gameState?.me?.isHost) return;
-    send({ type: 'update_settings', settings: { dayDuration: Number(e.target.value) } });
-  });
-  $('setting-card-bonus')?.addEventListener('change', (e) => {
-    if (!gameState?.me?.isHost) return;
-    send({ type: 'update_settings', settings: { cardBonusSec: Number(e.target.value) } });
-  });
-  $('setting-survivor-shields').addEventListener('change', (e) => {
-    if (!gameState?.me?.isHost) return;
-    send({ type: 'update_settings', settings: { survivorShields: Number(e.target.value) } });
-  });
-  $('setting-reveal-death').addEventListener('change', (e) => {
-    if (!gameState?.me?.isHost) return;
-    send({ type: 'update_settings', settings: { revealRoleOnDeath: e.target.checked } });
-  });
-  $('setting-show-votes').addEventListener('change', (e) => {
-    if (!gameState?.me?.isHost) return;
-    send({ type: 'update_settings', settings: { showVotesPublicly: e.target.checked } });
-  });
-  $('setting-single-bad-kill')?.addEventListener('change', (e) => {
-    if (!gameState?.me?.isHost) return;
-    send({ type: 'update_settings', settings: { singleBadKill: e.target.checked } });
-  });
-
-  // Chats
-  $('form-lobby-chat').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = $('input-lobby-chat').value.trim();
-    if (!text) return;
-    send({ type: 'chat', text });
-    $('input-lobby-chat').value = '';
-  });
-
-  $('form-game-chat').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = $('input-game-chat').value.trim();
-    if (!text) return;
-    send({ type: 'chat', text });
-    $('input-game-chat').value = '';
-  });
-
-  // Role privacy & expand toggles
-  function syncRoleExpandUi() {
-    $('my-role-card').classList.toggle('expanded', roleExpanded && !roleHidden);
-    $('my-role-body').classList.toggle('hidden', !roleExpanded || roleHidden);
-    $('btn-expand-role').textContent = roleExpanded ? 'Kapat' : 'Detay';
-  }
-
-  $('btn-expand-role').addEventListener('click', () => {
-    roleExpanded = !roleExpanded;
-    if (roleExpanded && roleHidden) {
-      roleHidden = false;
-      $('btn-toggle-role-privacy').textContent = '👁️';
-    }
-    syncRoleExpandUi();
-    if (gameState) {
-      renderRoleCard(false);
-      renderStatusAndActions();
-    }
-  });
-
-  $('my-role-portrait-wrap').addEventListener('click', () => {
-    $('btn-expand-role').click();
-  });
-
-  $('btn-toggle-role-privacy').addEventListener('click', () => {
-    roleHidden = !roleHidden;
-    $('btn-toggle-role-privacy').textContent = roleHidden ? '🙈' : '👁️';
-    syncRoleExpandUi();
-    if (gameState) {
-      renderRoleCard(false);
-      renderStatusAndActions();
-    }
-  });
-
-  // Collapsible Drawer (Chat / Notes / Log)
-  function openDrawer(tabName = 'chat') {
-    drawerOpen = true;
-    setSideTab(tabName);
-    $('drawer-backdrop').classList.remove('hidden');
-    $('side-drawer').classList.remove('hidden');
-    if (tabName === 'chat' && gameState) {
-      lastSeenChatCount = (gameState.chat || []).length;
-      $('chat-unread-dot').classList.add('hidden');
-    }
-  }
-
-  function closeDrawer() {
-    drawerOpen = false;
-    $('drawer-backdrop').classList.add('hidden');
-    $('side-drawer').classList.add('hidden');
-  }
-
-  function setSideTab(tabName) {
-    activeSideTab = tabName;
-    document.querySelectorAll('[data-side-tab]').forEach((t) => {
-      t.classList.toggle('active', t.dataset.sideTab === activeSideTab);
-    });
-    $('side-panel-chat').classList.toggle('hidden', activeSideTab !== 'chat');
-    $('side-panel-notes').classList.toggle('hidden', activeSideTab !== 'notes');
-    $('side-panel-log').classList.toggle('hidden', activeSideTab !== 'log');
-    if (tabName === 'chat' && gameState) {
-      lastSeenChatCount = (gameState.chat || []).length;
-      $('chat-unread-dot').classList.add('hidden');
-    }
-  }
-
-  // Header Settings Popover Menus (Lobby & Game)
-  function bindSettingsMenu(btnId, menuId) {
-    const btn = $(btnId);
-    const menu = $(menuId);
-    if (!btn || !menu) return () => {};
-
-    const close = () => {
-      menu.classList.add('hidden');
-      btn.setAttribute('aria-expanded', 'false');
-      btn.classList.remove('is-open');
-    };
-
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = menu.classList.contains('hidden');
-      closeAllSettingsMenus();
-      if (willOpen) {
-        menu.classList.remove('hidden');
-        btn.setAttribute('aria-expanded', 'true');
-        btn.classList.add('is-open');
-      }
-    });
-
-    menu.addEventListener('click', (e) => {
-      if (e.target.closest('.settings-menu-item')) {
-        close();
-      }
-    });
-
-    return close;
-  }
-
-  const menuClosers = [
-    bindSettingsMenu('btn-game-settings-menu', 'game-settings-menu'),
-    bindSettingsMenu('btn-lobby-settings-menu', 'lobby-settings-menu')
-  ];
-
-  function closeAllSettingsMenus() {
-    menuClosers.forEach((fn) => fn());
-  }
-
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.settings-menu-wrap')) {
-      closeAllSettingsMenus();
-    }
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAllSettingsMenus();
-  });
-
-  $('btn-open-drawer-chat').addEventListener('click', () => openDrawer('chat'));
-  $('btn-open-drawer-log')?.addEventListener('click', () => openDrawer('log'));
-  $('btn-close-drawer').addEventListener('click', closeDrawer);
-  $('drawer-backdrop').addEventListener('click', closeDrawer);
-
-  document.querySelectorAll('[data-side-tab]').forEach((tab) => {
-    tab.addEventListener('click', () => setSideTab(tab.dataset.sideTab));
-  });
-
-  // Role Guide Modal (with team filter tabs)
-  let activeGuideTeam = 'all';
-
-  function renderGuideRoles() {
-    const defs = Object.values(gameState?.roleDefs || FALLBACK_ROLES);
-    const filtered = activeGuideTeam === 'all' ? defs : defs.filter((r) => r.team === activeGuideTeam);
-    const html = filtered
-      .map(
-        (r) => `
-        <div class="guide-role-card ${r.team}">
-          <div class="guide-role-art">
-            <img class="guide-role-thumb" src="/assets/roles/${r.artId || r.id}.png?v=3" alt="${escapeHtml(r.name)}" onerror="this.parentElement.style.display='none'" />
-          </div>
-          <div class="guide-role-head">
-            <strong>${escapeHtml(r.name)}</strong>
-            <span class="team-pill ${r.team}">${TEAM_LABELS[r.team]}</span>
-          </div>
-          <p>${escapeHtml(r.shortDesc)}</p>
-        </div>`
-      )
-      .join('');
-    $('guide-roles-list').innerHTML = html;
-    document.querySelectorAll('[data-guide-team]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.guideTeam === activeGuideTeam);
-    });
-  }
-
-  function openGuide() {
-    activeGuideTeam = 'all';
-    const orderAcc = $('guide-order-acc');
-    if (orderAcc) orderAcc.open = false;
-    renderGuideRoles();
-    $('dialog-guide').showModal();
-  }
-
-  document.querySelectorAll('[data-guide-team]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeGuideTeam = btn.dataset.guideTeam;
-      renderGuideRoles();
-    });
-  });
-
-  $('btn-open-guide-landing').addEventListener('click', openGuide);
-  $('btn-open-guide-lobby').addEventListener('click', openGuide);
-  $('btn-open-guide-guest').addEventListener('click', openGuide);
-  $('btn-open-guide-game').addEventListener('click', openGuide);
-  $('btn-close-guide').addEventListener('click', () => $('dialog-guide').close());
-  $('dialog-guide').addEventListener('click', (e) => {
-    if (e.target === $('dialog-guide')) $('dialog-guide').close();
-  });
-
-  // Render Lobby
-  function renderLobby() {
-    const s = gameState;
-    const isHost = Boolean(s.me?.isHost);
-
-    $('lobby-room-code').textContent = s.code;
-    $('lobby-player-count').textContent = `${s.players.length} / 16`;
-
-    $('lobby-grid').classList.toggle('guest-mode', !isHost);
-    $('guest-lobby-banner').classList.toggle('hidden', isHost);
-    $('guest-how-to-play')?.classList.toggle('hidden', isHost);
-    if (!isHost) {
-      const readyCount = s.players.filter((p) => p.ready).length;
-      $('guest-lobby-summary').textContent =
-        `${readyCount} / ${s.players.length} oyuncu hazır • Gece ${s.settings.nightDuration}sn / Gündüz ${s.settings.dayDuration}sn`;
-      const readyBtn = $('btn-toggle-ready');
-      const amReady = Boolean(s.me?.ready);
-      readyBtn.textContent = amReady ? '✓ Hazır' : 'Hazır';
-      readyBtn.classList.toggle('btn-ready-active', amReady);
-      readyBtn.classList.toggle('btn-primary', !amReady);
-    }
-
-    document.querySelectorAll('.host-only').forEach((el) => {
-      el.classList.toggle('hidden', !isHost);
-    });
-    $('waiting-host-msg').classList.toggle('hidden', isHost);
-    $('settings-mode-note').textContent = isHost
-      ? 'Kurucusun — rolleri ve süreleri düzenleyebilirsin'
-      : 'Kurucunun yaptığı ayarları canlı görüyorsun';
-
-    const listHtml = s.players
-      .map((p) => {
-        const initials = escapeHtml(p.name.slice(0, 2).toUpperCase());
-        const isSelf = p.id === s.me?.id;
-        const photoUrl = playerAvatarUrl(p);
-        const badges = [
-          p.isHost ? '<span class="tag tag-host">Kurucu</span>' : '',
-          p.isBot ? '<span class="tag tag-bot">Bot</span>' : '',
-          isSelf ? '<span class="tag">Sen</span>' : '',
-          p.ready && !p.isHost ? '<span class="tag tag-ready">✓ Hazır</span>' : '',
-          !p.isBot && !p.connected ? '<span class="tag tag-offline">Bağlantı Koptu</span>' : ''
-        ].join('');
-
-        const innerAvatar = photoUrl
-          ? `<img class="avatar-photo-img" src="${photoUrl}" alt="${escapeHtml(p.name)}" onerror="this.remove()" />`
-          : initials;
-
-        const avatarEl = isSelf
-          ? `<button class="avatar-dot is-self-editable ${photoUrl ? 'has-photo' : ''}" style="background:${p.color}" data-open-photo="1" type="button" title="Profil fotoğrafı ekle veya değiştir" aria-label="Profil fotoğrafı ekle veya değiştir">${innerAvatar}<span class="avatar-cam-badge" aria-hidden="true">📷</span></button>`
-          : `<div class="avatar-dot ${photoUrl ? 'has-photo' : ''}" style="background:${p.color}">${innerAvatar}</div>`;
-
-        const rightAction =
-          !isSelf && isHost
-            ? `<button class="btn btn-danger-ghost btn-xs" data-kick-id="${p.id}" type="button">Çıkar</button>`
-            : '';
-
-        return `
-          <li class="player-row ${isSelf ? 'is-self-row' : ''}">
-            <div class="player-row-left">
-              ${avatarEl}
-              <span class="player-name">${escapeHtml(p.name)}</span>
-              ${badges}
-            </div>
-            ${rightAction}
-          </li>`;
-      })
-      .join('');
-    $('lobby-players-list').innerHTML = listHtml;
-
-    $('lobby-players-list').querySelectorAll('[data-open-photo]').forEach((btn) => {
-      btn.addEventListener('click', () => openPhotoSourceModal());
-    });
-    $('lobby-players-list').querySelectorAll('[data-kick-id]').forEach((btn) => {
-      btn.addEventListener('click', () => send({ type: 'kick_player', targetId: btn.dataset.kickId }));
-    });
-
-    const totalBadge = $('role-total-badge');
-    const matched = s.configuredRoleTotal === s.players.length && s.players.length >= 4;
-    totalBadge.textContent = `${s.configuredRoleTotal} / ${s.players.length} Rol`;
-    totalBadge.className = `badge ${matched ? 'badge-ok' : 'badge-warn'}`;
-
-    const maxSlots = Math.max(4, s.players.length);
-    const atCap = s.configuredRoleTotal >= maxSlots;
-
-    $('rand-count-good').textContent = s.settings.randomCounts.good;
-    $('rand-count-bad').textContent = s.settings.randomCounts.bad;
-    $('rand-count-neutral').textContent = s.settings.randomCounts.neutral;
-    document.querySelectorAll('[data-random-team]').forEach((btn) => {
-      const team = btn.dataset.randomTeam;
-      const delta = Number(btn.dataset.delta);
-      const curVal = s.settings.randomCounts[team] || 0;
-      btn.disabled = !isHost || (delta > 0 && atCap) || (delta < 0 && curVal <= 0);
-    });
-
-    const defs = Object.values(s.roleDefs || FALLBACK_ROLES);
-
-    // Compute exact Team Totals (Fixed + Random per team) & proactive balance hint
-    const fixedByTeam = { good: 0, bad: 0, neutral: 0 };
-    for (const r of defs) {
-      fixedByTeam[r.team] = (fixedByTeam[r.team] || 0) + (s.settings.fixedRoles[r.id] || 0);
-    }
-    const totalGood = fixedByTeam.good + (s.settings.randomCounts.good || 0);
-    const totalBad = fixedByTeam.bad + (s.settings.randomCounts.bad || 0);
-    const totalNeutral = fixedByTeam.neutral + (s.settings.randomCounts.neutral || 0);
-
-    $('total-team-good').textContent = fixedByTeam.good > 0 ? `Toplam: ${totalGood} (${fixedByTeam.good} sabit)` : `Toplam: ${totalGood}`;
-    $('total-team-bad').textContent = fixedByTeam.bad > 0 ? `Toplam: ${totalBad} (${fixedByTeam.bad} sabit)` : `Toplam: ${totalBad}`;
-    $('total-team-neutral').textContent = fixedByTeam.neutral > 0 ? `Toplam: ${totalNeutral} (${fixedByTeam.neutral} sabit)` : `Toplam: ${totalNeutral}`;
-    $('team-totals-summary').innerHTML =
-      `<span class="tot-good">${totalGood} İyi</span> · <span class="tot-bad">${totalBad} Kötü</span> · <span class="tot-neutral">${totalNeutral} Tarafsız</span>`;
-
-    const warnBar = $('balance-warning-bar');
-    const pCount = Math.max(4, s.players.length);
-    const recommendedMaxBad = pCount <= 6 ? 1 : pCount <= 11 ? 2 : 3;
-    if (totalBad > recommendedMaxBad) {
-      warnBar.textContent = `⚠️ Denge Uyarısı: Her Kötü bağımsız saldırabildiği için ${pCount} kişide ${totalBad} Kötü çok güçlü olabilir (önerilen: en fazla ${recommendedMaxBad}).`;
-      warnBar.classList.remove('hidden');
-    } else if (totalBad > 0 && totalGood < totalBad * 2) {
-      warnBar.textContent = `⚠️ Denge Uyarısı: İyi sayısı (${totalGood}) Kötü sayısına (${totalBad}) göre düşük — oyun 1-2 turda bitebilir.`;
-      warnBar.classList.remove('hidden');
-    } else {
-      warnBar.classList.add('hidden');
-    }
-    const groups = [
-      { key: 'good', icon: '🛡️', label: 'İyi Roller' },
-      { key: 'bad', icon: '🩸', label: 'Kötü Roller' },
-      { key: 'neutral', icon: '⚖️', label: 'Tarafsız Roller' }
-    ];
-
-    $('roles-config-container').innerHTML = groups
-      .map((g) => {
-        const teamDefs = defs.filter((r) => r.team === g.key);
-        const poolCount = (s.settings.randomPool[g.key] || []).length;
-        const fixedCount = fixedByTeam[g.key] || 0;
-        const accKey = `role-${g.key}`;
-        const isOpen = openLobbyAccordions.has(accKey);
-
-        const items = teamDefs
-          .map((r) => {
-            const count = s.settings.fixedRoles[r.id] || 0;
-            const inPool = (s.settings.randomPool[g.key] || []).includes(r.id);
-            return `
-              <div class="role-config-item" title="${escapeHtml(r.shortDesc)}">
-                <label class="role-config-left">
-                  <input type="checkbox" data-pool-team="${g.key}" data-pool-role="${r.id}" ${inPool ? 'checked' : ''} ${!isHost ? 'disabled' : ''} />
-                  <span class="role-mini-icon">${roleIcon(r.id)}</span>
-                  <span class="role-config-name">${escapeHtml(r.name)}</span>
-                </label>
-                <div class="stepper">
-                  <button class="step-btn" data-fixed-role="${r.id}" data-delta="-1" type="button" ${!isHost || count <= 0 ? 'disabled' : ''}>−</button>
-                  <span class="step-val">${count}</span>
-                  <button class="step-btn" data-fixed-role="${r.id}" data-delta="1" type="button" ${!isHost || atCap ? 'disabled' : ''}>+</button>
-                </div>
-              </div>`;
-          })
-          .join('');
-
-        return `
-          <details class="settings-acc team-${g.key}" data-acc="${accKey}" ${isOpen ? 'open' : ''}>
-            <summary class="settings-acc-head">
-              <span class="acc-title">${g.icon} ${g.label}</span>
-              <span class="acc-right">
-                <span class="acc-summary-pill team-${g.key}">${fixedCount} sabit · ${poolCount}/${teamDefs.length} havuz</span>
-                <span class="acc-chevron" aria-hidden="true">▾</span>
-              </span>
-            </summary>
-            <div class="settings-acc-body">
-              <div class="acc-hint-row">Tik = Rastgele havuzda olsun · +/- = Kesin eklenecek adet</div>
-              <div class="roles-config-grid">${items}</div>
-            </div>
-          </details>`;
-      })
-      .join('');
-
-    $('roles-config-container').querySelectorAll('details[data-acc]').forEach((det) => {
-      det.addEventListener('toggle', () => {
-        if (det.open) openLobbyAccordions.add(det.dataset.acc);
-        else openLobbyAccordions.delete(det.dataset.acc);
-      });
-    });
-
-    const rulesSummaryEl = $('rules-summary-pill');
-    if (rulesSummaryEl) {
-      const revealTxt = s.settings.revealRoleOnDeath ? 'Rol Açık' : 'Rol Gizli';
-      const voteTxt = s.settings.showVotesPublicly !== false ? 'Oy Açık' : 'Oy Gizli';
-      const killTxt = s.settings.singleBadKill ? ' · Tekli Kötü' : '';
-      const bonusSec = s.settings.cardBonusSec ?? 3;
-      const bonusTxt = bonusSec > 0 ? ` · +${bonusSec}sn kart` : '';
-      rulesSummaryEl.textContent = `${s.settings.nightDuration}sn / ${s.settings.dayDuration}sn · ${revealTxt} · ${voteTxt}${killTxt}${bonusTxt}`;
-    }
-
-    $('roles-config-container').querySelectorAll('[data-fixed-role]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (!isHost) return;
-        const roleId = btn.dataset.fixedRole;
-        const delta = Number(btn.dataset.delta);
-        const cur = s.settings.fixedRoles[roleId] || 0;
-        const next = Math.max(0, Math.min(16, cur + delta));
-        send({ type: 'update_settings', settings: { fixedRoles: { [roleId]: next } } });
-      });
-    });
-
-    $('roles-config-container').querySelectorAll('[data-pool-role]').forEach((chk) => {
-      chk.addEventListener('change', () => {
-        if (!isHost) return;
-        const team = chk.dataset.poolTeam;
-        const roleId = chk.dataset.poolRole;
-        const set = new Set(s.settings.randomPool[team] || []);
-        if (chk.checked) set.add(roleId);
-        else if (set.size > 1) set.delete(roleId);
-        else {
-          chk.checked = true;
-          return showToast('Her takımın rastgele havuzunda en az 1 rol kalmalı.');
-        }
-        send({ type: 'update_settings', settings: { randomPool: { [team]: Array.from(set) } } });
-      });
-    });
-
-    $('setting-night-duration').value = s.settings.nightDuration;
-    $('setting-day-duration').value = s.settings.dayDuration;
-    if ($('setting-card-bonus')) $('setting-card-bonus').value = s.settings.cardBonusSec ?? 3;
-    $('setting-survivor-shields').value = s.settings.survivorShields;
-    $('setting-reveal-death').checked = s.settings.revealRoleOnDeath;
-    $('setting-show-votes').checked = s.settings.showVotesPublicly !== false;
-    if ($('setting-single-bad-kill')) $('setting-single-bad-kill').checked = Boolean(s.settings.singleBadKill);
-    ['setting-night-duration', 'setting-day-duration', 'setting-card-bonus', 'setting-survivor-shields', 'setting-reveal-death', 'setting-show-votes', 'setting-single-bad-kill'].forEach((id) => {
-      if ($(id)) $(id).disabled = !isHost;
-    });
-
-    $('btn-start-game').disabled = !matched;
-    renderChatInto($('lobby-chat-messages'), s.chat);
-  }
-
-  // Render Game
-  function renderGame(phaseChanged = false, justDealt = false) {
-    const s = gameState;
-    const isHost = Boolean(s.me?.isHost);
-
-    $('btn-topbar-lobby').classList.toggle('hidden', !isHost);
-    $('btn-game-leave')?.classList.toggle('hidden', isHost);
-    if (s.phase === 'mayor') {
-      $('phase-icon').textContent = '👑';
-      $('phase-title').textContent = 'Muhtar Seçimi';
-      $('progress-pill').textContent = `${s.submittedCount}/${s.aliveCount} oy`;
-      $('progress-pill').classList.toggle('hidden', Boolean(s.me?.alive));
-    } else if (s.phase === 'night') {
-      $('phase-icon').textContent = '🌙';
-      $('phase-title').textContent = `${s.round}. Gece`;
-      $('progress-pill').textContent = `${s.submittedCount}/${s.aliveCount}`;
-      $('progress-pill').classList.toggle('hidden', Boolean(s.me?.alive));
-    } else if (s.phase === 'mayor') {
-      $('village-heading').textContent = '👑 Köyün Muhtarını Seçin';
-      const myVote = me.currentVote;
-      const votedName = myVote && myVote !== 'skip' ? s.players.find((p) => p.id === myVote)?.name : null;
-      hintText = myVote
-        ? myVote === 'skip'
-          ? 'Oyun: Pas'
-          : `Muhtar oyun: ${votedName}`
-        : 'Oyunu konuşarak yönetecek kişiyi seçin (kendine oy verebilirsin)';
-
-      const skipCount = s.players.filter((p) => p.alive && p.voteTarget === 'skip').length;
-      const skipBadgeHtml = `<span class="btn-count-badge" aria-label="${skipCount} kişi pas geçti">${skipCount}</span>`;
-      const voteProgressHtml = `<span class="action-progress-pill" title="Toplam kullanılan oy"><strong>${s.submittedCount}</strong><span class="pill-sep">/</span><span>${s.aliveCount}</span><small>oy</small></span>`;
-
-      actionConfig = {
-        html: `
-          <button data-act="vote-mayor" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>Muhtar Seç</button>
-          <button data-act="skip-mayor" class="btn btn-secondary btn-sm btn-with-badge" type="button"><span>Pas</span>${skipBadgeHtml}</button>
-          ${voteProgressHtml}
-        `,
-        bindings: {
-          '[data-act="vote-mayor"]': () => {
-            if (selectedTargetId) send({ type: 'day_vote', targetId: selectedTargetId });
-          },
-          '[data-act="skip-mayor"]': () => send({ type: 'day_vote', targetId: 'skip' })
-        }
-      };
-    } else if (s.phase === 'day') {
-      $('phase-icon').textContent = '☀️';
-      $('phase-title').textContent = `${s.round}. Gün`;
-      $('progress-pill').textContent = `${s.submittedCount}/${s.aliveCount} oy`;
-      $('progress-pill').classList.toggle('hidden', Boolean(s.me?.alive));
-    } else if (s.phase === 'ended') {
-      const winTeam = s.winner?.team;
-      $('phase-icon').textContent = winTeam === 'good' ? '🛡️' : winTeam === 'bad' ? '🩸' : '👑';
-      $('phase-title').textContent = 'Oyun Bitti';
-      $('progress-pill').classList.add('hidden');
-    }
-
-    const winBanner = $('winner-banner');
-    const winBottomActions = $('winner-bottom-actions');
-    if (s.phase === 'ended' && s.winner) {
-      winBanner.classList.remove('hidden', 'team-good', 'team-bad', 'team-neutral', 'team-draw');
-      winBanner.classList.add(`team-${s.winner.team}`);
-      const emblemEl = $('winner-emblem');
-      if (emblemEl) {
-        emblemEl.textContent = s.winner.team === 'good' ? '🛡️' : s.winner.team === 'bad' ? '🩸' : s.winner.team === 'neutral' ? '👑' : '⚖️';
-      }
-      const cleanTitle =
-        s.winner.team === 'good'
-          ? 'İyiler Kazandı!'
-          : s.winner.team === 'bad'
-            ? 'Kötüler Kazandı!'
-            : s.winner.title;
-      $('winner-title').textContent = cleanTitle;
-      $('winner-reason').textContent = s.winner.reason;
-
-      const winPlayers = (s.winner.winners || [])
-        .map((id) => s.players.find((p) => p.id === id))
-        .filter(Boolean);
-      const avatarsEl = $('winner-avatars');
-      if (avatarsEl) {
-        avatarsEl.innerHTML = winPlayers.length
-          ? winPlayers
-              .map((wp) => {
-                const initials = escapeHtml(wp.name.slice(0, 2).toUpperCase());
-                const photoUrl = playerAvatarUrl(wp);
-                const roleDef = wp.revealedRole ? (s.roleDefs || FALLBACK_ROLES)[wp.revealedRole] : null;
-                const inner = photoUrl
-                  ? `<img class="avatar-photo-img" src="${photoUrl}" alt="${escapeHtml(wp.name)}" onerror="this.remove()" />`
-                  : initials;
-                return `
-                  <div class="winner-avatar-card">
-                    <div class="winner-avatar-circle ${photoUrl ? 'has-photo' : ''}" style="background:${wp.color}">${inner}</div>
-                    <span class="winner-avatar-name">${escapeHtml(wp.name)}</span>
-                    ${roleDef ? `<span class="winner-avatar-role team-pill ${roleDef.team}">${escapeHtml(roleDef.name)}</span>` : ''}
-                  </div>`;
-              })
-              .join('')
-          : '<span class="winner-empty-note">Bu oyunda kazanan yok.</span>';
-      }
-
-      if (winBottomActions) winBottomActions.classList.toggle('hidden', !isHost);
-      $('btn-return-lobby').classList.toggle('hidden', !isHost);
-    } else {
-      winBanner.classList.add('hidden');
-      if (winBottomActions) winBottomActions.classList.add('hidden');
-      $('btn-return-lobby').classList.add('hidden');
-    }
-
-    $('council-badge').classList.toggle('hidden', s.phase !== 'day');
-    renderRoleCard(justDealt);
-    renderStatusAndActions();
-    renderVillageGrid(phaseChanged);
-    renderSidebar();
-  }
-
-  function renderRoleCard(justDealt) {
-    const s = gameState;
-    const me = s.me;
-    if (!me) return;
-
-    const card = $('my-role-card');
-    if (s.phase === 'ended') {
-      card.classList.add('hidden');
-      return;
-    }
-    const isHiddenNow = roleHidden && s.phase !== 'ended';
-    card.classList.remove('hidden', 'team-good', 'team-bad', 'team-neutral', 'role-just-dealt', 'is-role-hidden');
-    if (isHiddenNow) {
-      card.classList.add('is-role-hidden');
-    } else {
-      if (me.roleTeam) card.classList.add(`team-${me.roleTeam}`);
-      if (justDealt) {
-        void card.offsetWidth;
-        card.classList.add('role-just-dealt');
-      }
-    }
-
-    const portraitImg = $('my-role-portrait-img');
-    const emblemEl = $('my-role-emblem');
-
-    if (isHiddenNow) {
-      portraitImg.classList.add('hidden');
-      emblemEl.classList.remove('hidden');
-      emblemEl.innerHTML = '<span>?</span>';
-      $('my-role-name').textContent = '••••••';
-      $('my-role-team').textContent = 'Gizli';
-      $('my-role-team').className = 'team-pill';
-      $('my-role-mini-note').textContent = 'Görmek için dokun';
-      syncRoleExpandUi();
-      return;
-    }
-
-    const showRealRole = s.phase === 'ended' || !me.alive;
-    const artRoleId = roleArtId(showRealRole && me.actualRoleId ? me.actualRoleId : me.roleId);
-    emblemEl.innerHTML = roleIcon(artRoleId);
-    if (artRoleId) {
-      const targetSrc = `/assets/roles/${artRoleId}.png?v=3`;
-      if (portraitImg.dataset.roleSrc !== targetSrc) {
-        portraitImg.dataset.roleSrc = targetSrc;
-        portraitImg.onload = () => {
-          portraitImg.classList.remove('hidden');
-          emblemEl.classList.add('hidden');
-        };
-        portraitImg.onerror = () => {
-          portraitImg.classList.add('hidden');
-          emblemEl.classList.remove('hidden');
-        };
-        portraitImg.src = targetSrc;
-        portraitImg.alt = me.roleName || artRoleId;
-      } else if (portraitImg.complete && portraitImg.naturalWidth > 0) {
-        portraitImg.classList.remove('hidden');
-        emblemEl.classList.add('hidden');
-      }
-    }
-    const displayName = showRealRole && me.wasDeli
-      ? `Deli (${s.roleDefs[me.disguiseRoleId]?.name || 'Bilinmiyor'} sanıyordun)`
-      : me.roleName || '---';
-
-    $('my-role-name').textContent = displayName;
-    const teamPill = $('my-role-team');
-    teamPill.textContent = TEAM_LABELS[me.roleTeam] || '';
-    teamPill.className = `team-pill ${me.roleTeam || ''}`;
-    $('my-role-desc').textContent = me.roleDesc || '';
-
-    const extras = [];
-    if (!me.alive) {
-      extras.push('💀 Hayatını kaybettin — İzleyici modundasın: tüm roller açık (yüz yüze oyunda ipucu verme!).');
-    }
-    if (me.roleId === 'survivor') extras.push(`🛡️ Kalan kalkan hakkın: ${me.shieldsLeft}`);
-    if (me.roleId === 'ispiyoncu' || me.roleId === 'kotu_ispiyoncu') {
-      extras.push(
-        (me.spyUsesLeft ?? 0) > 0
-          ? `📜 Rol öğrenme hakkın: ${me.spyUsesLeft} (oyun boyunca 1 kez)`
-          : '📜 Rol öğrenme hakkını bu oyunda kullandın (0 hak).'
-      );
-    }
-    if (me.roleId === 'bombaci') {
-      const bombedNames = (me.plantedBombs || [])
-        .map((id) => s.players.find((p) => p.id === id && p.alive)?.name)
-        .filter(Boolean);
-      extras.push(
-        bombedNames.length
-          ? `💣 Bombalı evler (${bombedNames.length}): ${bombedNames.join(', ')}`
-          : '💣 Henüz yerleştirdiğin canlı bomba yok.'
-      );
-    }
-    if (me.roleTeam === 'bad') {
-      const allies = s.players
-        .filter((p) => p.revealedRole && s.roleDefs[p.revealedRole]?.team === 'bad' && p.id !== me.id)
-        .map((p) => `${p.name} (${s.roleDefs[p.revealedRole]?.name || 'Kötü'})`);
-      if (allies.length) extras.push(`🦇 Kötü Takım: ${allies.join(', ')}`);
-    }
-
-    const extraEl = $('my-role-extra');
-    if (extras.length) {
-      extraEl.innerHTML = extras.map((t) => `<div>${escapeHtml(t)}</div>`).join('');
-      extraEl.classList.remove('hidden');
-      $('my-role-mini-note').textContent = extras[0];
-    } else {
-      extraEl.classList.add('hidden');
-      $('my-role-mini-note').textContent = me.roleDesc || '';
-    }
-    syncRoleExpandUi();
-  }
-
-  function renderActionButtonsInto(container, config) {
-    container.innerHTML = config.html;
-    for (const [selector, handler] of Object.entries(config.bindings)) {
-      const el = container.querySelector(selector);
-      if (el) el.addEventListener('click', handler);
-    }
-  }
-
-  function renderStatusAndActions() {
-    const s = gameState;
-    const me = s.me;
-
-    // Structured compact Gothic Night/Council summary card (respects roleHidden privacy toggle!)
-    const stripEl = $('compact-status-strip');
-    const summaryBadges = [];
-    let stripHeading = '';
-
-    if (s.lastMorningSummary && s.phase === 'day') {
-      stripHeading = '☀️ Dün Gece Özeti';
-      const m = s.lastMorningSummary;
-      if (m.deaths.length === 0) {
-        summaryBadges.push('<span class="ns-chip ns-chip-safe">✨ Gece kimse ölmedi</span>');
-      } else {
-        m.deaths.forEach((d) => {
-          let rolePart = '';
-          if (d.roleName) {
-            const bm = roleBadgeMeta(d.roleName, d.roleTeam, d.roleUnknown);
-            rolePart = `<span class="ns-role ${bm.cls}">${escapeHtml(d.roleName)}</span>`;
-          }
-          summaryBadges.push(
-            `<span class="ns-chip ns-chip-death">💀 <strong>${escapeHtml(d.name)}</strong>${rolePart}</span>`
-          );
-        });
-      }
-    } else if (s.lastDaySummary && s.phase === 'night') {
-      stripHeading = '⚖️ Son Konsey';
-      const d = s.lastDaySummary;
-      if (d.lynched) {
-        summaryBadges.push(`<span class="ns-chip ns-chip-death">🪢 Asılan: <strong>${escapeHtml(d.lynched.name)}</strong></span>`);
-      } else {
-        summaryBadges.push('<span class="ns-chip ns-chip-neutral">⚖️ Kimse asılmadı</span>');
-      }
-    }
-
-    const privateNoteHtml =
-      me?.lastPrivateResult && s.phase === 'day'
-        ? roleHidden
-          ? '<div class="ns-private is-masked"><span class="ns-private-ico">🔒</span><span>Kişisel gece sonucun gizli (görmek için göz simgesine dokun)</span></div>'
-          : `<div class="ns-private"><span class="ns-private-ico">🔎</span><span>${escapeHtml(me.lastPrivateResult)}</span></div>`
-        : '';
-
-    if (summaryBadges.length > 0 || privateNoteHtml) {
-      stripEl.innerHTML = `
-        <div class="ns-top">
-          <span class="ns-label">${stripHeading || '📜 Özet'}</span>
-          <button type="button" class="ns-log-link" data-open-log>Günlük ›</button>
-        </div>
-        ${summaryBadges.length ? `<div class="ns-chips">${summaryBadges.join('')}</div>` : ''}
-        ${privateNoteHtml}
-      `;
-      const logBtn = stripEl.querySelector('[data-open-log]');
-      if (logBtn) {
-        logBtn.addEventListener('click', () => openDrawer('log'));
-      }
-      stripEl.classList.remove('hidden');
-    } else {
-      stripEl.innerHTML = '';
-      stripEl.classList.add('hidden');
-    }
-
-    const deskBar = $('action-bar-desktop');
-    const mobBar = $('action-bar-mobile');
-    const mobDock = $('mobile-action-dock');
-    const mobHint = $('mobile-dock-hint');
-
-    deskBar.innerHTML = '';
-    mobBar.innerHTML = '';
-    mobDock.classList.add('hidden');
-
-    if (s.phase === 'ended') {
-      $('village-heading').textContent = 'Gerçek Roller';
-      return;
-    }
-
-    if (!me?.alive) {
-      $('village-heading').textContent = 'Köy (İzleyici 💀)';
-      return;
-    }
-
-    let actionConfig = null;
-    let hintText = '';
-
-    if (s.phase === 'night') {
-      const promptHeading =
-        me.actionType === 'bomb_or_detonate'
-          ? 'Bomba yerleştir veya patlat'
-          : me.roleId === 'ispiyoncu' && (me.spyUsesLeft ?? 0) <= 0
-            ? 'Rol öğrenme hakkın bitti'
-            : me.actionLabel || 'Bir oyuncu seç';
-      $('village-heading').textContent = `🌙 ${promptHeading}`;
-      const submitted = me.currentNightAction;
-
-      if (me.actionType === 'shield_or_skip') {
-        hintText = submitted
-          ? `Kilitlendi: ${submitted.type === 'shield' ? 'Kalkan' : 'Pas'}`
-          : '';
-        actionConfig = {
-          html: `
-            <button data-act="shield" class="btn btn-primary btn-sm" type="button" ${me.shieldsLeft <= 0 ? 'disabled' : ''}>🛡️ Kalkan (${me.shieldsLeft})</button>
-            <button data-act="skip" class="btn btn-secondary btn-sm" type="button">Pas</button>
-          `,
-          bindings: {
-            '[data-act="shield"]': () => send({ type: 'night_action', action: { type: 'shield' } }),
-            '[data-act="skip"]': () => send({ type: 'night_action', action: { type: 'skip' } })
-          }
-        };
-      } else if (me.actionType === 'bomb_or_detonate') {
-        const aliveBombedCount = (me.plantedBombs || []).filter((id) => s.players.find((p) => p.id === id && p.alive)).length;
-        hintText = submitted
-          ? `Kilitlendi: ${submitted.type === 'detonate' ? 'PATLAT' : s.players.find((p) => p.id === submitted.targetId)?.name || 'Bomba'}`
-          : '';
-        actionConfig = {
-          html: `
-            <button data-act="bomb" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>💣 Bomba</button>
-            <button data-act="detonate" class="btn btn-warning btn-sm" type="button" ${aliveBombedCount <= 0 ? 'disabled' : ''}>💥 Patlat (${aliveBombedCount})</button>
-            <button data-act="skip" class="btn btn-ghost btn-sm" type="button">Pas</button>
-          `,
-          bindings: {
-            '[data-act="bomb"]': () => {
-              if (selectedTargetId) send({ type: 'night_action', action: { type: 'bomb', targetId: selectedTargetId } });
-            },
-            '[data-act="detonate"]': () => send({ type: 'night_action', action: { type: 'detonate' } }),
-            '[data-act="skip"]': () => send({ type: 'night_action', action: { type: 'skip' } })
-          }
-        };
-      } else if (me.actionType === 'bad_dual') {
-        const chosenName = submitted?.targetId
-          ? s.players.find((p) => p.id === submitted.targetId)?.name
-          : null;
-        const canKillTarget = Boolean(selectedTargetId && selectedTargetId !== me.id);
-        const blockedCooldown =
-          (me.roleId === 'kotu_buyucu' && me.lastProtectedTargetId && selectedTargetId === me.lastProtectedTargetId) ||
-          (me.roleId === 'kotu_polis' && me.lastBlockedTargetId && selectedTargetId === me.lastBlockedTargetId);
-        const spyExhausted = me.roleId === 'kotu_ispiyoncu' && (me.spyUsesLeft ?? 0) <= 0;
-        const canAbilityTarget = Boolean(
-          selectedTargetId &&
-          (me.allowSelfAbility || selectedTargetId !== me.id) &&
-          !blockedCooldown &&
-          !spyExhausted
-        );
-        const abLabel =
-          me.roleId === 'kotu_ispiyoncu'
-            ? `${me.abilityLabel || 'Yetenek'} (${me.spyUsesLeft ?? 0})`
-            : (me.abilityLabel || 'Yetenek');
-        hintText = submitted
-          ? submitted.type === 'skip'
-            ? 'Kilitlendi: Pas geçtin'
-            : `Kilitlendi: ${chosenName} (${submitted.type === 'ability' ? (me.abilityLabel || 'Yetenek') : '🩸 Öldür'})`
-          : blockedCooldown
-            ? 'Dün yetenek kullandın — öldürebilir veya başka hedef seçebilirsin'
-            : s.settings.singleBadKill
-              ? 'Tekli Saldırı: Kötüler çoğunluk oyuyla 1 kişi öldürür'
-              : '';
-        actionConfig = {
-          html: `
-            <button data-act="kill" class="btn btn-primary btn-sm" type="button" ${!canKillTarget ? 'disabled' : ''}>🩸 Öldür</button>
-            <button data-act="ability" class="btn btn-secondary btn-sm" type="button" ${!canAbilityTarget ? 'disabled' : ''}>${escapeHtml(abLabel)}</button>
-            <button data-act="skip" class="btn btn-ghost btn-sm" type="button">Pas</button>
-          `,
-          bindings: {
-            '[data-act="kill"]': () => {
-              if (canKillTarget) send({ type: 'night_action', action: { type: 'kill', targetId: selectedTargetId } });
-            },
-            '[data-act="ability"]': () => {
-              if (canAbilityTarget) send({ type: 'night_action', action: { type: 'ability', targetId: selectedTargetId } });
-            },
-            '[data-act="skip"]': () => send({ type: 'night_action', action: { type: 'skip' } })
-          }
-        };
-      } else if (me.roleId === 'ispiyoncu' && (me.spyUsesLeft ?? 0) <= 0) {
-        hintText = submitted ? 'Kilitlendi: Pas geçtin' : '';
-        actionConfig = {
-          html: `<button data-act="skip" class="btn btn-secondary btn-sm" type="button">Pas (Hakkın bitti)</button>`,
-          bindings: {
-            '[data-act="skip"]': () => send({ type: 'night_action', action: { type: 'skip' } })
-          }
-        };
-      } else {
-        const chosenName = submitted?.targetId
-          ? s.players.find((p) => p.id === submitted.targetId)?.name
-          : null;
-        hintText = submitted
-          ? submitted.type === 'skip'
-            ? 'Kilitlendi: Pas geçtin'
-            : `Kilitlendi: ${chosenName}`
-          : s.settings.singleBadKill && me.roleTeam === 'bad'
-            ? 'Tekli Saldırı: Kötüler çoğunluk oyuyla 1 kişi öldürür'
-            : '';
-
-        actionConfig = {
-          html: `
-            <button data-act="confirm" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>Onayla</button>
-            <button data-act="skip" class="btn btn-secondary btn-sm" type="button">Pas</button>
-          `,
-          bindings: {
-            '[data-act="confirm"]': () => {
-              if (selectedTargetId) send({ type: 'night_action', action: { type: 'target', targetId: selectedTargetId } });
-            },
-            '[data-act="skip"]': () => send({ type: 'night_action', action: { type: 'skip' } })
-          }
-        };
-      }
-    } else if (s.phase === 'mayor') {
-      $('village-heading').textContent = '👑 Köyün Muhtarını Seçin';
-      const myVote = me.currentVote;
-      const votedName = myVote && myVote !== 'skip' ? s.players.find((p) => p.id === myVote)?.name : null;
-      hintText = myVote
-        ? myVote === 'skip'
-          ? 'Oyun: Pas'
-          : `Muhtar oyun: ${votedName}`
-        : 'Oyunu konuşarak yönetecek kişiyi seçin (kendine oy verebilirsin)';
-
-      const skipCount = s.players.filter((p) => p.alive && p.voteTarget === 'skip').length;
-      const skipBadgeHtml = `<span class="btn-count-badge" aria-label="${skipCount} kişi pas geçti">${skipCount}</span>`;
-      const voteProgressHtml = `<span class="action-progress-pill" title="Toplam kullanılan oy"><strong>${s.submittedCount}</strong><span class="pill-sep">/</span><span>${s.aliveCount}</span><small>oy</small></span>`;
-
-      actionConfig = {
-        html: `
-          <button data-act="vote-mayor" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>Muhtar Seç</button>
-          <button data-act="skip-mayor" class="btn btn-secondary btn-sm btn-with-badge" type="button"><span>Pas</span>${skipBadgeHtml}</button>
-          ${voteProgressHtml}
-        `,
-        bindings: {
-          '[data-act="vote-mayor"]': () => {
-            if (selectedTargetId) send({ type: 'day_vote', targetId: selectedTargetId });
-          },
-          '[data-act="skip-mayor"]': () => send({ type: 'day_vote', targetId: 'skip' })
-        }
-      };
-    } else if (s.phase === 'day') {
-      const secretVotes = s.settings.showVotesPublicly === false;
-      $('village-heading').textContent = secretVotes ? '⚖️ Gizli Oylama — Kimi Asalım?' : '⚖️ Kimi Asalım?';
-      const myVote = me.currentVote;
-      const votedName = myVote && myVote !== 'skip' ? s.players.find((p) => p.id === myVote)?.name : null;
-      hintText = myVote
-        ? myVote === 'skip'
-          ? 'Oyun: Pas (Kimseyi asma)'
-          : `Oyun: ${votedName}`
-        : '';
-
-      const skipCount = secretVotes
-        ? 0
-        : s.players.filter((p) => p.alive && p.voteTarget === 'skip').length;
-      const skipBadgeHtml = secretVotes
-        ? ''
-        : `<span class="btn-count-badge" aria-label="${skipCount} kişi pas geçti">${skipCount}</span>`;
-      const voteProgressHtml = `<span class="action-progress-pill" title="Toplam kullanılan oy"><strong>${s.submittedCount}</strong><span class="pill-sep">/</span><span>${s.aliveCount}</span><small>oy</small></span>`;
-
-      actionConfig = {
-        html: `
-          <button data-act="vote" class="btn btn-primary btn-sm" type="button" ${!selectedTargetId ? 'disabled' : ''}>Oy Ver</button>
-          <button data-act="skip-vote" class="btn btn-secondary btn-sm btn-with-badge" type="button"><span>Pas</span>${skipBadgeHtml}</button>
-          ${voteProgressHtml}
-        `,
-        bindings: {
-          '[data-act="vote"]': () => {
-            if (selectedTargetId) send({ type: 'day_vote', targetId: selectedTargetId });
-          },
-          '[data-act="skip-vote"]': () => send({ type: 'day_vote', targetId: 'skip' })
-        }
-      };
-    }
-
-    if (actionConfig) {
-      if (s.phase === 'night') {
-        actionConfig.html += `<span class="action-progress-pill is-night" title="Aksiyon tamamlayan oyuncu"><strong>${s.submittedCount}</strong><span class="pill-sep">/</span><span>${s.aliveCount}</span></span>`;
-      }
-      renderActionButtonsInto(deskBar, actionConfig);
-      renderActionButtonsInto(mobBar, actionConfig);
-      mobHint.textContent = hintText;
-      mobHint.classList.toggle('hidden', !hintText);
-      mobDock.classList.remove('hidden');
-    }
-  }
-
-  function renderVillageGrid(phaseChanged = false) {
-    const s = gameState;
-    const me = s.me;
-
-    const showVotesPublicly = s.settings.showVotesPublicly !== false;
-    const voteCounts = new Map();
-    if ((s.phase === 'day' && showVotesPublicly) || s.phase === 'mayor') {
-      for (const p of s.players) {
-        if (p.alive && p.voteTarget && p.voteTarget !== 'skip') {
-          voteCounts.set(p.voteTarget, (voteCounts.get(p.voteTarget) || 0) + 1);
-        }
-      }
-    }
-
-    const morningDeathMap = new Map();
-    if ((s.phase === 'day' || s.phase === 'ended') && s.lastMorningSummary?.round === s.round) {
-      for (const d of s.lastMorningSummary.deaths || []) morningDeathMap.set(d.id, d);
-    }
-
-    const isSpyEmpty = me?.roleId === 'ispiyoncu' && (me.spyUsesLeft ?? 0) <= 0;
-    const canSelectNight =
-      s.phase === 'night' &&
-      me?.alive &&
-      me.actionType !== 'shield_or_skip' &&
-      !isSpyEmpty;
-    const allowSelfNight = me?.actionType === 'target_any' || (me?.actionType === 'bad_dual' && me?.allowSelfAbility);
-    const canSelectDay = s.phase === 'day' && me?.alive;
-    const canSelectMayor = s.phase === 'mayor' && me?.alive;
-
-    const myNightAct = s.phase === 'night' ? me?.currentNightAction : null;
-
-    const html = s.players
-      .map((p) => {
-        const isSelf = p.id === me?.id;
-        const blockedSameProtect = s.phase === 'night' && me?.roleId === 'buyucu' && me.lastProtectedTargetId === p.id;
-        const blockedSamePolice = s.phase === 'night' && me?.roleId === 'polis' && me.lastBlockedTargetId === p.id;
-        const selectable =
-          p.alive &&
-          ((canSelectNight && (allowSelfNight || !isSelf) && !blockedSameProtect && !blockedSamePolice) ||
-            (canSelectDay && !isSelf) ||
-            canSelectMayor);
-
-        const isSelected =
-          selectedTargetId === p.id ||
-          (myNightAct?.targetId === p.id) ||
-          ((s.phase === 'day' || s.phase === 'mayor') && me?.currentVote === p.id);
-
-        // Compute role-matched card FX class and badge
-        const fxClasses = [];
-        let fxBadgeHtml = '';
-
-        if (s.phase === 'night' && myNightAct && me?.roleId) {
-          const targetedByMe =
-            myNightAct.targetId === p.id ||
-            (myNightAct.type === 'shield' && isSelf);
-          if (targetedByMe) {
-            const fxBase = s.roleDefs?.[me.roleId]?.baseRole || roleArtId(me.roleId);
-            const fxClass = myNightAct.type === 'kill' ? 'fx-vampir' : `fx-${fxBase}`;
-            const fxLabel =
-              myNightAct.type === 'kill'
-                ? '🩸 Öldür'
-                : myNightAct.type === 'ability' && me.abilityLabel
-                  ? me.abilityLabel
-                  : ROLE_FX_LABEL[me.roleId] || '✓ Seçildi';
-            fxClasses.push(fxClass);
-            fxBadgeHtml = `<span class="card-fx-badge">${escapeHtml(fxLabel)}</span>`;
-          }
-        }
-
-        if (!fxBadgeHtml && me?.roleId === 'bombaci' && (me.plantedBombs || []).includes(p.id) && p.alive) {
-          fxClasses.push('fx-bombed');
-          fxBadgeHtml = `<span class="card-fx-badge">💣 Bombalı</span>`;
-        }
-
-        if (morningDeathMap.has(p.id) && phaseChanged) {
-          fxClasses.push('fx-newly-dead');
-        }
-
-        const votes = voteCounts.get(p.id) || 0;
-        const roleDef = p.revealedRole ? s.roleDefs[p.revealedRole] : null;
-        const disguiseDef = p.revealedDisplayRole ? s.roleDefs[p.revealedDisplayRole] : null;
-        const initials = escapeHtml(p.name.slice(0, 2).toUpperCase());
-
-        const tags = [];
-        if (isSelf) tags.push('<span class="tag">Sen</span>');
-        if (p.isMayor) tags.push('<span class="tag tag-mayor">👑 Muhtar</span>');
-        if (p.isBot) tags.push('<span class="tag tag-bot">Bot</span>');
-        if (!p.alive) {
-          const bombed = morningDeathMap.get(p.id)?.bombed;
-          tags.push(`<span class="tag tag-offline">${bombed ? 'Patladı 💥' : 'Ölü 💀'}</span>`);
-        }
-        if (roleDef) {
-          tags.push(`<span class="team-pill ${roleDef.team}">${escapeHtml(roleDef.name)}</span>`);
-        } else if (p.revealedRoleUnknown) {
-          tags.push('<span class="tag tag-unknown">Bilinmiyor</span>');
-        }
-        if (s.phase === 'night' && p.alive && me?.lastProtectedTargetId === p.id) {
-          tags.push('<span class="tag tag-cooldown">⏳ Dün korundu</span>');
-        }
-        if (s.phase === 'night' && p.alive && me?.lastBlockedTargetId === p.id) {
-          tags.push('<span class="tag tag-cooldown">⏳ Dün engellendi</span>');
-        }
-        if (s.phase === 'night' && me?.roleTeam === 'bad') {
-          // Show fellow Bad-team players currently eyeing OR locked onto THIS target card!
-          const lookingVamps = s.players.filter(
-            (x) => x.id !== me.id && x.alive && !x.vampTargetId && x.vampPreviewTargetId === p.id
-          );
-          const lockedVamps = s.players.filter(
-            (x) => x.id !== me.id && x.alive && x.vampTargetId === p.id
-          );
-          if (s.settings.singleBadKill) {
-            const totalKillVotes = s.players.filter((x) => {
-              if (!x.alive) return false;
-              const isSelfX = x.id === me.id;
-              const actType = isSelfX ? myNightAct?.type : x.vampActionType;
-              const actTarget = isSelfX ? myNightAct?.targetId : x.vampTargetId;
-              return actTarget === p.id && (actType === 'kill' || (actType === 'target' && (isSelfX ? me.roleId === 'vampir' : x.revealedRole === 'vampir')));
-            }).length;
-            if (totalKillVotes > 0) {
-              tags.push(`<span class="tag tag-vamp-lock">🤝 Ortak Oy: ${totalKillVotes}</span>`);
-            }
-          }
-          lockedVamps.forEach((lv) => {
-            const actWord = lv.vampActionType === 'ability' ? 'Yetenek' : 'Öldür';
-            tags.push(`<span class="tag tag-vamp-lock">🔒 ${escapeHtml(lv.name)}: ${actWord}</span>`);
-          });
-          lookingVamps.forEach((lp) => {
-            tags.push(`<span class="tag tag-vamp-preview">👀 ${escapeHtml(lp.name)}</span>`);
-          });
-          if (lockedVamps.length > 0 && !fxClasses.length) {
-            fxClasses.push('fx-vamp-teammate-lock');
-          } else if (lookingVamps.length > 0 && !fxClasses.length) {
-            fxClasses.push('fx-vamp-teammate-preview');
-          }
-        }
-
-        const deliLine =
-          p.revealedIsDeli && disguiseDef
-            ? `<div class="deli-reveal">Kendini ${escapeHtml(disguiseDef.name)} sanıyordu!</div>`
-            : '';
-
-        const votedForLabel =
-          s.phase === 'day' && p.alive && p.voteTarget
-            ? `<div class="tiny-hint">Oy: ${p.voteTarget === 'skip' ? 'Pas' : escapeHtml(s.players.find((x) => x.id === p.voteTarget)?.name || '')}</div>`
-            : s.phase === 'day' && p.alive && !showVotesPublicly && p.hasVotedDay
-              ? '<div class="tiny-hint">✓ Oy verdi</div>'
-              : '';
-
-        const photoUrl = playerAvatarUrl(p);
-        const fallbackText = !p.alive ? '💀' : initials;
-        const avatarHtml =
-          s.phase === 'ended' && roleDef
-            ? `<div class="house-role-frame ${roleDef.team}"><img class="house-role-thumb" src="/assets/roles/${roleDef.artId || roleDef.id}.png?v=3" alt="${escapeHtml(roleDef.name)}" onerror="this.parentElement.outerHTML='<div class=house-avatar style=background:${p.color}>${fallbackText}</div>'" /></div>`
-            : photoUrl
-              ? `<div class="house-avatar has-photo ${!p.alive ? 'is-dead-photo' : ''}" style="background:${p.color}"><img class="avatar-photo-img" src="${photoUrl}" alt="${escapeHtml(p.name)}" onerror="this.parentElement.innerHTML='${fallbackText}'" />${!p.alive ? '<span class="dead-avatar-skull" aria-hidden="true">💀</span>' : ''}</div>`
-              : `<div class="house-avatar" style="background:${p.color}">${fallbackText}</div>`;
-
-        return `
-          <div class="house-card ${selectable ? 'selectable' : ''} ${isSelected ? 'selected' : ''} ${!p.alive ? 'is-dead' : ''} ${isSelf ? 'is-self' : ''} ${fxClasses.join(' ')}" data-player-id="${p.id}" data-selectable="${selectable ? '1' : '0'}">
-            ${p.hasSubmittedNight || (s.phase === 'day' && p.hasVotedDay) ? '<span class="ready-dot" title="Seçimini yaptı"></span>' : ''}
-            ${votes > 0 ? `<span class="vote-badge" title="${votes} oy">${votes}</span>` : ''}
-            ${avatarHtml}
-            <div class="house-name">${escapeHtml(p.name)}</div>
-            <div class="house-meta">${tags.join('')}</div>
-            ${fxBadgeHtml}
-            ${deliLine}
-            ${votedForLabel}
-          </div>`;
-      })
-      .join('');
-
-    const grid = $('village-grid');
-    grid.innerHTML = html;
-
-    grid.querySelectorAll('.house-card[data-selectable="1"]').forEach((card) => {
-      card.addEventListener('click', () => {
-        selectedTargetId = card.dataset.playerId;
-        if (gameState?.phase === 'night' && gameState?.me?.roleTeam === 'bad' && gameState?.me?.alive) {
-          send({ type: 'night_preview', targetId: selectedTargetId });
-        }
-        renderStatusAndActions();
-        renderVillageGrid(false);
-      });
-    });
-  }
-
-  function renderSidebar() {
-    const s = gameState;
-    const me = s.me;
-
-    const isVampNight = s.phase === 'night' && me?.alive && me?.roleTeam === 'bad';
-    const chatLocked = s.phase === 'night' && me?.alive && !isVampNight;
-    const chatBtn = $('btn-open-drawer-chat');
-    chatBtn.classList.toggle('vamp-pulse', Boolean(isVampNight));
-    $('drawer-chat-label').textContent = isVampNight ? '🦇' : '💬';
-
-    const chatLen = (s.chat || []).length;
-    if (drawerOpen && activeSideTab === 'chat') {
-      lastSeenChatCount = chatLen;
-      $('chat-unread-dot').classList.add('hidden');
-    } else if (chatLen > lastSeenChatCount) {
-      $('chat-unread-dot').classList.remove('hidden');
-    }
-    $('input-game-chat').disabled = Boolean(chatLocked);
-    $('btn-send-game-chat').disabled = Boolean(chatLocked);
-    $('input-game-chat').placeholder = isVampNight
-      ? 'Diğer vampirlere fısılda...'
-      : 'Mesaj yaz...';
-
-    if (isVampNight) {
-      $('chat-status-hint').textContent = '🦇 Vampir Fısıltısı — sadece Vampirler görebilir.';
-    } else if (chatLocked) {
-      $('chat-status-hint').textContent = '🌙 Gece boyunca köy sessiz — sohbet sabah açılır.';
-    } else if (!me?.alive && s.phase !== 'ended') {
-      $('chat-status-hint').textContent = '👻 Hayalet Sohbeti — sadece ölen oyuncular görür.';
-    } else {
-      $('chat-status-hint').textContent = '💬 Köy Sohbeti — yüz yüze veya uzaktan konuşmak için.';
-    }
-
-    renderChatInto($('game-chat-messages'), s.chat);
-
-    const notes = me?.privateNotes || [];
-    $('private-notes-list').innerHTML = notes.length
-      ? notes
-          .slice()
-          .reverse()
-          .map((n) => `<li class="log-item"><strong>${n.round}. Gece:</strong> ${escapeHtml(n.text)}</li>`)
-          .join('')
-      : '<li class="log-item">Henüz kişisel gece notun yok.</li>';
-
-    const logs = s.publicLog || [];
-    $('public-log-list').innerHTML = logs.length
-      ? logs
-          .slice()
-          .reverse()
-          .map((l) => `<li class="log-item">${escapeHtml(l.text)}</li>`)
-          .join('')
-      : '<li class="log-item">Oyun günlüğü boş.</li>';
-  }
-
-  function renderChatInto(container, messages) {
-    const wasAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 40;
-    container.innerHTML = (messages || [])
-      .map(
-        (m) => `
-        <div class="chat-msg ${m.deadOnly ? 'dead-only' : ''} ${m.vampOnly ? 'vamp-only' : ''}">
-          <span class="chat-sender" style="color:${m.senderColor || '#f8fafc'}">${m.vampOnly ? '🦇 ' : m.deadOnly ? '👻 ' : ''}${escapeHtml(m.senderName)}:</span>
-          <span>${escapeHtml(m.text)}</span>
-        </div>`
-      )
-      .join('');
-    if (wasAtBottom) container.scrollTop = container.scrollHeight;
+  function enterRoom(mode, name, roomCode) {
+    if (!name) return showToast('Lütfen bir oyuncu adı gir.');
+    if (mode === 'join' && roomCode.length < 4) return showToast('Geçerli bir oda kodu gir.');
+    send({ type: mode === 'join' ? 'join_room' : 'create_room', name, roomCode, photoData: savedAvatarData || undefined });
   }
 
   // Live countdown timer loop (holds full duration while synced reveal overlays play!)
@@ -2206,6 +838,7 @@
   let lastTimerCueKey = null;
   setInterval(() => {
     const timerEl = $('timer-text');
+    if (!timerEl) { lastTimerCueKey = null; return; }
     if (!gameState || !gameState.phaseEndsAt) {
       timerEl.textContent = '--:--';
       timerEl.classList.remove('timer-urgent');
@@ -2214,7 +847,7 @@
       return;
     }
     const nowServer = Date.now() + clockOffsetMs;
-    const totalSec = gameState.phase === 'night' ? gameState.settings.nightDuration : gameState.settings.dayDuration;
+    const totalSec = Math.max(1, (gameState.phaseEndsAt - gameState.phaseActiveAt) / 1000);
     const activeAt = gameState.phaseActiveAt || 0;
     const counting = nowServer >= activeAt && (gameState.phase === 'night' || gameState.phase === 'day');
     const remMs = nowServer < activeAt
@@ -2479,26 +1112,7 @@
   } catch (_) {}
 
   function syncLandingAvatarUi() {
-    const imgEl = $('landing-avatar-img');
-    const initEl = $('landing-avatar-initials');
-    const ctaEl = $('btn-landing-photo-cta');
-    const nameVal = ($('input-name')?.value || '').trim();
-    if (initEl) initEl.textContent = nameVal ? nameVal.slice(0, 2).toUpperCase() : '?';
-    if (savedAvatarData) {
-      if (imgEl) {
-        imgEl.src = savedAvatarData;
-        imgEl.classList.remove('hidden');
-      }
-      initEl?.classList.add('hidden');
-      if (ctaEl) ctaEl.textContent = '📷 Fotoğrafı Değiştir';
-    } else {
-      if (imgEl) {
-        imgEl.removeAttribute('src');
-        imgEl.classList.add('hidden');
-      }
-      initEl?.classList.remove('hidden');
-      if (ctaEl) ctaEl.textContent = '📷 Fotoğraf Ekle / Çek';
-    }
+    ui.refreshPhoto();
   }
 
   function openPhotoSourceModal() {
@@ -2663,11 +1277,6 @@
       openPhotoSourceModal();
     });
 
-    $('btn-landing-avatar')?.addEventListener('click', openPhotoSourceModal);
-    $('btn-landing-photo-cta')?.addEventListener('click', openPhotoSourceModal);
-    $('input-name')?.addEventListener('input', syncLandingAvatarUi);
-    syncLandingAvatarUi();
-
     $('btn-remove-photo')?.addEventListener('click', () => {
       savedAvatarData = null;
       try { localStorage.removeItem('vampir_saved_avatar'); } catch (_) {}
@@ -2702,6 +1311,22 @@
   }
 
   bindAvatarControls();
+
+  const ui = createGameUI({
+    send, enterRoom, leaveCurrentRoom, playerAvatarUrl, showToast, sfx, toggleFullscreen,
+    openPhotoSourceModal, roles: FALLBACK_ROLES, getPhoto: () => savedAvatarData,
+    motionChanged(reduce) {
+      if (reduce) { landingFx?.stop(); fxEngine?.stop(); }
+      else if (!gameState) landingFx?.start();
+    },
+    saveCrest(data) {
+      savedAvatarData = data;
+      try { localStorage.setItem('vampir_saved_avatar', data); } catch (_) {}
+      if (gameState?.me && ws?.readyState === WebSocket.OPEN) send({ type: 'update_avatar', photoData: data });
+      closePhotoSourceModal();
+      ui.refreshPhoto();
+    }
+  });
 
   // Render.com Free plan uyku önleme (oyun/lobi açıkken her 4dk /health pingi)
   function sendKeepAlivePing() {
@@ -2812,6 +1437,7 @@
     return;
   }
 
+  ui.reset();
   const saved = loadSession();
 
   if (saved && (!urlRoom || saved.roomCode === urlRoom)) {
@@ -2820,7 +1446,6 @@
       send({ type: 'join_room', roomCode: session.roomCode, token: session.token });
     });
   } else if (urlRoom) {
-    setEntryMode('join');
-    $('input-room-code').value = urlRoom;
+    ui.invite(urlRoom);
   }
 })();

@@ -149,7 +149,11 @@ async function testUnitEngine() {
   assert.strictEqual(room.lastMorningSummary.savedCount, undefined, 'savedCount must NOT be exposed publicly');
   assert.strictEqual(gozcu.lastPersonalEvent?.kind, 'saved_doctor', 'Saved player must receive saved_doctor personal event');
   assert.strictEqual(doc.lastPersonalEvent?.kind, 'doctor_heal', 'Doctor must receive doctor_heal personal event');
-  assert.strictEqual(deli.lastPersonalEvent?.kind, 'blocked_police', 'Blocked player must receive blocked_police personal event');
+  if (deli.displayRole === 'buyucu') {
+    assert.strictEqual(Boolean(deli.lastPersonalEvent), false, 'Stay-home disguised Deli (Büyücü) is NOT blocked by Police');
+  } else {
+    assert.strictEqual(deli.lastPersonalEvent?.kind, 'blocked_police', 'Blocked player must receive blocked_police personal event');
+  }
 
   // Day 1: Everyone votes out Vampir -> Good (+ Survivor) wins!
   for (const p of room.getAlivePlayers()) {
@@ -494,6 +498,136 @@ async function testUnitEngine() {
   assert.strictEqual(vmp8.lastPersonalEvent?.kind, 'blocked_police', 'Blocked Vampir sees blocked_police');
   assert.strictEqual(srv8.lastPersonalEvent, null, 'Stay-home Survivor who skipped is NOT blocked by Police');
   room8._clearTimer();
+
+  // Test 9: Thief failure messages must be identical for shield protection vs doctor rescue
+  const roomThiefShield = new VampirRoom('THFS1', () => {});
+  const t1 = roomThiefShield.addPlayer({ name: 'T1' });
+  roomThiefShield.addPlayer({ name: 'T2' });
+  roomThiefShield.addPlayer({ name: 'T3' });
+  roomThiefShield.addPlayer({ name: 'T4' });
+  roomThiefShield.settings.fixedRoles = {
+    ...Object.fromEntries(Object.keys(ROLE_DEFS).map((k) => [k, 0])),
+    hirsiz: 1,
+    buyucu: 1,
+    vampir: 1,
+    doktor: 1
+  };
+  roomThiefShield.settings.randomCounts = { good: 0, bad: 0, neutral: 0 };
+  roomThiefShield.startGame(t1.id);
+  roomThiefShield.phase = 'night';
+  roomThiefShield.round = 1;
+  const tsAll = roomThiefShield.getPlayerList();
+  const tsThief = tsAll.find((p) => p.role === 'hirsiz');
+  const tsWiz = tsAll.find((p) => p.role === 'buyucu');
+  const tsVamp = tsAll.find((p) => p.role === 'vampir');
+  const tsDoc = tsAll.find((p) => p.role === 'doktor');
+  roomThiefShield.submitNightAction(tsWiz.id, { type: 'target', targetId: tsDoc.id });
+  roomThiefShield.submitNightAction(tsThief.id, { type: 'target', targetId: tsDoc.id });
+  roomThiefShield.submitNightAction(tsVamp.id, { type: 'skip' });
+  roomThiefShield.submitNightAction(tsDoc.id, { type: 'skip' });
+  assert.strictEqual(tsThief.lastPersonalEvent?.kind, 'thief_fail');
+  assert.strictEqual(tsThief.lastPersonalEvent?.scene, 'thief_fail');
+  assert.strictEqual(tsThief.lastPersonalEvent?.title, 'ROL ÇALINAMADI');
+  assert.strictEqual(
+    tsThief.lastPrivateResult,
+    `Bu gece ${tsDoc.name}'nin rolünü çalamadın. Başka bir gece tekrar deneyebilirsin.`
+  );
+  assert.strictEqual(tsThief.lastPersonalEvent?.subtitle, tsThief.lastPrivateResult);
+  assert.strictEqual(tsThief.role, 'hirsiz', 'Thief keeps role after failed steal on shielded target');
+  roomThiefShield._clearTimer();
+
+  const roomThiefDoc = new VampirRoom('THFD1', () => {});
+  const td1 = roomThiefDoc.addPlayer({ name: 'D1' });
+  roomThiefDoc.addPlayer({ name: 'D2' });
+  roomThiefDoc.addPlayer({ name: 'D3' });
+  roomThiefDoc.addPlayer({ name: 'D4' });
+  roomThiefDoc.settings.fixedRoles = {
+    ...Object.fromEntries(Object.keys(ROLE_DEFS).map((k) => [k, 0])),
+    hirsiz: 1,
+    buyucu: 1,
+    vampir: 1,
+    doktor: 1
+  };
+  roomThiefDoc.settings.randomCounts = { good: 0, bad: 0, neutral: 0 };
+  roomThiefDoc.startGame(td1.id);
+  roomThiefDoc.phase = 'night';
+  roomThiefDoc.round = 1;
+  const tdAll = roomThiefDoc.getPlayerList();
+  const tdThief = tdAll.find((p) => p.role === 'hirsiz');
+  const tdWiz = tdAll.find((p) => p.role === 'buyucu');
+  const tdVamp = tdAll.find((p) => p.role === 'vampir');
+  const tdDoc = tdAll.find((p) => p.role === 'doktor');
+  roomThiefDoc.submitNightAction(tdWiz.id, { type: 'skip' });
+  roomThiefDoc.submitNightAction(tdThief.id, { type: 'target', targetId: tdWiz.id });
+  roomThiefDoc.submitNightAction(tdVamp.id, { type: 'skip' });
+  roomThiefDoc.submitNightAction(tdDoc.id, { type: 'target', targetId: tdWiz.id });
+  assert.strictEqual(tdThief.lastPersonalEvent?.kind, 'thief_fail');
+  assert.strictEqual(tdThief.lastPersonalEvent?.scene, 'thief_fail');
+  assert.strictEqual(tdThief.lastPersonalEvent?.title, 'ROL ÇALINAMADI');
+  assert.strictEqual(
+    tdThief.lastPrivateResult,
+    `Bu gece ${tdWiz.name}'nin rolünü çalamadın. Başka bir gece tekrar deneyebilirsin.`
+  );
+  assert.strictEqual(tdThief.lastPersonalEvent?.subtitle, tdThief.lastPrivateResult);
+  assert.strictEqual(tdThief.role, 'hirsiz', 'Thief keeps role after failed steal on doctor-saved target');
+  roomThiefDoc._clearTimer();
+
+  // Test 10: Büyücü and Kötü Büyücü (ability) must NOT appear as visitors to Gözcü / Kötü Gözcü;
+  // Kötü Büyücü (kill) MUST still appear as a visitor.
+  const roomWizVisit = new VampirRoom('WIZV1', () => {});
+  const wv1 = roomWizVisit.addPlayer({ name: 'W1' });
+  roomWizVisit.addPlayer({ name: 'W2' });
+  roomWizVisit.addPlayer({ name: 'W3' });
+  roomWizVisit.addPlayer({ name: 'W4' });
+  roomWizVisit.addPlayer({ name: 'W5' });
+  roomWizVisit.settings.fixedRoles = {
+    ...Object.fromEntries(Object.keys(ROLE_DEFS).map((k) => [k, 0])),
+    buyucu: 1,
+    kotu_buyucu: 1,
+    gozcu: 1,
+    kotu_gozcu: 1,
+    survivor: 1
+  };
+  roomWizVisit.settings.randomCounts = { good: 0, bad: 0, neutral: 0 };
+  roomWizVisit.startGame(wv1.id);
+  roomWizVisit.phase = 'night';
+  roomWizVisit.round = 1;
+  const wvAll = roomWizVisit.getPlayerList();
+  const wvBuyucu = wvAll.find((p) => p.role === 'buyucu');
+  const wvKotuBuyucu = wvAll.find((p) => p.role === 'kotu_buyucu');
+  const wvGozcu = wvAll.find((p) => p.role === 'gozcu');
+  const wvKotuGozcu = wvAll.find((p) => p.role === 'kotu_gozcu');
+  const wvSurv = wvAll.find((p) => p.role === 'survivor');
+  roomWizVisit.submitNightAction(wvBuyucu.id, { type: 'target', targetId: wvSurv.id });
+  roomWizVisit.submitNightAction(wvKotuBuyucu.id, { type: 'ability', targetId: wvSurv.id });
+  roomWizVisit.submitNightAction(wvGozcu.id, { type: 'target', targetId: wvSurv.id });
+  roomWizVisit.submitNightAction(wvKotuGozcu.id, { type: 'ability', targetId: wvSurv.id });
+  roomWizVisit.submitNightAction(wvSurv.id, { type: 'skip' });
+  assert(
+    !wvGozcu.lastPrivateResult.includes(wvBuyucu.name) &&
+      !wvGozcu.lastPrivateResult.includes(wvKotuBuyucu.name),
+    'Gözcü must not see Büyücü or Kötü Büyücü (ability) protecting a target'
+  );
+  assert(
+    !wvKotuGozcu.lastPrivateResult.includes(wvBuyucu.name) &&
+      !wvKotuGozcu.lastPrivateResult.includes(wvKotuBuyucu.name),
+    'Kötü Gözcü must not see Büyücü or Kötü Büyücü (ability) protecting a target'
+  );
+
+  // Night 2: Kötü Büyücü kills Survivor -> Gözcü MUST see Kötü Büyücü
+  roomWizVisit.phase = 'night';
+  roomWizVisit.round = 2;
+  roomWizVisit.nightActions.clear();
+  roomWizVisit.submitNightAction(wvBuyucu.id, { type: 'skip' });
+  roomWizVisit.submitNightAction(wvKotuBuyucu.id, { type: 'kill', targetId: wvSurv.id });
+  roomWizVisit.submitNightAction(wvGozcu.id, { type: 'target', targetId: wvSurv.id });
+  roomWizVisit.submitNightAction(wvKotuGozcu.id, { type: 'skip' });
+  roomWizVisit.submitNightAction(wvSurv.id, { type: 'skip' });
+  assert(
+    wvGozcu.lastPrivateResult.includes(wvKotuBuyucu.name),
+    'Gözcü MUST still see Kötü Büyücü when using kill'
+  );
+  roomWizVisit._clearTimer();
 
   console.log('Unit engine test PASSED');
 }

@@ -96,6 +96,7 @@
   if (landingFx && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) landingFx.start();
   if (sfx) sfx.startAmbient();
 
+  const CARD_SWAP_MS = 320;
   const DEFAULT_TIMING = {
     ROLE_REVEAL_MS: 4200,
     MAYOR_INTRO_MS: 3200,
@@ -191,7 +192,7 @@
         if (myRun !== stageRunId) return;
         card.classList.remove('card-swapping');
         showEventStageItem(nextItem);
-      }, 320);
+      }, CARD_SWAP_MS);
     } else {
       // Smooth full-stage fade-out into the underlying game screen
       const myRun = stageRunId;
@@ -409,9 +410,11 @@
     if (prevPhase === 'night' && (pEv?.round === state.round || (hasPersonalSlot && (state.phase === 'day' || state.phase === 'ended')))) {
       if (pEv && pEv.round === state.round) {
         if (pEv.kind === 'saved_doctor') {
-          // 2-step attack -> Doctor rescue combo summing cleanly to PERSONAL_FEEDBACK_MS
-          const hitMs = Math.round(T.PERSONAL_FEEDBACK_MS * 0.4);
-          const healMs = T.PERSONAL_FEEDBACK_MS - hitMs;
+          // 2-step attack -> Doctor rescue combo: subtract the crossfade swap between the two cards
+          // so the rescued player finishes the personal slot at the exact same time as everyone else.
+          const availableMs = Math.max(200, T.PERSONAL_FEEDBACK_MS - CARD_SWAP_MS);
+          const hitMs = Math.round(availableMs * 0.4);
+          const healMs = availableMs - hitMs;
           cinematicQueue.push({
             mode: 'died_murder',
             art: 'skull',

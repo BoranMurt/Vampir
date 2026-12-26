@@ -250,7 +250,7 @@
 - [x] **Ara Ekran Sürelerini Uzatma + Faz Süresinden Yememesi:** Sunucu tüm ara ekran süresini (`revealDurationMs` / `phaseActiveAt`) faz başlangıcına ekler; gerçek Gece/Gündüz sayacı ara ekranlar tamamen kapandıktan sonra tam süresinden (`00:35` / `01:30`) geri saymaya başlar.
 - [x] **"Devam Et" Butonunu Kaldırma (Sabit Süreli & Senkronize Geçiş):** Gerçek oyunlarda `Devam Et` kaldırıldı (sadece `/demo` test modunda aktif); tüm oyuncuların ekranı aynı saniyede otomatik geçer.
 - [x] **Polis "Evden Çıkma" Bilgisi & Tüm Rol Geri Bildirim Ekranları (Başarılı + Başarısız/Sakin):**
-  - Polis / Kötü Polis: `EVDEN ÇIKMAYA ÇALIŞTI!` (`police_arrest.png`), `EVDEN ÇIKMADI` (`police_quiet.png`), Seri Katil ise `DURDURAMADIN!`.
+  - Polis ve Kötü Polis, engelledikleri oyuncu için `EVDEN ÇIKMAYA ÇALIŞTI!` (`police_arrest.png`) raporunu görür. Seri Katil engellenmez ve saldırsa bile evde kalan oyuncularla aynı `EVDEN ÇIKMADI` (`police_quiet.png`) raporunu verir.
   - Doktor: `HAYATA DÖNDÜRDÜN!` (`doctor_heal.png`) ve sakin gecede `ÇAY İÇİP DÖNDÜN` (`doctor_tea.png`).
   - Büyücü: sade `BÜYÜ YAPILDI` bildirimi.
   - Avcı: büyük net `VAMPİR / KÖTÜ!` ve `VAMPİR DEĞİL` ekranları.

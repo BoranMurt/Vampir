@@ -2433,7 +2433,6 @@ footer:has(.confirmation) {
     .mode-lynch,
     .mode-blocked_police,
     .mode-police_arrest,
-    .mode-police_fail,
     .mode-doctor_heal,
     .mode-saved_doctor,
     .mode-protected_shield,

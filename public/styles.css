@@ -284,8 +284,7 @@ body[data-phase="ended"] .atmosphere {
 }
 
 .event-stage.mode-police_arrest,
-.event-stage.mode-police_quiet,
-.event-stage.mode-police_fail {
+.event-stage.mode-police_quiet {
   background: radial-gradient(circle at 50% 42%, rgba(30, 58, 138, 0.56), rgba(5, 7, 14, 0.94));
 }
 

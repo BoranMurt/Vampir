@@ -16,7 +16,46 @@ function electMayor(room, targetId = null) {
   assert(room.mayorId, 'A mayor must be elected');
 }
 
+function testPoliceReports() {
+  // Both officers must receive the same report as for a player who stayed home,
+  // including private notes. The killer's attack must still resolve.
+  function play(targetRole, attack) {
+    const room = new VampirRoom('QUIET', () => {});
+    const roles = ['polis', 'kotu_polis', 'serikatil', 'survivor', 'avci', 'doktor'];
+    for (const name of roles) room.addPlayer({ name });
+    room.updateSettings(room.hostId, {
+      fixedRoles: Object.fromEntries(Object.keys(room.settings.fixedRoles).map(id => [id, Number(roles.includes(id))])),
+      randomCounts: { good: 0, bad: 0, neutral: 0 }
+    });
+    room.startGame(room.hostId);
+    electMayor(room);
+    const p = Object.fromEntries(room.getPlayerList().map(player => [player.role, player]));
+    const target = p[targetRole];
+    target.name = 'Mine';
+    room.submitNightAction(p.polis.id, { type: 'target', targetId: target.id });
+    room.submitNightAction(p.kotu_polis.id, { type: 'ability', targetId: target.id });
+    room.submitNightAction(p.serikatil.id, attack ? { type: 'target', targetId: p.avci.id } : { type: 'skip' });
+    for (const player of [p.survivor, p.avci, p.doktor]) {
+      room.submitNightAction(player.id, { type: 'skip' });
+    }
+    room._clearTimer();
+    assert.strictEqual(p.avci.alive, !attack, 'Police must not cancel the serial killer attack');
+    return [p.polis, p.kotu_polis].map(officer => {
+      const state = room.getStateFor(officer.id);
+      const { lastPersonalEvent, lastPrivateResult, privateNotes, lastBlockedTargetId } = state.me;
+      assert.strictEqual(lastBlockedTargetId, target.id, 'Keep the consecutive-night restriction');
+      assert.strictEqual(lastPersonalEvent.kind, 'police_quiet');
+      assert.strictEqual(lastPersonalEvent.title, 'EVDEN ÇIKMADI');
+      return { lastPersonalEvent, lastPrivateResult, privateNotes };
+    });
+  }
+  const quiet = play('survivor', false);
+  assert.deepStrictEqual(play('serikatil', true), quiet);
+  assert.deepStrictEqual(play('serikatil', false), quiet);
+}
+
 async function testUnitEngine() {
+  testPoliceReports();
   const fullRoom = new VampirRoom('NAMES', () => {});
   fullRoom.addPlayer({ name: 'MİNE' });
   for (let i = 1; i < 16; i++) fullRoom.addBot();

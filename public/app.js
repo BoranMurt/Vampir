@@ -284,7 +284,6 @@
       lynch: 'İNFAZ',
       blocked_police: 'ENGELLENDİ',
       police_arrest: 'ENGELLENDİ',
-      police_fail: 'KAÇTI',
       saved_doctor: 'KURTARILDI',
       doctor_heal: 'KURTARILDI',
       protected_shield: 'KORUNDU',
@@ -310,7 +309,6 @@
     // Map new modes cleanly to our 60fps Canvas VFX engine
     const fxModeMap = {
       police_arrest: 'blocked_police',
-      police_fail: 'blocked_police',
       police_quiet: 'night',
       doctor_heal: 'saved_doctor',
       doctor_tea: 'day',
@@ -439,7 +437,6 @@
             blocked_police: 'POLİS GÖZETİMİ',
             police_arrest: 'POLİS RAPORU',
             police_quiet: 'POLİS RAPORU',
-            police_fail: 'POLİS RAPORU',
             doctor_heal: 'DOKTOR RAPORU',
             doctor_tea: 'DOKTOR RAPORU',
             wizard_cast: 'BÜYÜCÜ RAPORU',

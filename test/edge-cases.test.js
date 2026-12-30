@@ -694,7 +694,10 @@ function testSoytariRole() {
 
     assert.strictEqual(pol.lastPersonalEvent?.kind, 'police_quiet', 'Police visiting Soytarı must get EVDEN ÇIKMADI');
     assert.strictEqual(soy.lastPersonalEvent, null, 'Soytarı must not receive blocked_police');
-    assert.strictEqual(avci.lastPersonalEvent?.kind, 'intel_negative', 'Avcı investigating Soytarı must get NEGATİF');
+    assert.strictEqual(avci.lastPersonalEvent?.kind, 'intel_positive', 'Avcı investigating Soytarı must get POZİTİF');
+    assert.strictEqual(avci.lastPersonalEvent?.roleId, 'vampir', 'Avcı investigating Soytarı must see Vampir/Kötü icon');
+    assert.strictEqual(avci.lastPersonalEvent?.title, 'VAMPİR / KÖTÜ!');
+    assert(avci.lastPrivateResult.includes('POZİTİF'), 'Avcı investigating Soytarı must record POZİTİF');
     assert(spy.lastPrivateResult.includes('Soytarı'), 'İspiyoncu must learn Soytarı');
 
     // Parity check: 1 Vampir + 1 Good + 1 Soytarı -> game continues; if Vampir lynched, Good wins without Soytarı
@@ -710,7 +713,56 @@ function testSoytariRole() {
     room._clearTimer();
   }
 
-  console.log('  [PASS] Soytarı (Jester) lynch win, night death, tie/mayor, thief steal, police/hunter/spy & parity');
+  // 6) Avcı vs other Neutrals (Survivor/SK stay NEGATİF), Thief-stolen Soytarı becomes POZİTİF, and Daytime self-voting for all roles
+  {
+    const { room, players } = makeRoomWithRoles('SOY6', ['soytari', 'avci', 'survivor', 'serikatil', 'vampir', 'doktor', 'deli']);
+    forceExactRoles(room, ['soytari', 'avci', 'survivor', 'serikatil', 'vampir', 'doktor', 'deli']);
+    const [soy, avci, surv, sk, vamp, doc, deli] = players;
+
+    // Avcı investigating Survivor or Seri Katil must still get NEGATİF
+    room.submitNightAction(avci.id, { type: 'target', targetId: surv.id });
+    skipAllExcept(room, [avci.id]);
+    assert.strictEqual(avci.lastPersonalEvent?.kind, 'intel_negative', 'Avcı investigating Survivor must get NEGATİF');
+    assert.strictEqual(room.phase, 'day');
+
+    // Daytime self-vote allowed for ALL roles (good, bad, neutral, deli)
+    room.submitVote(doc.id, doc.id);
+    room.submitVote(vamp.id, vamp.id);
+    room.submitVote(sk.id, sk.id);
+    room.submitVote(deli.id, deli.id);
+    room.submitVote(avci.id, soy.id);
+    room.submitVote(surv.id, soy.id);
+    // Soytarı votes for self to break tie/win!
+    room.submitVote(soy.id, soy.id);
+    assert.strictEqual(room.phase, 'ended', 'Soytarı self-vote breaking tie must lynch Soytarı and end game');
+    assert.strictEqual(room.winner.winnerRole, 'soytari');
+    assert.strictEqual(room.winner.title, 'Soytarı Kazandı!');
+    room._clearTimer();
+  }
+
+  // 7) Dead player cannot vote for self or anyone else; Thief-stolen Soytarı is detected as POZİTİF by Avcı
+  {
+    const { room, players } = makeRoomWithRoles('SOY7', ['soytari', 'hirsiz', 'avci', 'vampir', 'doktor']);
+    forceExactRoles(room, ['soytari', 'hirsiz', 'avci', 'vampir', 'doktor']);
+    const [soy, thf, avci, vamp, doc] = players;
+    room.submitNightAction(thf.id, { type: 'target', targetId: soy.id });
+    skipAllExcept(room, [thf.id]);
+    assert.strictEqual(soy.alive, false);
+    assert.strictEqual(thf.role, 'soytari');
+    assert.strictEqual(room.phase, 'day');
+
+    assert.throws(() => room.submitVote(soy.id, soy.id), /hayatta olan/);
+    for (const p of room.getAlivePlayers()) room.submitVote(p.id, 'skip');
+    assert.strictEqual(room.phase, 'night');
+
+    room.submitNightAction(avci.id, { type: 'target', targetId: thf.id });
+    skipAllExcept(room, [avci.id]);
+    assert.strictEqual(avci.lastPersonalEvent?.kind, 'intel_positive', 'Avcı investigating Thief-turned-Soytarı must get POZİTİF');
+    assert.strictEqual(avci.lastPersonalEvent?.roleId, 'vampir');
+    room._clearTimer();
+  }
+
+  console.log('  [PASS] Soytarı (Jester) lynch win, night death, tie/mayor, thief steal, police/hunter/spy, self-vote & parity');
 }
 
 console.log('Running Edge Case Test Suite...');

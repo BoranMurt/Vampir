@@ -104,6 +104,9 @@ function chooseLegalNightAction(client) {
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const role = me.roleId;
 
+  if (role === 'soytari') {
+    return { type: 'skip' };
+  }
   if (role === 'survivor') {
     return me.shieldsLeft > 0 ? { type: 'shield' } : { type: 'skip' };
   }

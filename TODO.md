@@ -4,6 +4,12 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **11. Yeni Tarafsız Rol: Soytarı (`soytari`) Eklemesi (`feat/soytari-role`):**
+  - [x] ComfyUI ile oyun temasına uygun `public/assets/roles/soytari.png` (`512×512`) gotik portre üretimi (`scripts/generate_assets.js`).
+  - [x] Oyun motoruna (`lib/gameEngine.js`) `soytari` (Tarafsız) rol tanımı, gece pasif bekleme aksiyonu, gündüz oylamasında asılınca anında tek başına kazanıp oyunu bitirme kuralı, gece ölünce normal ölü sayılma ve Hırsız/Polis/Avcı/İspiyoncu etkileşimleri.
+  - [x] İstemci arayüzü (`public/ui.js`, `public/app.js`, `public/gothic.css`, `public/index.html`, `public/demo.html`) rol rehberi (`17 rol`), gece bekleme ekranı, asılma → Soytarı zafer ara sahnesi ve Oyun Sonu ekranı güncellemeleri.
+  - [x] Birim, uç senaryo, senkronizasyon, 16 oyuncu yük ve Chrome rol/arayüz testlerinin (`npm run test:all`, `test/roles.cjs`) doğrulanması ve PR + CI kontrolü.
+
 - [x] **10. Deli İspiyoncu Sabah "İspiyonculuk Yaptı" Kartı Gizlilik Düzeltmesi (`lib/gameEngine.js`, `test/` — `fix/deli-spy-private-announcement`):**
   - [x] Deli rolündeki oyuncu kendini İspiyoncu sanıp gece yeteneğini kullandığında (ve hayatta kaldığında) sabah çıkan `"<İsim> İSPİYONCULUK YAPTI!"` kartı (`spyAnnouncements`) ve Köy Defteri (`publicLog`) kaydı yalnızca oyuncunun kendisine gönderilsin; diğer oyunculara (ölü izleyiciler ve son gece geçişi dahil) gönderilmesin.
   - [x] Gerçek İspiyoncu ve Kötü İspiyoncu (`ability`) duyuruları tüm oyunculara görünmeye devam etsin; diğer oyuncuların sabah ara sahne senkronu (`revealDurationMs` / `0ms drift`) korunsun.

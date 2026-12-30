@@ -349,7 +349,7 @@
     <!-- Section 1: Public Audio-Enabled Cards -->
     <div class="demo-sec-head">
       <h2>🔊 Sesli Ortak Ekranlar (Herkeste Eşzamanlı)</h2>
-      <span class="badge">12 Kart</span>
+      <span class="badge">13 Kart</span>
     </div>
     <p class="demo-sec-note">
       Bu ekranlar tüm oyuncuların telefonunda aynı saniyede açılır ve rol bilgisi sızdırmadan gotik ses efektleriyle oynar.
@@ -525,6 +525,18 @@
             { mode: 'suspense', art: 'skull', kicker: 'SON GECE — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
             { mode: 'morning_bam', art: 'skull', kicker: 'SON GECE — HAYATINI KAYBEDEN', title: 'BORAN', singleRoleBadge: 'Bilinmiyor', singleRoleUnknown: true, sub: '', durationMs: 4400 },
             { mode: 'day', art: 'ended_neutral', winTeam: 'neutral', kicker: 'OYUN SONA ERDİ', title: 'Seri Katil Kazandı!', sub: 'Seri Katil tüm rakiplerini ortadan kaldırdı.', durationMs: 5200 }
+          ]
+        },
+        {
+          id: 'win_soytari',
+          icon: '🃏',
+          tone: '',
+          title: 'Zafer: Soytarı Kazandı (Asılma → Zafer)',
+          soundText: 'Konsey infaz kalabalığı → gizemli/dramatik yalnız taç tınısı',
+          durationText: '10.0 sn',
+          steps: [
+            { mode: 'lynch', art: 'lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'Mina ASILDI', singleRoleBadge: 'Soytarı · Tarafsız', roleTeam: 'neutral', sub: '', durationMs: 4800 },
+            { mode: 'day', art: 'ended_neutral', roleId: 'soytari', winnerRole: 'soytari', winTeam: 'neutral', kicker: 'OYUN SONA ERDİ — SOYTARI ZAFERİ', title: 'Soytarı Kazandı!', sub: 'Mina köy halkını kandırıp kendini astırmayı başardı!', durationMs: 5200 }
           ]
         }
       ];

@@ -23,7 +23,8 @@
     serikatil: { id: 'serikatil', artId: 'serikatil', name: 'Seri Katil', team: 'neutral', shortDesc: 'Her gece tek başına birini öldürür; kurbanının rolü gizli kalır (Bilinmiyor). Polis durduramaz.' },
     survivor: { id: 'survivor', artId: 'survivor', name: 'Survivor', team: 'neutral', shortDesc: 'Kalkan hakkıyla kendini korur. Hayatta kalırsa kazananla birlikte kazanır.' },
     hirsiz: { id: 'hirsiz', artId: 'hirsiz', name: 'Hırsız', team: 'neutral', shortDesc: 'İstediği gece birini öldürüp rolünü çalar; kurbanının rolü gizli kalır (Bilinmiyor).' },
-    bombaci: { id: 'bombaci', artId: 'bombaci', name: 'Bombacı', team: 'neutral', shortDesc: 'Evlere dinamit yerleştirir ve seçtiği gece hepsini patlatır.' }
+    bombaci: { id: 'bombaci', artId: 'bombaci', name: 'Bombacı', team: 'neutral', shortDesc: 'Evlere dinamit yerleştirir ve seçtiği gece hepsini patlatır.' },
+    soytari: { id: 'soytari', artId: 'soytari', name: 'Soytarı', team: 'neutral', shortDesc: 'Gece yeteneği yoktur. Amacı gündüz oylamasında kendini köye astırmaktır; asılırsa oyunu anında kazanır!' }
   };
 
   let ws = null;
@@ -135,7 +136,7 @@
   function preloadGameAssets() {
     const roles = [
       'vampir', 'doktor', 'polis', 'gozcu', 'deli', 'survivor',
-      'avci', 'buyucu', 'ispiyoncu', 'serikatil', 'hirsiz', 'bombaci',
+      'avci', 'buyucu', 'ispiyoncu', 'serikatil', 'hirsiz', 'bombaci', 'soytari',
       'kotu_buyucu', 'kotu_polis', 'kotu_gozcu', 'kotu_ispiyoncu'
     ];
     const scenes = [
@@ -613,11 +614,14 @@
         enqueueMorningReveal(4600);
       }
       const winTeam = state.winner?.team;
+      const isSoytariWin = state.winner?.winnerRole === 'soytari';
       cinematicQueue.push({
         mode: winTeam === 'good' ? 'saved_doctor' : winTeam === 'neutral' ? 'day' : 'ended',
         art: winTeam === 'good' ? 'ended_good' : winTeam === 'bad' ? 'ended_bad' : 'ended_neutral',
+        roleId: isSoytariWin ? 'soytari' : null,
+        winnerRole: state.winner?.winnerRole || null,
         winTeam: winTeam || 'bad',
-        kicker: 'OYUN SONA ERDİ',
+        kicker: isSoytariWin ? 'OYUN SONA ERDİ — SOYTARI ZAFERİ' : 'OYUN SONA ERDİ',
         title: state.winner?.title || 'OYUN BİTTİ',
         sub: state.winner?.reason || 'Tüm gerçek roller açığa çıktı!',
         durationMs: 5200
@@ -913,6 +917,10 @@
         { mode: 'suspense', art: 'skull', kicker: 'SON GECE — SABAH RAPORU', title: 'ÖLEN KİŞİ...', sub: 'Köy meydanında nefesler tutuldu...', durationMs: 2200 },
         { mode: 'morning_bam', art: 'skull', kicker: 'SON GECE — HAYATINI KAYBEDEN', title: 'BORAN', singleRoleBadge: 'Bilinmiyor', singleRoleUnknown: true, sub: '', durationMs: 4400 },
         { mode: 'day', art: 'ended_neutral', winTeam: 'neutral', kicker: 'OYUN SONA ERDİ', title: 'Seri Katil Kazandı!', sub: 'Seri Katil tüm rakiplerini ortadan kaldırdı.', durationMs: 5200 }
+      ],
+      win_soytari: [
+        { mode: 'lynch', art: 'lynch', kicker: 'KÖY KONSEYİ KARARI', title: 'Mina ASILDI', singleRoleBadge: 'Soytarı', singleRoleTeam: 'neutral', singleRoleText: 'Soytarı · Tarafsız', sub: '', durationMs: 4800 },
+        { mode: 'day', art: 'ended_neutral', roleId: 'soytari', winnerRole: 'soytari', winTeam: 'neutral', kicker: 'OYUN SONA ERDİ — SOYTARI ZAFERİ', title: 'Soytarı Kazandı!', sub: 'Mina köy halkını kandırıp kendini astırmayı başardı!', durationMs: 5200 }
       ]
     };
     const list = presets[key];

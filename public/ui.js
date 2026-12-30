@@ -118,6 +118,7 @@ function createGameUI({
     survivor: ['Kalkanı kullan', 'Kalkanını açacak mısın?', 'Bu gece sadece kendini koruyabilirsin.'],
     bombaci: ['Yerleştir', 'Nereye bomba koyacaksın?', 'Bir ev seç veya önceden kurduğun bombaları patlat.'],
     patlat: ['Patlat', 'Bombaları patlat?', 'İşaretli evlerdeki bombalar bu gece patlayacak.'],
+    soytari: ['Geceyi bekle', 'Gece hamlen yok', 'Amacın gündüz oylamasında kendini köye astırmak. Beklemek için onayla.'],
   };
   const adjust = (id, val) =>
     `<div class="adjust">${icon('adjust:' + id + ':-1', 'minus', 'Azalt')}<b>${val}</b>${icon('adjust:' + id + ':1', 'plus', 'Artır')}</div>`;
@@ -234,7 +235,7 @@ ${Object.values(roles)
   )
   .join('')}</div>`,
       '',
-      bar('16 rol', 'back'),
+      bar(Object.keys(roles).length + ' rol', 'back'),
     );
   }
   function lessons() {
@@ -410,7 +411,8 @@ ${!host ? '<p class="hint">Kurucunun oyunu başlatması bekleniyor.</p>' : ''}`,
         label: 'Oy ver',
       };
     const dual = me.actionType === 'bad_dual',
-      bombing = me.actionType === 'bomb_or_detonate';
+      bombing = me.actionType === 'bomb_or_detonate',
+      passive = me.actionType === 'none';
     const ability = dual && !alternate;
     const kind = dual
       ? ability
@@ -421,17 +423,19 @@ ${!host ? '<p class="hint">Kurucunun oyunu başlatması bekleniyor.</p>' : ''}`,
         : me.roleId;
     let [label, title, help] = moves[kind] || ['Onayla', me.actionLabel, 'Bir oyuncu seç.'];
     const bombs = state.players.filter((p) => p.alive && me.plantedBombs.includes(p.id));
-    const type = dual
-      ? ability
-        ? 'ability'
-        : 'kill'
-      : bombing
-        ? alternate
-          ? 'detonate'
-          : 'bomb'
-        : me.actionType === 'shield_or_skip'
-          ? 'shield'
-          : 'target';
+    const type = passive
+      ? 'skip'
+      : dual
+        ? ability
+          ? 'ability'
+          : 'kill'
+        : bombing
+          ? alternate
+            ? 'detonate'
+            : 'bomb'
+          : me.actionType === 'shield_or_skip'
+            ? 'shield'
+            : 'target';
     const exhausted = (kind === 'ispiyoncu' && !me.spyUsesLeft) || (type === 'shield' && !me.shieldsLeft);
     if (exhausted)
       help = dual
@@ -467,7 +471,7 @@ ${!host ? '<p class="hint">Kurucunun oyunu başlatması bekleniyor.</p>' : ''}`,
       bombs,
       exhausted,
       allowSelf: me.actionType === 'target_any' || (ability && me.allowSelfAbility),
-      solo: type === 'detonate' || type === 'shield',
+      solo: type === 'detonate' || type === 'shield' || passive,
     };
   }
   function canSelect(p, act) {
@@ -539,7 +543,9 @@ ${face(p, players.length > 10 ? 32 : 42)}<span>${esc(p.name)}<small class="${p.i
     if (locked) {
       const target = night ? submitted.targetId : submitted;
       const label = pass
-        ? 'Pas geçtin'
+        ? me.actionType === 'none' && !privateMode && night
+          ? 'Geceyi bekliyorsun'
+          : 'Pas geçtin'
         : privateMode
           ? 'Seçimin kaydedildi'
           : night
@@ -575,7 +581,7 @@ ${face(p, players.length > 10 ? 32 : 42)}<span>${esc(p.name)}<small class="${p.i
     const task = `<div class="task">${I(mayor ? 'crown' : night ? 'moon' : 'sun', 30)}${head(veil ? 'Gece hamlesi' : act.title, veil ? 'Rolün gizli. Ayrıntılar için Rolüm’e dokun.' : act.help)}</div>`;
     const solo = act.solo && !veil;
     const body = solo
-      ? `<div class="solo">${act.type === 'shield' ? I('shield-check', 52) + '<h2>' + me.shieldsLeft + ' kalkan kaldı</h2>' : I('bomb', 44) + '<h2>' + act.bombs.map((p) => esc(p.name)).join(', ') + '</h2>'}${progress}</div>`
+      ? `<div class="solo">${act.type === 'shield' ? I('shield-check', 52) + '<h2>' + me.shieldsLeft + ' kalkan kaldı</h2>' : act.type === 'detonate' ? I('bomb', 44) + '<h2>' + act.bombs.map((p) => esc(p.name)).join(', ') + '</h2>' : I('drama', 52) + '<h2>Gündüz konseyini bekle</h2>'}${progress}</div>`
       : `<div id="village-grid" class="people ${players.length > 10 ? 'dense' : ''}">${players.map((p) => playerCard(p, act, locked)).join('')}</div>`;
     let summary = '';
     if (!mayor) {
@@ -616,13 +622,13 @@ ${face(p, players.length > 10 ? 32 : 42)}<span>${esc(p.name)}<small class="${p.i
       .map((p) => `<img src="${img('roles/' + p.revealedRole)}" alt="${esc(p.name)}">`)
       .join('');
     return frame(
-      `<div class="result ${winner.team}">${cap(round + '. TUR · OYUN SONU')}<div class="trio">${portraits ? portraits + '<b>' + I('crown', 31) + '</b>' : I('scale', 74)}</div>
+      `<div class="result ${winner.team}${winner.winnerRole ? ' role-' + esc(winner.winnerRole) : ''}">${cap(round + '. TUR · OYUN SONU')}<div class="trio">${portraits ? portraits + '<b>' + I('crown', 31) + '</b>' : I('scale', 74)}</div>
 ${head(esc(winner.title), esc(winner.reason))}</div>
 ${section('Tüm roller', B('log', 'Tur özeti', 'scroll-text', 'text'))}
 <div class="results">${players
         .map((p) => {
           const r = roles[p.revealedRole];
-          return `<button data-a="detail:${p.revealedRole}">${face(p, 32)}<span>${esc(p.name)}<small class="${r.team}">${r.name}${p.revealedDisplayRole ? ' (' + roles[p.revealedDisplayRole].name + ')' : ''}</small></span>${won(p) ? I('crown', 16) : ''}</button>`;
+          return `<button class="${won(p) ? 'won' : ''}" data-a="detail:${p.revealedRole}">${face(p, 32)}<span>${esc(p.name)}<small class="${r.team}">${r.name}${p.revealedDisplayRole ? ' (' + roles[p.revealedDisplayRole].name + ')' : ''}</small></span>${won(p) ? I('crown', 16) : ''}</button>`;
         })
         .join('')}</div>
 ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
@@ -671,6 +677,8 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
       );
     if (me.roleId.includes('ispiyoncu')) lines.push('Rol öğrenme hakkı · ' + me.spyUsesLeft);
     if (me.roleId === 'survivor') lines.push('Kalan kalkan · ' + me.shieldsLeft);
+    if (me.roleId === 'soytari')
+      lines.push('Hedefin · Gündüz oylamasında kendini köye astır. Gece ölürsen kazanamazsın.');
     if (me.roleId === 'bombaci')
       lines.push(
         'Bombalı evler · ' +
@@ -1104,9 +1112,11 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
         `<div class="deck flip"><div class="rotate"><div class="back"></div><div class="front">${roleFace(item.roleId)}</div></div></div>`,
       );
     } else {
-      const symbol = item.winTeam
-        ? 'crown'
-        : {
+      const symbol = item.winnerRole === 'soytari'
+        ? 'drama'
+        : item.winTeam
+          ? 'crown'
+          : {
             night: 'moon',
             morning_bam: 'sunrise',
             morning_safe: 'sunrise',

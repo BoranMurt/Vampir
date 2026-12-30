@@ -5,17 +5,13 @@ const { createVampirServer } = require('../server');
 const { VampirRoom, ROLE_DEFS } = require('../lib/gameEngine');
 
 async function run() {
-  const r = new VampirRoom('TEST', () => {});
-  const roles = Object.keys(ROLE_DEFS);
-  for (const name of roles) r.addPlayer({ name });
-  r.updateSettings(r.hostId, {
-    randomCounts: { good: 0, bad: 0, neutral: 0 },
-    fixedRoles: Object.fromEntries(roles.map((id) => [id, 1])),
-  });
-  r.startGame(r.hostId);
-  for (const p of r.getPlayerList()) r.submitVote(p.id, r.hostId);
-  assert.equal(r.phase, 'night');
-  r._clearTimer();
+  const allRoles = Object.keys(ROLE_DEFS);
+  const chunks = [];
+  for (let i = 0; i < allRoles.length; i += 15) {
+    const slice = allRoles.slice(i, i + 15);
+    if (!slice.includes('vampir')) slice.push('vampir');
+    chunks.push(slice);
+  }
   const browser = await chromium.launch({ channel: 'chrome' });
   const { server } = createVampirServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -40,56 +36,71 @@ async function run() {
         .locator('[data-a="' + a + '"]')
         .last()
         .evaluate((b) => b.click());
-    for (const p of r.getPlayerList()) {
-      if (p.role === 'bombaci') p.plantedBombs.add(r.getPlayerList().find((q) => q.id !== p.id).id);
-      const state = r.getStateFor(p.id);
-      if (p.isDeli) assert.notEqual(state.me.roleId, 'deli');
-      const dual = state.me.actionType === 'bad_dual';
-      const bomb = p.role === 'bombaci';
-      const shield = p.role === 'survivor';
-      const actions = dual
-        ? ['ability', 'kill']
-        : bomb
-          ? ['bomb', 'detonate']
-          : shield
-            ? ['shield']
-            : ['target'];
-      for (const [i, type] of actions.entries()) {
-        await page.evaluate((s) => {
-          window.sent = [];
-          ui.update(s, true);
-        }, state);
-        if (!i) {
-          await tap('myrole');
-          const m = await page.evaluate(async () => {
-            await document.fonts.ready;
-            const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
-            return [
-              Math.round(rect('.tarot').bottom - rect('.under p').bottom),
-              Math.round(rect('.under h1').height),
-              document.body.scrollWidth,
-            ];
-          });
-          assert.ok(m[0] > 0 && m[1] > 0, 'Role card text fits: ' + p.role);
-          assert.ok(m[2] <= 320);
-          await tap('close');
-        } else await tap('verb:second');
-        if (!['shield', 'detonate'].includes(type))
-          await page
-            .locator('.person:enabled')
-            .first()
-            .evaluate((b) => b.click());
-        await tap('commit');
-        const action = await page.evaluate(() => sent.find((m) => m.type === 'night_action')?.action);
-        assert.equal(action?.type, type, p.role + ' ' + type);
-        r.submitNightAction(p.id, action);
-        r.nightActions.delete(p.id);
+    for (const roles of chunks) {
+      const r = new VampirRoom('TEST', () => {});
+      for (const name of roles) r.addPlayer({ name });
+      r.updateSettings(r.hostId, {
+        randomCounts: { good: 0, bad: 0, neutral: 0 },
+        fixedRoles: Object.fromEntries(Object.keys(ROLE_DEFS).map((id) => [id, Number(roles.includes(id))])),
+      });
+      r.startGame(r.hostId);
+      for (const p of r.getPlayerList()) r.submitVote(p.id, r.hostId);
+      assert.equal(r.phase, 'night');
+      r._clearTimer();
+      for (const p of r.getPlayerList()) {
+        if (p.role === 'bombaci') p.plantedBombs.add(r.getPlayerList().find((q) => q.id !== p.id).id);
+        const state = r.getStateFor(p.id);
+        if (p.isDeli) assert.notEqual(state.me.roleId, 'deli');
+        const dual = state.me.actionType === 'bad_dual';
+        const bomb = p.role === 'bombaci';
+        const shield = p.role === 'survivor';
+        const passive = p.role === 'soytari';
+        const actions = dual
+          ? ['ability', 'kill']
+          : bomb
+            ? ['bomb', 'detonate']
+            : shield
+              ? ['shield']
+              : passive
+                ? ['skip']
+                : ['target'];
+        for (const [i, type] of actions.entries()) {
+          await page.evaluate((s) => {
+            window.sent = [];
+            ui.update(s, true);
+          }, state);
+          if (!i) {
+            await tap('myrole');
+            const m = await page.evaluate(async () => {
+              await document.fonts.ready;
+              const rect = (sel) => document.querySelector(sel).getBoundingClientRect();
+              return [
+                Math.round(rect('.tarot').bottom - rect('.under p').bottom),
+                Math.round(rect('.under h1').height),
+                document.body.scrollWidth,
+              ];
+            });
+            assert.ok(m[0] > 0 && m[1] > 0, 'Role card text fits: ' + p.role);
+            assert.ok(m[2] <= 320);
+            await tap('close');
+          } else await tap('verb:second');
+          if (!['shield', 'detonate', 'skip'].includes(type))
+            await page
+              .locator('.person:enabled')
+              .first()
+              .evaluate((b) => b.click());
+          await tap('commit');
+          const action = await page.evaluate(() => sent.find((m) => m.type === 'night_action')?.action);
+          assert.equal(action?.type, type, p.role + ' ' + type);
+          r.submitNightAction(p.id, action);
+          r.nightActions.delete(p.id);
+        }
       }
+      r._clearTimer();
     }
     assert.deepEqual(errors, []);
     console.log('PASS: all roles and alternate actions accepted by engine');
   } finally {
-    r._clearTimer();
     await browser.close();
     server.close();
   }

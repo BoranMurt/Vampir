@@ -4,6 +4,11 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **10. Deli İspiyoncu Sabah "İspiyonculuk Yaptı" Kartı Gizlilik Düzeltmesi (`lib/gameEngine.js`, `test/` — `fix/deli-spy-private-announcement`):**
+  - [x] Deli rolündeki oyuncu kendini İspiyoncu sanıp gece yeteneğini kullandığında (ve hayatta kaldığında) sabah çıkan `"<İsim> İSPİYONCULUK YAPTI!"` kartı (`spyAnnouncements`) ve Köy Defteri (`publicLog`) kaydı yalnızca oyuncunun kendisine gönderilsin; diğer oyunculara (ölü izleyiciler ve son gece geçişi dahil) gönderilmesin.
+  - [x] Gerçek İspiyoncu ve Kötü İspiyoncu (`ability`) duyuruları tüm oyunculara görünmeye devam etsin; diğer oyuncuların sabah ara sahne senkronu (`revealDurationMs` / `0ms drift`) korunsun.
+  - [x] Uç senaryo ve senkronizasyon regresyon testleri (`test/edge-cases.test.js`, `test/transitions-sync.test.js`) yazılıp tüm test paketleri (`test:all`) doğrulansın.
+
 - [x] **9. Web / Masaüstü Ara Sahne (`.event-stage`) Tam Ekran Arka Plan Düzeltmesi (`public/gothic.css`, `public/index.html`):**
   - [x] Mobil (`< 680px`) kurallara hiç dokunmadan, masaüstünde `.event-stage:before` arka planını `auto max(500px, 70vh) no-repeat` yerine `background-size: cover; background-position: center;` yaparak tüm ara sahneleri tam ekran kaplat.
   - [x] Gece/infaz/son/istihbarat ara sahnelerinde (`.mode-night, .mode-lynch, .mode-ended, .mode-intel_positive`) dikey `dikey.webp` yerine geniş ekran `kale.webp` görselini kullan.

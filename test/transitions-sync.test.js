@@ -238,7 +238,62 @@ function testAppAndServerStaticConsistency() {
   console.log('  [PASS] All role portraits, scene illustrations, audio samples & client transition guards verified');
 }
 
+function testDeliSpyPrivateCutsceneNoPublicDrift() {
+  const room = new VampirRoom('DLCS', () => {});
+  const roles = ['deli', 'vampir', 'gozcu', 'doktor'];
+  const players = roles.map((r, i) => room.addPlayer({ name: `D${i}_${r}` }));
+  const fixedRoles = Object.fromEntries(Object.keys(ROLE_DEFS).map((k) => [k, 0]));
+  for (const r of roles) fixedRoles[r] = 1;
+  room.updateSettings(players[0].id, {
+    cardBonusSec: 3,
+    fixedRoles,
+    randomCounts: { good: 0, bad: 0, neutral: 0 }
+  });
+
+  room.startGame(players[0].id);
+  for (const p of players) {
+    if (room.phase === 'mayor') room.submitVote(p.id, players[0].id);
+  }
+  assert.strictEqual(room.phase, 'night');
+
+  const list = room.getPlayerList();
+  list.forEach((p, idx) => {
+    p.role = roles[idx];
+    p.isDeli = roles[idx] === 'deli';
+    p.displayRole = p.isDeli ? 'ispiyoncu' : roles[idx];
+    p.spyUsesLeft = p.isDeli ? 1 : 0;
+  });
+  const [deli, vamp, goz, doc] = list;
+  room.submitNightAction(deli.id, { type: 'target', targetId: goz.id });
+  room.submitNightAction(vamp.id, { type: 'skip' });
+  room.submitNightAction(goz.id, { type: 'skip' });
+  room.submitNightAction(doc.id, { type: 'skip' });
+  assert.strictEqual(room.phase, 'day');
+
+  for (const other of [vamp, goz, doc]) {
+    const st = room.getStateFor(other.id);
+    const calc = computeClientCinematicTotalMs(st, 'night');
+    assert.strictEqual(
+      calc.withSwapAndExitMs,
+      st.revealDurationMs,
+      'Non-Deli players must finish morning cutscenes at exact server revealDurationMs (0ms drift)'
+    );
+  }
+
+  const deliSt = room.getStateFor(deli.id);
+  const deliCalc = computeClientCinematicTotalMs(deliSt, 'night');
+  assert.strictEqual(
+    deliCalc.withSwapAndExitMs,
+    deliSt.revealDurationMs + deliSt.timing.SPY_ANNOUNCE_MS + CARD_SWAP_MS,
+    'Deli player must see its own private spy_announce card without delaying public revealDurationMs'
+  );
+
+  room._clearTimer();
+  console.log('  [PASS] Deli spy private cutscene adds zero drift to other players');
+}
+
 console.log('Running Transitions & Sync Test Suite...');
 testCutsceneSyncAcrossCardBonusValues();
+testDeliSpyPrivateCutsceneNoPublicDrift();
 testAppAndServerStaticConsistency();
 console.log('TRANSITIONS & SYNC TEST SUITE PASSED');

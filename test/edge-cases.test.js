@@ -591,6 +591,128 @@ function testHostTransferAndReconnectState() {
   console.log('  [PASS] Host transfer, token reconnect lookup, avatar validation');
 }
 
+function testSoytariRole() {
+  // 1) Day lynch of Soytarı -> immediate solo win (even with Vampir, SK, Good, Survivor alive)
+  {
+    const { room, players } = makeRoomWithRoles('SOY1', ['soytari', 'vampir', 'serikatil', 'doktor', 'survivor']);
+    forceExactRoles(room, ['soytari', 'vampir', 'serikatil', 'doktor', 'survivor']);
+    const [soy, vamp, sk, doc, surv] = players;
+    room.phase = 'day';
+    room.submitVote(vamp.id, soy.id);
+    room.submitVote(sk.id, soy.id);
+    room.submitVote(doc.id, soy.id);
+    room.submitVote(surv.id, soy.id);
+    room.submitVote(soy.id, vamp.id);
+
+    assert.strictEqual(room.phase, 'ended', 'Lynching Soytarı must end the game immediately');
+    assert.strictEqual(room.winner.team, 'neutral');
+    assert.strictEqual(room.winner.winnerRole, 'soytari');
+    assert.strictEqual(room.winner.title, 'Soytarı Kazandı!');
+    assert.deepStrictEqual(room.winner.winners, [soy.id], 'Soytarı must win alone');
+    room._clearTimer();
+  }
+
+  // 2) Night death (Vampir / Seri Katil / Bombacı) does NOT trigger Soytarı win
+  for (const killerRole of ['vampir', 'serikatil', 'bombaci']) {
+    const { room, players } = makeRoomWithRoles('SOY2', ['soytari', killerRole, 'doktor', 'gozcu']);
+    forceExactRoles(room, ['soytari', killerRole, 'doktor', 'gozcu']);
+    const [soy, killer] = players;
+    if (killerRole === 'bombaci') {
+      killer.plantedBombs.add(soy.id);
+      room.submitNightAction(killer.id, { type: 'detonate' });
+    } else if (killerRole === 'vampir') {
+      room.submitNightAction(killer.id, { type: 'kill', targetId: soy.id });
+    } else {
+      room.submitNightAction(killer.id, { type: 'target', targetId: soy.id });
+    }
+    skipAllExcept(room, [killer.id]);
+    assert.strictEqual(soy.alive, false, `Soytarı killed at night by ${killerRole} must die normally`);
+    assert.strictEqual(room.phase, 'day', 'Night death of Soytarı must NOT end game as Soytarı win');
+    room._clearTimer();
+  }
+
+  // 3) Tie vote in day & Mayor election do NOT trigger Soytarı win; lynching Mayor Soytarı DOES win
+  {
+    const { room, players } = makeRoomWithRoles('SOY3', ['soytari', 'vampir', 'doktor', 'gozcu']);
+    forceExactRoles(room, ['soytari', 'vampir', 'doktor', 'gozcu']);
+    const [soy, vamp, doc, goz] = players;
+    room.phase = 'mayor';
+    for (const p of players) room.submitVote(p.id, soy.id);
+    assert.strictEqual(room.mayorId, soy.id);
+    assert.strictEqual(room.phase, 'night', 'Electing Soytarı as Mayor must not end game');
+
+    skipAllExcept(room, []);
+    assert.strictEqual(room.phase, 'day');
+    // Tie vote: 2 for soy, 2 for vamp -> no lynch
+    room.submitVote(vamp.id, soy.id);
+    room.submitVote(doc.id, soy.id);
+    room.submitVote(soy.id, vamp.id);
+    room.submitVote(goz.id, vamp.id);
+    assert.strictEqual(room.phase, 'night', 'Tied vote must not lynch Soytarı');
+
+    skipAllExcept(room, []);
+    assert.strictEqual(room.phase, 'day');
+    room.submitVote(vamp.id, soy.id);
+    room.submitVote(doc.id, soy.id);
+    room.submitVote(goz.id, soy.id);
+    room.submitVote(soy.id, vamp.id);
+    assert.strictEqual(room.phase, 'ended');
+    assert.strictEqual(room.winner.winnerRole, 'soytari');
+    room._clearTimer();
+  }
+
+  // 4) Thief (hirsiz) steals Soytarı at night -> original dies normally, Thief becomes Soytarı and wins when lynched
+  {
+    const { room, players } = makeRoomWithRoles('SOY4', ['soytari', 'hirsiz', 'vampir', 'doktor']);
+    forceExactRoles(room, ['soytari', 'hirsiz', 'vampir', 'doktor']);
+    const [soy, thf, vamp, doc] = players;
+    room.submitNightAction(thf.id, { type: 'target', targetId: soy.id });
+    skipAllExcept(room, [thf.id]);
+    assert.strictEqual(soy.alive, false);
+    assert.strictEqual(thf.role, 'soytari');
+    assert.strictEqual(room.phase, 'day');
+
+    room.submitVote(vamp.id, thf.id);
+    room.submitVote(doc.id, thf.id);
+    room.submitVote(thf.id, vamp.id);
+    assert.strictEqual(room.phase, 'ended');
+    assert.deepStrictEqual(room.winner.winners, [thf.id]);
+    assert.strictEqual(room.winner.winnerRole, 'soytari');
+    room._clearTimer();
+  }
+
+  // 5) Polis, Avcı, İspiyoncu & Good/Bad parity interactions
+  {
+    const { room, players } = makeRoomWithRoles('SOY5', ['soytari', 'polis', 'avci', 'ispiyoncu', 'vampir']);
+    forceExactRoles(room, ['soytari', 'polis', 'avci', 'ispiyoncu', 'vampir']);
+    const [soy, pol, avci, spy, vamp] = players;
+    room.submitNightAction(pol.id, { type: 'target', targetId: soy.id });
+    room.submitNightAction(avci.id, { type: 'target', targetId: soy.id });
+    room.submitNightAction(spy.id, { type: 'target', targetId: soy.id });
+    room.submitNightAction(soy.id, { type: 'skip' });
+    room.submitNightAction(vamp.id, { type: 'skip' });
+
+    assert.strictEqual(pol.lastPersonalEvent?.kind, 'police_quiet', 'Police visiting Soytarı must get EVDEN ÇIKMADI');
+    assert.strictEqual(soy.lastPersonalEvent, null, 'Soytarı must not receive blocked_police');
+    assert.strictEqual(avci.lastPersonalEvent?.kind, 'intel_negative', 'Avcı investigating Soytarı must get NEGATİF');
+    assert(spy.lastPrivateResult.includes('Soytarı'), 'İspiyoncu must learn Soytarı');
+
+    // Parity check: 1 Vampir + 1 Good + 1 Soytarı -> game continues; if Vampir lynched, Good wins without Soytarı
+    pol.alive = false;
+    avci.alive = false;
+    assert.strictEqual(room._checkWinCondition(), false, '3 alive (1 Vampir, 1 İspiyoncu, 1 Soytarı) must not end early');
+    room.submitVote(spy.id, vamp.id);
+    room.submitVote(soy.id, vamp.id);
+    room.submitVote(vamp.id, spy.id);
+    assert.strictEqual(room.phase, 'ended');
+    assert.strictEqual(room.winner.team, 'good');
+    assert(!room.winner.winners.includes(soy.id), 'Soytarı must NOT win with Good');
+    room._clearTimer();
+  }
+
+  console.log('  [PASS] Soytarı (Jester) lynch win, night death, tie/mayor, thief steal, police/hunter/spy & parity');
+}
+
 console.log('Running Edge Case Test Suite...');
 testMagicShieldVsMultipleKillers();
 const orderCheck = testThiefShieldOrderSensitivity();
@@ -598,5 +720,6 @@ testPoliceAndSpyEdgeCases();
 testWinConditionsEdgeCases();
 testPrivacyLeakAudit16Players();
 testHostTransferAndReconnectState();
+testSoytariRole();
 testBotOnlyNoSynchronousCascade();
 console.log('EDGE CASE SUITE FINISHED', orderCheck.orderBiasFound ? '(WITH 1 REAL ORDER-BIAS FINDING)' : '(CLEAN)');

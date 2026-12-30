@@ -129,6 +129,13 @@ const ASSETS = [
     seed: 212,
     prompt: `chaotic grinning gothic demolitions alchemist bomber in brass goggles holding a bundle of red dynamite sticks with a bright glowing sparking fuse, fiery orange glow, ${STYLE}`
   },
+  {
+    out: path.join(ROLES_DIR, 'soytari.png'),
+    width: 512,
+    height: 512,
+    seed: 213,
+    prompt: `cunning charismatic medieval gothic court jester trickster in ornate crimson and antique-gold diamond harlequin doublet with brass jingle bells on three-pointed fool cap, theatrical sly mischievous grin, holding an ornate carved jester marotte scepter with a subtle hangman rope loop charm, warm golden torchlight rim light, misty medieval wooden gallows silhouette in dark midnight background, ${STYLE}`
+  },
   // 4 Corrupted / Evil Variant Portraits (512x512 — distinct crimson & dark sinister palette)
   {
     out: path.join(ROLES_DIR, 'kotu_polis.png'),

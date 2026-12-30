@@ -1159,6 +1159,15 @@ aside svg,
 .results small {
   font-size: 12px;
 }
+.results button.won {
+  border-color: #e9c69299;
+  background: linear-gradient(125deg, #332722ef, #15141ef5);
+  box-shadow: inset 0 0 0 1px #e9c69226;
+}
+.result.role-soytari .trio img {
+  border-color: #f3cc8f;
+  box-shadow: 0 6px 28px #e59a2e4d;
+}
 .shade,
 .sheet {
   position: fixed;

@@ -28,12 +28,18 @@ function zeroFixed() {
   return obj;
 }
 
+function sixteenRolesWithSoytari() {
+  const obj = Object.fromEntries(Object.keys(ROLE_DEFS).map((k) => [k, 1]));
+  obj.kotu_gozcu = 0; // Keep 16-player deck while including Soytarı
+  return obj;
+}
+
 const SCENARIOS = [
   {
     id: 1,
     name: 'Tüm 16 Rol — Dengeli Büyük Oyun',
     settings: {
-      fixedRoles: Object.fromEntries(Object.keys(ROLE_DEFS).map((k) => [k, 1])),
+      fixedRoles: sixteenRolesWithSoytari(),
       randomCounts: { good: 0, bad: 0, neutral: 0 },
       revealRoleOnDeath: true,
       survivorShields: 2
@@ -112,7 +118,7 @@ const SCENARIOS = [
     id: 8,
     name: 'Sessiz Ölüm (Ölenlerin Rolü Gizli)',
     settings: {
-      fixedRoles: Object.fromEntries(Object.keys(ROLE_DEFS).map((k) => [k, 1])),
+      fixedRoles: sixteenRolesWithSoytari(),
       randomCounts: { good: 0, bad: 0, neutral: 0 },
       revealRoleOnDeath: false
     }
@@ -135,7 +141,7 @@ const SCENARIOS = [
     name: 'Gerçek 16 Eşzamanlı WebSocket İstemci Stres Testi',
     useWebSocket: true,
     settings: {
-      fixedRoles: Object.fromEntries(Object.keys(ROLE_DEFS).map((k) => [k, 1])),
+      fixedRoles: sixteenRolesWithSoytari(),
       randomCounts: { good: 0, bad: 0, neutral: 0 }
     }
   }
@@ -204,7 +210,9 @@ async function runEngineScenario(sc) {
         const others = alive.filter((p) => p.id !== host.id);
         const eff = host.isDeli ? host.displayRole : host.role;
         const def = ROLE_DEFS[eff];
-        if (eff === 'survivor') {
+        if (eff === 'soytari') {
+          room.submitNightAction(host.id, { type: 'skip' });
+        } else if (eff === 'survivor') {
           room.submitNightAction(host.id, host.shieldsLeft > 0 ? { type: 'shield' } : { type: 'skip' });
         } else if (eff === 'bombaci') {
           const aliveBombed = Array.from(host.plantedBombs).filter((id) => room.players.get(id)?.alive);
@@ -349,7 +357,9 @@ async function runWebSocketScenario(sc) {
         const aliveOthers = st.players.filter((p) => p.alive && p.id !== st.me.id);
         const target = aliveOthers.length ? aliveOthers[Math.floor(Math.random() * aliveOthers.length)] : null;
 
-        if (st.me.roleId === 'survivor') {
+        if (st.me.roleId === 'soytari') {
+          c.ws.send(JSON.stringify({ type: 'night_action', action: { type: 'skip' } }));
+        } else if (st.me.roleId === 'survivor') {
           c.ws.send(JSON.stringify({ type: 'night_action', action: { type: st.me.shieldsLeft > 0 ? 'shield' : 'skip' } }));
         } else if (st.me.roleId === 'bombaci') {
           const aliveBombed = (st.me.plantedBombs || []).filter((id) => st.players.find((p) => p.id === id && p.alive));

@@ -355,7 +355,96 @@ function testPoliceAndSpyEdgeCases() {
     room._clearTimer();
   }
 
-  console.log('  [PASS] Police chains, blocked spy, dead spy, bomber same-night death, singleBadKill+block');
+  // 8) Deli disguised as İspiyoncu acts and survives -> ONLY Deli sees spyAnnouncements & publicLog entry
+  {
+    const { room, players } = makeRoomWithRoles('DLSP', ['deli', 'vampir', 'gozcu', 'doktor']);
+    forceExactRoles(room, ['deli', 'vampir', 'gozcu', 'doktor']);
+    const [deli, vamp, goz, doc] = players;
+    deli.displayRole = 'ispiyoncu';
+    deli.spyUsesLeft = 1;
+    room.submitNightAction(deli.id, { type: 'target', targetId: goz.id });
+    room.submitNightAction(vamp.id, { type: 'kill', targetId: doc.id }); // doktor dies -> dead spectator too
+    skipAllExcept(room, [deli.id, vamp.id]);
+
+    assert.strictEqual(room.lastMorningSummary.spyAnnouncements.length, 0, 'Shared summary must not include Deli spy');
+
+    const deliState = room.getStateFor(deli.id);
+    assert.strictEqual(deliState.lastMorningSummary.spyAnnouncements.length, 1);
+    assert.deepStrictEqual(Object.keys(deliState.lastMorningSummary.spyAnnouncements[0]).sort(), ['id', 'name']);
+    assert.strictEqual(deliState.lastMorningSummary.spyAnnouncements[0].id, deli.id);
+    assert(
+      deliState.publicLog.some((e) => e.text.includes('İspiyonculuk yaptı')),
+      'Deli must see its own spy entry in publicLog'
+    );
+    for (const e of deliState.publicLog) {
+      assert.strictEqual('onlyForId' in e, false, 'publicLog entries must not expose onlyForId');
+    }
+
+    for (const other of [vamp, goz, doc]) {
+      const st = room.getStateFor(other.id);
+      assert.strictEqual(st.lastMorningSummary.spyAnnouncements.length, 0, 'Other players must not see Deli spy card');
+      assert.strictEqual(
+        st.publicLog.some((e) => e.text.includes('İspiyonculuk yaptı')),
+        false,
+        'Other players must not see Deli spy in publicLog'
+      );
+    }
+    room._clearTimer();
+  }
+
+  // 9) Both real İspiyoncu and Deli İspiyoncu act & survive -> Deli sees both, others see only real İspiyoncu
+  {
+    const { room, players } = makeRoomWithRoles('DLRL', ['deli', 'ispiyoncu', 'vampir', 'doktor']);
+    forceExactRoles(room, ['deli', 'ispiyoncu', 'vampir', 'doktor']);
+    const [deli, realSpy, vamp, doc] = players;
+    deli.displayRole = 'ispiyoncu';
+    deli.spyUsesLeft = 1;
+    room.submitNightAction(deli.id, { type: 'target', targetId: doc.id });
+    room.submitNightAction(realSpy.id, { type: 'target', targetId: vamp.id });
+    skipAllExcept(room, [deli.id, realSpy.id]);
+
+    const deliAnn = room.getStateFor(deli.id).lastMorningSummary.spyAnnouncements;
+    assert.strictEqual(deliAnn.length, 2, 'Deli must see both Deli and real spy announcements');
+
+    for (const other of [realSpy, vamp, doc]) {
+      const otherAnn = room.getStateFor(other.id).lastMorningSummary.spyAnnouncements;
+      assert.strictEqual(otherAnn.length, 1, 'Other players must see only real spy announcement');
+      assert.strictEqual(otherAnn[0].id, realSpy.id);
+    }
+    room._clearTimer();
+  }
+
+  // 10) Deli İspiyoncu dies or is blocked by Polis -> NO spy announcement even for Deli
+  {
+    const { room, players } = makeRoomWithRoles('DLDY', ['deli', 'vampir', 'gozcu', 'doktor']);
+    forceExactRoles(room, ['deli', 'vampir', 'gozcu', 'doktor']);
+    const [deli, vamp, goz] = players;
+    deli.displayRole = 'ispiyoncu';
+    deli.spyUsesLeft = 1;
+    room.submitNightAction(deli.id, { type: 'target', targetId: goz.id });
+    room.submitNightAction(vamp.id, { type: 'kill', targetId: deli.id });
+    skipAllExcept(room, [deli.id, vamp.id]);
+    assert.strictEqual(deli.alive, false);
+    assert.strictEqual(room.getStateFor(deli.id).lastMorningSummary.spyAnnouncements.length, 0);
+    assert.strictEqual(room.getStateFor(goz.id).lastMorningSummary.spyAnnouncements.length, 0);
+    room._clearTimer();
+  }
+  {
+    const { room, players } = makeRoomWithRoles('DLBL', ['deli', 'polis', 'vampir', 'doktor']);
+    forceExactRoles(room, ['deli', 'polis', 'vampir', 'doktor']);
+    const [deli, pol, , doc] = players;
+    deli.displayRole = 'ispiyoncu';
+    deli.spyUsesLeft = 1;
+    room.submitNightAction(pol.id, { type: 'target', targetId: deli.id });
+    room.submitNightAction(deli.id, { type: 'target', targetId: doc.id });
+    skipAllExcept(room, [pol.id, deli.id]);
+    assert.strictEqual(deli.spyUsesLeft, 1, 'Blocked Deli spy must NOT consume spyUsesLeft');
+    assert.strictEqual(room.getStateFor(deli.id).lastMorningSummary.spyAnnouncements.length, 0);
+    assert.strictEqual(room.getStateFor(pol.id).lastMorningSummary.spyAnnouncements.length, 0);
+    room._clearTimer();
+  }
+
+  console.log('  [PASS] Police chains, blocked spy, dead spy, Deli spy isolation, bomber same-night death, singleBadKill+block');
 }
 
 function testWinConditionsEdgeCases() {

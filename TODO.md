@@ -4,6 +4,11 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **13. Büyücü Polis Engellememe Kontrolü & Açıklama Güncellemesi (`fix/buyucu-police-immunity-desc`):**
+  - [x] Oyun motorunda (`lib/gameEngine.js`) Polis / Kötü Polis kapıya gittiğinde Büyücü'nün (ve koruma yapan Kötü Büyücü'nün) engellenmediğinin doğrulanması ve `test/edge-cases.test.js` içine kalıcı regresyon testlerinin eklenmesi.
+  - [x] Büyücü açıklamalarına (Rol Rehberi, `role_reveal` açılış kartı, gece görev başlığı ve `Rolüm` özel bilgi kartı) Polis'in rol kullanımını engelleyemeyeceği detayının eklenmesi (`lib/gameEngine.js`, `public/ui.js`, `public/app.js`, `public/index.html`).
+  - [x] Tüm testlerin (`npm run test:all`) doğrulanması ve PR + CI kontrolü.
+
 - [x] **12. Gündüz Kendine Oy Verebilme & Avcı'nın Soytarı'yı Pozitif Görmesi (`fix/self-vote-and-jester-hunter`):**
   - [x] Gündüz oylamasında tüm roller için kendine oy verebilme (`lib/gameEngine.js` `submitVote`, `public/ui.js` `intent()` `allowSelf: true`).
   - [x] Avcı'nın gece Soytarı'yı sorguladığında Vampir/Kötü ile birebir aynı Pozitif (`intel_positive`, `roleId: 'vampir'`, `VAMPİR / KÖTÜ!`) sonucu alması ve rol rehberi açıklamalarının güncellenmesi (`lib/gameEngine.js`, `public/ui.js`, `public/app.js`, `public/index.html`).

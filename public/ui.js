@@ -99,7 +99,7 @@ function createGameUI({
   }
   const roleFace = (id) => {
     let r = roles[id];
-    return `<div class="tarot ${r.team}"><div class="rim"></div><img src="${img('roles/' + id)}" alt="${r.name}"><div class="under">${badge(r.team)}<h1>${r.name}</h1>${line}<p>${id === 'avci' ? 'Her gece bir kişiyi sorgula. Kötü takımda olup olmadığını yalnızca sen öğrenirsin.' : r.shortDesc}</p></div></div>`;
+    return `<div class="tarot ${r.team}"><div class="rim"></div><img src="${img('roles/' + id)}" alt="${r.name}"><div class="under">${badge(r.team)}<h1>${r.name}</h1>${line}<p>${id === 'avci' ? 'Her gece bir kişiyi sorgula. Kötü takımda veya Soytarı olup olmadığını yalnızca sen görürsün.' : r.shortDesc}</p></div></div>`;
   };
   const moves = {
     avci: ['Sorgula', 'Kimi sorgulayacaksın?', 'Bir oyuncu seç. Sonucu sadece sen göreceksin.'],
@@ -408,6 +408,7 @@ ${!host ? '<p class="hint">Kurucunun oyunu başlatması bekleniyor.</p>' : ''}`,
       return {
         title: settings.showVotesPublicly ? 'Kimden şüpheleniyorsun?' : 'Gizli oylama',
         help: 'Köyle konuş. En çok oyu alan asılır. Eşitlikte kimse elenmez.',
+        allowSelf: true,
         label: 'Oy ver',
       };
     const dual = me.actionType === 'bad_dual',
@@ -678,7 +679,7 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
     if (me.roleId.includes('ispiyoncu')) lines.push('Rol öğrenme hakkı · ' + me.spyUsesLeft);
     if (me.roleId === 'survivor') lines.push('Kalan kalkan · ' + me.shieldsLeft);
     if (me.roleId === 'soytari')
-      lines.push('Hedefin · Gündüz oylamasında kendini köye astır. Gece ölürsen kazanamazsın.');
+      lines.push('Hedefin · Gündüz oylamasında kendini köye astır (kendine de oy verebilirsin). Gece ölürsen kazanamazsın; Avcı seni Kötü görür.');
     if (me.roleId === 'bombaci')
       lines.push(
         'Bombalı evler · ' +

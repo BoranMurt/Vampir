@@ -12,7 +12,7 @@
     polis: { id: 'polis', artId: 'polis', name: 'Polis', team: 'good', shortDesc: 'Gece seçtiği oyuncunun yeteneğini engeller. Üst üste aynı kişiyi engelleyemez; Seri Katil\'i durduramaz.' },
     gozcu: { id: 'gozcu', artId: 'gozcu', name: 'Gözcü', team: 'good', shortDesc: 'Gece seçtiği evi izler ve oraya kimlerin uğradığını görür.' },
     buyucu: { id: 'buyucu', artId: 'buyucu', name: 'Büyücü', team: 'good', shortDesc: 'Gece seçtiği bir oyuncuyu koruma kalkanına alır. Kendisi dahil üst üste aynı kişiyi koruyamaz.' },
-    avci: { id: 'avci', artId: 'avci', name: 'Avcı', team: 'good', shortDesc: 'Gece bir oyuncuyu sorgular; Kötü takımdansa Pozitif, değilse Negatif bilgi alır.' },
+    avci: { id: 'avci', artId: 'avci', name: 'Avcı', team: 'good', shortDesc: 'Gece bir oyuncuyu sorgular; Kötü takımda veya Soytarı ise Pozitif, değilse Negatif alır.' },
     doktor: { id: 'doktor', artId: 'doktor', name: 'Doktor', team: 'good', shortDesc: 'Gece saldırıya uğrayan başka bir oyuncuyu hayata döndürür (kendini koruyamaz).' },
     ispiyoncu: { id: 'ispiyoncu', artId: 'ispiyoncu', name: 'İspiyoncu', team: 'good', shortDesc: 'Tüm oyun boyunca yalnızca 1 kez gece seçtiği oyuncunun rolünü öğrenir.' },
     vampir: { id: 'vampir', artId: 'vampir', name: 'Vampir', team: 'bad', shortDesc: 'Kötü takımın saf avcısı. Her gece bağımsız hedef seçip saldırır.' },
@@ -24,7 +24,7 @@
     survivor: { id: 'survivor', artId: 'survivor', name: 'Survivor', team: 'neutral', shortDesc: 'Kalkan hakkıyla kendini korur. Hayatta kalırsa kazananla birlikte kazanır.' },
     hirsiz: { id: 'hirsiz', artId: 'hirsiz', name: 'Hırsız', team: 'neutral', shortDesc: 'İstediği gece birini öldürüp rolünü çalar; kurbanının rolü gizli kalır (Bilinmiyor).' },
     bombaci: { id: 'bombaci', artId: 'bombaci', name: 'Bombacı', team: 'neutral', shortDesc: 'Evlere dinamit yerleştirir ve seçtiği gece hepsini patlatır.' },
-    soytari: { id: 'soytari', artId: 'soytari', name: 'Soytarı', team: 'neutral', shortDesc: 'Gece yeteneği yoktur. Amacı gündüz oylamasında kendini köye astırmaktır; asılırsa oyunu anında kazanır!' }
+    soytari: { id: 'soytari', artId: 'soytari', name: 'Soytarı', team: 'neutral', shortDesc: 'Amacı gündüz oylamasında kendini köye astırmaktır; asılırsa anında kazanır! Avcı sorgusunda Kötü görünür.' }
   };
 
   let ws = null;

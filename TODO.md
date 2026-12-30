@@ -4,6 +4,11 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **12. Gündüz Kendine Oy Verebilme & Avcı'nın Soytarı'yı Pozitif Görmesi (`fix/self-vote-and-jester-hunter`):**
+  - [x] Gündüz oylamasında tüm roller için kendine oy verebilme (`lib/gameEngine.js` `submitVote`, `public/ui.js` `intent()` `allowSelf: true`).
+  - [x] Avcı'nın gece Soytarı'yı sorguladığında Vampir/Kötü ile birebir aynı Pozitif (`intel_positive`, `roleId: 'vampir'`, `VAMPİR / KÖTÜ!`) sonucu alması ve rol rehberi açıklamalarının güncellenmesi (`lib/gameEngine.js`, `public/ui.js`, `public/app.js`, `public/index.html`).
+  - [x] Birim, uç senaryo, senkronizasyon, yük ve Chrome arayüz testlerinin (`npm run test:all`, `node test/roles.cjs`) güncellenip doğrulanması ve PR + CI kontrolü.
+
 - [x] **11. Yeni Tarafsız Rol: Soytarı (`soytari`) Eklemesi (`feat/soytari-role`):**
   - [x] ComfyUI ile oyun temasına uygun `public/assets/roles/soytari.png` (`512×512`) gotik portre üretimi (`scripts/generate_assets.js`).
   - [x] Oyun motoruna (`lib/gameEngine.js`) `soytari` (Tarafsız) rol tanımı, gece pasif bekleme aksiyonu, gündüz oylamasında asılınca anında tek başına kazanıp oyunu bitirme kuralı, gece ölünce normal ölü sayılma ve Hırsız/Polis/Avcı/İspiyoncu etkileşimleri.

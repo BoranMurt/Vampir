@@ -96,6 +96,22 @@ async function run() {
           r.nightActions.delete(p.id);
         }
       }
+      // Also verify daytime self-voting UI & engine acceptance
+      r._startDay();
+      r._clearTimer();
+      const firstPlayer = r.getPlayerList()[0];
+      const dayState = r.getStateFor(firstPlayer.id);
+      await page.evaluate((s) => {
+        window.sent = [];
+        ui.update(s, true);
+      }, dayState);
+      const selfBtn = page.locator(`[data-player-id="${firstPlayer.id}"]`);
+      assert.equal(await selfBtn.isEnabled(), true, 'Daytime self-vote button must be enabled');
+      await selfBtn.evaluate((b) => b.click());
+      await tap('commit');
+      const voteMsg = await page.evaluate(() => sent.find((m) => m.type === 'day_vote'));
+      assert.equal(voteMsg?.targetId, firstPlayer.id, 'UI must send day_vote for self');
+      r.submitVote(firstPlayer.id, voteMsg.targetId);
       r._clearTimer();
     }
     assert.deepEqual(errors, []);

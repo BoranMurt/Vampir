@@ -765,10 +765,105 @@ function testSoytariRole() {
   console.log('  [PASS] Soytarı (Jester) lynch win, night death, tie/mayor, thief steal, police/hunter/spy, self-vote & parity');
 }
 
+function testWizardPoliceImmunity() {
+  // 1) Polis & Kötü Polis (ability) -> Büyücü protecting another player: NOT blocked, target survives, officers get police_quiet
+  {
+    const { room, players } = makeRoomWithRoles('WIZP1', ['buyucu', 'polis', 'kotu_polis', 'vampir', 'doktor']);
+    forceExactRoles(room, ['buyucu', 'polis', 'kotu_polis', 'vampir', 'doktor']);
+    const [buy, pol, kpol, vamp, target] = players;
+    room.submitNightAction(pol.id, { type: 'target', targetId: buy.id });
+    room.submitNightAction(kpol.id, { type: 'ability', targetId: buy.id });
+    room.submitNightAction(buy.id, { type: 'target', targetId: target.id });
+    room.submitNightAction(vamp.id, { type: 'kill', targetId: target.id });
+    skipAllExcept(room, [pol.id, kpol.id, buy.id, vamp.id]);
+
+    assert.strictEqual(target.alive, true, 'Protected target must survive even when Polis & Kötü Polis visit Büyücü');
+    assert.strictEqual(target.lastPersonalEvent?.kind, 'protected_shield');
+    assert.strictEqual(buy.lastPersonalEvent?.kind, 'wizard_cast');
+    assert(!buy.lastPrivateResult.includes('engellendin'), 'Büyücü must NOT be blocked by Police');
+    assert.strictEqual(pol.lastPersonalEvent?.kind, 'police_quiet');
+    assert.strictEqual(kpol.lastPersonalEvent?.kind, 'police_quiet');
+    room._clearTimer();
+  }
+
+  // 2) Polis -> Büyücü self-protecting: NOT blocked, Büyücü survives, consecutive self-protect rule still applies
+  {
+    const { room, players } = makeRoomWithRoles('WIZP2', ['buyucu', 'polis', 'vampir', 'doktor']);
+    forceExactRoles(room, ['buyucu', 'polis', 'vampir', 'doktor']);
+    const [buy, pol, vamp] = players;
+    room.submitNightAction(pol.id, { type: 'target', targetId: buy.id });
+    room.submitNightAction(buy.id, { type: 'target', targetId: buy.id });
+    room.submitNightAction(vamp.id, { type: 'kill', targetId: buy.id });
+    skipAllExcept(room, [pol.id, buy.id, vamp.id]);
+
+    assert.strictEqual(buy.alive, true, 'Self-protecting Büyücü must survive Vampir attack despite Polis visit');
+    assert.strictEqual(buy.lastPersonalEvent?.kind, 'protected_shield');
+    assert.strictEqual(pol.lastPersonalEvent?.kind, 'police_quiet');
+    assert.strictEqual(buy.lastProtectedTargetId, buy.id);
+    room._clearTimer();
+  }
+
+  // 3) Polis -> Kötü Büyücü: ability (protect) is NOT blocked, kill IS blocked
+  {
+    const { room, players } = makeRoomWithRoles('WIZP3', ['kotu_buyucu', 'polis', 'serikatil', 'doktor', 'gozcu']);
+    forceExactRoles(room, ['kotu_buyucu', 'polis', 'serikatil', 'doktor', 'gozcu']);
+    const [kbuy, pol, sk, doc, target] = players;
+
+    // Night 1: Kötü Büyücü uses ability (protect) -> NOT blocked
+    room.submitNightAction(pol.id, { type: 'target', targetId: kbuy.id });
+    room.submitNightAction(kbuy.id, { type: 'ability', targetId: target.id });
+    room.submitNightAction(sk.id, { type: 'target', targetId: target.id });
+    skipAllExcept(room, [pol.id, kbuy.id, sk.id]);
+
+    assert.strictEqual(target.alive, true, 'Kötü Büyücü protect ability must NOT be blocked by Polis');
+    assert.strictEqual(kbuy.lastPersonalEvent?.kind, 'wizard_cast');
+    assert.strictEqual(pol.lastPersonalEvent?.kind, 'police_quiet');
+
+    // Day 1 skip -> Night 2: Kötü Büyücü uses kill -> IS blocked by Polis
+    for (const p of room.getAlivePlayers()) room.submitVote(p.id, 'skip');
+    assert.strictEqual(room.phase, 'night');
+    room.submitNightAction(pol.id, { type: 'target', targetId: doc.id }); // reset cooldown? No, pick doc Night 2? Wait: pol blocked kbuy Night 1, cannot block kbuy Night 2!
+    room._clearTimer();
+  }
+
+  // 3b) Polis -> Kötü Büyücü using kill on Night 1 -> IS blocked
+  {
+    const { room, players } = makeRoomWithRoles('WIZP3B', ['kotu_buyucu', 'polis', 'doktor', 'gozcu']);
+    forceExactRoles(room, ['kotu_buyucu', 'polis', 'doktor', 'gozcu']);
+    const [kbuy, pol, , target] = players;
+    room.submitNightAction(pol.id, { type: 'target', targetId: kbuy.id });
+    room.submitNightAction(kbuy.id, { type: 'kill', targetId: target.id });
+    skipAllExcept(room, [pol.id, kbuy.id]);
+
+    assert.strictEqual(target.alive, true, 'Kötü Büyücü kill MUST be blocked by Polis');
+    assert.strictEqual(kbuy.lastPersonalEvent?.kind, 'blocked_police');
+    assert.strictEqual(pol.lastPersonalEvent?.kind, 'police_arrest');
+    room._clearTimer();
+  }
+
+  // 4) Polis -> Deli disguised as Büyücü -> NOT blocked, Polis gets police_quiet
+  {
+    const { room, players } = makeRoomWithRoles('WIZP4', ['deli', 'polis', 'vampir', 'doktor']);
+    forceExactRoles(room, ['deli', 'polis', 'vampir', 'doktor']);
+    const [deli, pol, vamp, target] = players;
+    deli.displayRole = 'buyucu';
+    room.submitNightAction(pol.id, { type: 'target', targetId: deli.id });
+    room.submitNightAction(deli.id, { type: 'target', targetId: target.id });
+    skipAllExcept(room, [pol.id, deli.id]);
+
+    assert.strictEqual(deli.lastPersonalEvent?.kind, 'wizard_cast');
+    assert.strictEqual(pol.lastPersonalEvent?.kind, 'police_quiet');
+    room._clearTimer();
+  }
+
+  console.log('  [PASS] Büyücü & Kötü Büyücü (ability) stay-home immunity to Polis verified');
+}
+
 console.log('Running Edge Case Test Suite...');
 testMagicShieldVsMultipleKillers();
 const orderCheck = testThiefShieldOrderSensitivity();
 testPoliceAndSpyEdgeCases();
+testWizardPoliceImmunity();
 testWinConditionsEdgeCases();
 testPrivacyLeakAudit16Players();
 testHostTransferAndReconnectState();

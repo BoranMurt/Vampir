@@ -11,7 +11,7 @@
     deli: { id: 'deli', artId: 'deli', name: 'Deli', team: 'good', shortDesc: 'Kendini başka bir iyi rol sanır ama yeteneği işlemez ve yanlış/rastgele bilgi alır.' },
     polis: { id: 'polis', artId: 'polis', name: 'Polis', team: 'good', shortDesc: 'Gece seçtiği oyuncunun yeteneğini engeller. Üst üste aynı kişiyi engelleyemez; Seri Katil\'i durduramaz.' },
     gozcu: { id: 'gozcu', artId: 'gozcu', name: 'Gözcü', team: 'good', shortDesc: 'Gece seçtiği evi izler ve oraya kimlerin uğradığını görür.' },
-    buyucu: { id: 'buyucu', artId: 'buyucu', name: 'Büyücü', team: 'good', shortDesc: 'Gece seçtiği bir oyuncuyu koruma kalkanına alır. Kendisi dahil üst üste aynı kişiyi koruyamaz.' },
+    buyucu: { id: 'buyucu', artId: 'buyucu', name: 'Büyücü', team: 'good', shortDesc: 'Seçtiği oyuncuyu gece koruma kalkanına alır (+1). Kendisi dahil üst üste aynı kişiyi koruyamaz; Polis onu engelleyemez.' },
     avci: { id: 'avci', artId: 'avci', name: 'Avcı', team: 'good', shortDesc: 'Gece bir oyuncuyu sorgular; Kötü takımda veya Soytarı ise Pozitif, değilse Negatif alır.' },
     doktor: { id: 'doktor', artId: 'doktor', name: 'Doktor', team: 'good', shortDesc: 'Gece saldırıya uğrayan başka bir oyuncuyu hayata döndürür (kendini koruyamaz).' },
     ispiyoncu: { id: 'ispiyoncu', artId: 'ispiyoncu', name: 'İspiyoncu', team: 'good', shortDesc: 'Tüm oyun boyunca yalnızca 1 kez gece seçtiği oyuncunun rolünü öğrenir.' },

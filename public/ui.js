@@ -89,7 +89,7 @@ function createGameUI({
     ],
   ];
   const order = [
-    ['lock-keyhole', 'Engelleme', 'Polis ve Kötü Polis bir oyuncuyu durdurur. Seri Katil engellenemez.'],
+    ['lock-keyhole', 'Engelleme', 'Polis ve Kötü Polis bir oyuncuyu durdurur. Seri Katil ve koruma yapan Büyücü/Survivor engellenemez.'],
     ['shield', 'Koruma', 'Survivor kendi kalkanını açar. Büyücüler bir kişiyi korur.'],
     ['swords', 'Saldırı ve çalma', 'Seri Katil, Kötüler, Hırsız ve Bombacı hamlelerini yapar.'],
     ['eye', 'Kurtarma ve bilgi', 'Doktor müdahale eder. Avcı, Gözcü ve İspiyoncu bilgi toplar.'],
@@ -105,7 +105,7 @@ function createGameUI({
     avci: ['Sorgula', 'Kimi sorgulayacaksın?', 'Bir oyuncu seç. Sonucu sadece sen göreceksin.'],
     doktor: ['Kurtar', 'Kime gideceksin?', 'Ziyaret ettiğin kişi saldırıya uğrarsa onu kurtarırsın.'],
     polis: ['Engelle', 'Kimi engelleyeceksin?', 'Seçtiğin oyuncunun bu geceki hamlesini engelle.'],
-    buyucu: ['Koru', 'Kimi koruyacaksın?', 'Kendini de seçebilirsin. Aynı kişiyi üst üste koruyamazsın.'],
+    buyucu: ['Koru', 'Kimi koruyacaksın?', 'Kendini de seçebilirsin. Üst üste aynı kişiyi koruyamazsın; Polis korumanı engelleyemez.'],
     gozcu: ['Gözetle', 'Hangi evi izleyeceksin?', 'O eve gece kimlerin gittiğini öğren.'],
     ispiyoncu: [
       'Öğren',
@@ -678,6 +678,10 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
       );
     if (me.roleId.includes('ispiyoncu')) lines.push('Rol öğrenme hakkı · ' + me.spyUsesLeft);
     if (me.roleId === 'survivor') lines.push('Kalan kalkan · ' + me.shieldsLeft);
+    if (me.roleId === 'buyucu')
+      lines.push('Not · Evden çıkmadan büyü yaptığın için Polis kapına gelse bile rolünü kullanmanı engelleyemez.');
+    if (me.roleId === 'kotu_buyucu')
+      lines.push('Not · Koruma büyüsü yaparken evden çıkmadığın için Polis seni engelleyemez (saldırıya çıkarsan engellenirsin).');
     if (me.roleId === 'soytari')
       lines.push('Hedefin · Gündüz oylamasında kendini köye astır (kendine de oy verebilirsin). Gece ölürsen kazanamazsın; Avcı seni Kötü görür.');
     if (me.roleId === 'bombaci')

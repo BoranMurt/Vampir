@@ -11,7 +11,7 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/assets/logo.png?v=1" />
   <title>KIZIL GECE — Ses &amp; Sahne Demo Galerisi</title>
-  <link rel="stylesheet" href="/styles.css?v=9" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
   <style>
     body.demo-page {
       min-height: 100dvh;
@@ -542,25 +542,25 @@
       ];
 
       const SILENT_CARDS = [
-        { id: 'police_arrest', thumb: '/assets/scenes/police_arrest.png?v=1', title: 'Polis: Engelledi', steps: [{ mode: 'police_arrest', scene: 'police_arrest', kicker: 'POLİS RAPORU', title: 'EVDEN ÇIKMAYA ÇALIŞTI!', sub: 'Kerem gece evinden çıkmaya çalıştı ama sen onu engelledin!', durationMs: 5000 }] },
-        { id: 'police_quiet', thumb: '/assets/scenes/police_quiet.png?v=1', title: 'Polis: Boş Kapı', steps: [{ mode: 'police_quiet', scene: 'police_quiet', kicker: 'POLİS RAPORU', title: 'EVDEN ÇIKMADI', sub: 'Kerem gece boyunca evinden dışarı çıkmaya çalışmadı.', durationMs: 5000 }] },
-        { id: 'doctor_heal', thumb: '/assets/scenes/doctor_heal.png?v=1', title: 'Doktor: Kurtardı', steps: [{ mode: 'doctor_heal', scene: 'doctor_heal', kicker: 'DOKTOR RAPORU', title: 'HAYATA DÖNDÜRDÜN!', sub: 'Mina ağır yaralıydı — yaralarını sarıp onu kurtardın!', durationMs: 5000 }] },
-        { id: 'doctor_tea', thumb: '/assets/scenes/doctor_tea.png?v=1', title: 'Doktor: Çay İçti', steps: [{ mode: 'doctor_tea', scene: 'doctor_tea', kicker: 'DOKTOR RAPORU', title: 'ÇAY İÇİP DÖNDÜN', sub: 'Mina için müdahale gerekmedi — sakin bir çay içip döndün.', durationMs: 5000 }] },
-        { id: 'wizard_cast', thumb: '/assets/roles/buyucu.png?v=3', title: 'Büyücü: Büyü Yapıldı', steps: [{ mode: 'wizard_cast', roleId: 'buyucu', kicker: 'BÜYÜCÜ RAPORU', title: 'BÜYÜ YAPILDI', sub: 'Boran üzerine gece koruma kalkanı kuruldu.', durationMs: 5000 }] },
-        { id: 'avci_pos', thumb: '/assets/roles/vampir.png?v=3', title: 'Avcı: Vampir!', steps: [{ mode: 'intel_positive', roleId: 'vampir', kicker: 'AVCI SORGUSU', title: 'VAMPİR / KÖTÜ!', sub: 'Kerem üzerinde karanlık Vampir/Hain izi tespit edildi!', durationMs: 5000 }] },
-        { id: 'avci_neg', thumb: '/assets/roles/avci.png?v=3', title: 'Avcı: Vampir Değil', steps: [{ mode: 'intel_negative', roleId: 'avci', kicker: 'AVCI SORGUSU', title: 'VAMPİR DEĞİL', sub: 'Mina — Vampir değil.', durationMs: 5000 }] },
-        { id: 'thief_ok', thumb: '/assets/roles/doktor.png?v=3', title: 'Hırsız: Yeni Rol', steps: [{ mode: 'role_stolen', roleId: 'doktor', kicker: 'HIRSIZLIK BAŞARILI', title: 'YENİ ROLÜN: DOKTOR', sub: 'Mina rolünü çaldın! Artık yeni rolün: Doktor.', durationMs: 5000 }] },
-        { id: 'thief_fail', thumb: '/assets/scenes/thief_fail.png?v=1', title: 'Hırsız: Başarısız', steps: [{ mode: 'thief_fail', scene: 'thief_fail', kicker: 'HIRSIZLIK BAŞARISIZ', title: 'ROL ÇALINAMADI', sub: 'Alucard korunuyordu! Rolünü çalamadın ama hakkın boşa gitmedi.', durationMs: 5000 }] },
-        { id: 'attack_strike', thumb: '/assets/scenes/attack_strike.png?v=1', title: 'Saldırı Düzenlendi', steps: [{ mode: 'attack_strike', scene: 'attack_strike', kicker: 'GECE SALDIRISI', title: 'SALDIRI DÜZENLENDİ', sub: 'Karanlıkta Alucard hedefine saldırdın.', durationMs: 5000 }] },
-        { id: 'survivor_shield', thumb: '/assets/scenes/survivor_shield.png?v=1', title: 'Survivor: Kalkan', steps: [{ mode: 'survivor_shield', scene: 'survivor_shield', kicker: 'SURVİVOR KALKANI', title: 'KALKAN KULLANILDI', sub: 'Kalkanını kuşanıp kendini korumaya aldın. Kalan kalkan: 1.', durationMs: 5000 }] },
-        { id: 'survivor_shield_block', thumb: '/assets/scenes/survivor_shield.png?v=1', title: 'Survivor: Kalkan Kurtardı!', steps: [{ mode: 'protected_shield', scene: 'survivor_shield', roleId: 'survivor', kicker: 'KORUMA KALKANI', title: 'KALKANIN SENİ KURTARDI!', sub: 'Gece sana saldırıldı ama kalkanını tam zamanında kaldırıp darbeyi sektirdin! Kalan kalkan: 1.', durationMs: 5400 }] },
-        { id: 'role_reveal', thumb: '/assets/roles/doktor.png?v=3', title: 'Başlangıç: Rolün Kartı', steps: [{ mode: 'role_reveal', roleId: 'doktor', kicker: 'GİZLİ ROLÜN', title: 'DOKTOR', singleRoleBadge: 'İyi', singleRoleTeam: 'good', sub: 'Gece seçtiğin bir oyuncuyu saldırıya uğrarsa kurtarır. Kendini koruyamaz.', durationMs: 4200 }] },
+        { id: 'police_arrest', thumb: '/assets/scenes/police_arrest.webp?v=2', title: 'Polis: Engelledi', steps: [{ mode: 'police_arrest', scene: 'police_arrest', kicker: 'POLİS RAPORU', title: 'EVDEN ÇIKMAYA ÇALIŞTI!', sub: 'Kerem gece evinden çıkmaya çalıştı ama sen onu engelledin!', durationMs: 5000 }] },
+        { id: 'police_quiet', thumb: '/assets/scenes/police_quiet.webp?v=2', title: 'Polis: Boş Kapı', steps: [{ mode: 'police_quiet', scene: 'police_quiet', kicker: 'POLİS RAPORU', title: 'EVDEN ÇIKMADI', sub: 'Kerem gece boyunca evinden dışarı çıkmaya çalışmadı.', durationMs: 5000 }] },
+        { id: 'doctor_heal', thumb: '/assets/scenes/doctor_heal.webp?v=2', title: 'Doktor: Kurtardı', steps: [{ mode: 'doctor_heal', scene: 'doctor_heal', kicker: 'DOKTOR RAPORU', title: 'HAYATA DÖNDÜRDÜN!', sub: 'Mina ağır yaralıydı — yaralarını sarıp onu kurtardın!', durationMs: 5000 }] },
+        { id: 'doctor_tea', thumb: '/assets/scenes/doctor_tea.webp?v=2', title: 'Doktor: Çay İçti', steps: [{ mode: 'doctor_tea', scene: 'doctor_tea', kicker: 'DOKTOR RAPORU', title: 'ÇAY İÇİP DÖNDÜN', sub: 'Mina için müdahale gerekmedi — sakin bir çay içip döndün.', durationMs: 5000 }] },
+        { id: 'wizard_cast', thumb: '/assets/roles/buyucu.webp?v=4', title: 'Büyücü: Büyü Yapıldı', steps: [{ mode: 'wizard_cast', roleId: 'buyucu', kicker: 'BÜYÜCÜ RAPORU', title: 'BÜYÜ YAPILDI', sub: 'Boran üzerine gece koruma kalkanı kuruldu.', durationMs: 5000 }] },
+        { id: 'avci_pos', thumb: '/assets/roles/vampir.webp?v=4', title: 'Avcı: Vampir!', steps: [{ mode: 'intel_positive', roleId: 'vampir', kicker: 'AVCI SORGUSU', title: 'VAMPİR / KÖTÜ!', sub: 'Kerem üzerinde karanlık Vampir/Hain izi tespit edildi!', durationMs: 5000 }] },
+        { id: 'avci_neg', thumb: '/assets/roles/avci.webp?v=4', title: 'Avcı: Vampir Değil', steps: [{ mode: 'intel_negative', roleId: 'avci', kicker: 'AVCI SORGUSU', title: 'VAMPİR DEĞİL', sub: 'Mina — Vampir değil.', durationMs: 5000 }] },
+        { id: 'thief_ok', thumb: '/assets/roles/doktor.webp?v=4', title: 'Hırsız: Yeni Rol', steps: [{ mode: 'role_stolen', roleId: 'doktor', kicker: 'HIRSIZLIK BAŞARILI', title: 'YENİ ROLÜN: DOKTOR', sub: 'Mina rolünü çaldın! Artık yeni rolün: Doktor.', durationMs: 5000 }] },
+        { id: 'thief_fail', thumb: '/assets/scenes/thief_fail.webp?v=2', title: 'Hırsız: Başarısız', steps: [{ mode: 'thief_fail', scene: 'thief_fail', kicker: 'HIRSIZLIK BAŞARISIZ', title: 'ROL ÇALINAMADI', sub: 'Alucard korunuyordu! Rolünü çalamadın ama hakkın boşa gitmedi.', durationMs: 5000 }] },
+        { id: 'attack_strike', thumb: '/assets/scenes/attack_strike.webp?v=2', title: 'Saldırı Düzenlendi', steps: [{ mode: 'attack_strike', scene: 'attack_strike', kicker: 'GECE SALDIRISI', title: 'SALDIRI DÜZENLENDİ', sub: 'Karanlıkta Alucard hedefine saldırdın.', durationMs: 5000 }] },
+        { id: 'survivor_shield', thumb: '/assets/scenes/survivor_shield.webp?v=2', title: 'Survivor: Kalkan', steps: [{ mode: 'survivor_shield', scene: 'survivor_shield', kicker: 'SURVİVOR KALKANI', title: 'KALKAN KULLANILDI', sub: 'Kalkanını kuşanıp kendini korumaya aldın. Kalan kalkan: 1.', durationMs: 5000 }] },
+        { id: 'survivor_shield_block', thumb: '/assets/scenes/survivor_shield.webp?v=2', title: 'Survivor: Kalkan Kurtardı!', steps: [{ mode: 'protected_shield', scene: 'survivor_shield', roleId: 'survivor', kicker: 'KORUMA KALKANI', title: 'KALKANIN SENİ KURTARDI!', sub: 'Gece sana saldırıldı ama kalkanını tam zamanında kaldırıp darbeyi sektirdin! Kalan kalkan: 1.', durationMs: 5400 }] },
+        { id: 'role_reveal', thumb: '/assets/roles/doktor.webp?v=4', title: 'Başlangıç: Rolün Kartı', steps: [{ mode: 'role_reveal', roleId: 'doktor', kicker: 'GİZLİ ROLÜN', title: 'DOKTOR', singleRoleBadge: 'İyi', singleRoleTeam: 'good', sub: 'Gece seçtiğin bir oyuncuyu saldırıya uğrarsa kurtarır. Kendini koruyamaz.', durationMs: 4200 }] },
         { id: 'mayor_intro', thumb: '/assets/logo.png?v=1', title: 'Muhtar Seçimi Geçişi', steps: [{ mode: 'mayor_intro', art: 'ended_neutral', kicker: 'OYUN BAŞLIYOR', title: 'MUHTAR SEÇİMİNE GEÇİLİYOR', sub: 'Oyunu konuşarak yönetecek Muhtarı oylamayla seçin.', durationMs: 3200 }] },
         { id: 'mayor_elected', thumb: '/assets/logo.png?v=1', title: 'Muhtar Seçildi!', steps: [{ mode: 'mayor_elected', art: 'ended_neutral', kicker: 'MUHTAR SEÇİLDİ', title: 'BORAN', sub: 'Köyün Muhtarı oldu — tartışmayı konuşarak yönetecek!', durationMs: 4000 }] },
-        { id: 'spy_announce', thumb: '/assets/roles/ispiyoncu.png?v=3', title: 'İspiyoncu Duyurusu', steps: [{ mode: 'spy_announce', roleId: 'ispiyoncu', kicker: 'KÖYDE SÖYLENTİ', title: 'MİNA İSPİYONCULUK YAPTI!', sub: 'Gece birinin kimliğini gizlice öğrendi...', durationMs: 4400 }] },
+        { id: 'spy_announce', thumb: '/assets/roles/ispiyoncu.webp?v=4', title: 'İspiyoncu Duyurusu', steps: [{ mode: 'spy_announce', roleId: 'ispiyoncu', kicker: 'KÖYDE SÖYLENTİ', title: 'MİNA İSPİYONCULUK YAPTI!', sub: 'Gece birinin kimliğini gizlice öğrendi...', durationMs: 4400 }] },
         {
           id: 'revive_combo',
-          thumb: '/assets/scenes/doctor_heal.png?v=1',
+          thumb: '/assets/scenes/doctor_heal.webp?v=2',
           title: 'Ölüp Dirilme (2 Adım)',
           steps: [
             { mode: 'died_murder', art: 'skull', kicker: 'GECE SALDIRISI', title: 'AĞIR DARBE ALDIN...', sub: 'Karanlıkta saldırıya uğradın ve yere yığıldın...', durationMs: 2200 },
@@ -678,9 +678,9 @@
         if (item.customHtml) {
           visualEl.innerHTML = item.customHtml;
         } else if (item.scene) {
-          visualEl.innerHTML = `<img src="/assets/scenes/${item.scene}.png?v=1" alt="" />`;
+          visualEl.innerHTML = `<img src="/assets/scenes/${item.scene}.webp?v=2" alt="" />`;
         } else if (item.roleId) {
-          visualEl.innerHTML = `<img src="/assets/roles/${item.roleId}.png?v=3" alt="" />`;
+          visualEl.innerHTML = `<img src="/assets/roles/${item.roleId}.webp?v=4" alt="" />`;
         } else {
           visualEl.innerHTML = STAGE_ART[item.art || item.mode] || STAGE_ART.ended_bad;
         }

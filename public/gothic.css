@@ -112,22 +112,22 @@ svg {
 #scene {
   background:
     linear-gradient(180deg, #08080ed9, #08090e50 15%, #090a10e0 45%, var(--ink) 78%),
-    url(assets/salon.webp) center top/auto max(57vh, 400px) no-repeat;
+    url(assets/salon.webp?v=2) center top/auto max(57vh, 400px) no-repeat;
 }
 #scene.home {
   background:
     linear-gradient(transparent 28%, #090a1120 38%, #06070de8 65%, #06070d),
-    url(assets/dikey.webp) center top/cover;
+    url(assets/dikey.webp?v=2) center top/cover;
 }
 #scene.day {
   background:
     linear-gradient(#1a0b09ac, #20080823 13%, #110f15df 31%, #0f0e13 70%),
-    url(assets/safak.webp) center top/auto 44vh no-repeat;
+    url(assets/safak.webp?v=2) center top/auto 44vh no-repeat;
 }
 #scene.night {
   background:
     linear-gradient(#070510cc, #08091040 12%, #080912ed 37%, var(--ink) 68%),
-    url(assets/dikey.webp) center 0/100% auto no-repeat;
+    url(assets/dikey.webp?v=2) center 0/100% auto no-repeat;
 }
 #sparks i {
   position: absolute;
@@ -521,7 +521,7 @@ aside svg,
   border-radius: 50%;
   display: block;
   flex: none;
-  background: url(assets/arma.webp) 0 0/400% 400%;
+  background: url(assets/arma.webp?v=2) 0 0/400% 400%;
   box-shadow:
     0 0 0 1px #a18a66,
     0 0 0 3px #07070e;
@@ -872,7 +872,7 @@ aside svg,
   overflow: hidden;
 }
 .back {
-  background: #07070d url(assets/muhur.webp) center/100% 100%;
+  background: #07070d url(assets/muhur.webp?v=2) center/100% 100%;
 }
 .front {
   transform: rotateY(180deg);
@@ -1416,12 +1416,12 @@ aside svg,
   #scene.night {
     background:
       linear-gradient(#07051080, #080912e6),
-      url(assets/kale.webp) center/cover;
+      url(assets/kale.webp?v=2) center/cover;
   }
   #scene.home {
     background:
       linear-gradient(90deg, #05071160, transparent 60%),
-      url(assets/kale.webp) 67% center/cover;
+      url(assets/kale.webp?v=2) 67% center/cover;
   }
   [data-page='home'] #app {
     max-width: none;
@@ -2271,14 +2271,14 @@ footer:has(.confirmation) {
   inset: 0;
   background:
     linear-gradient(#07081255, #090910bf 38%, #090a11 80%),
-    url(assets/salon.webp) top center/auto max(500px, 70vh) no-repeat;
+    url(assets/salon.webp?v=2) top center/auto max(500px, 70vh) no-repeat;
   z-index: -1;
 }
 .event-stage:is(.mode-day, .mode-morning_bam, .mode-morning_safe, .mode-mayor_elected):before {
-  background-image: linear-gradient(#120c13a6, #100f14dc 46%, #090a11 80%), url(assets/safak.webp);
+  background-image: linear-gradient(#120c13a6, #100f14dc 46%, #090a11 80%), url(assets/safak.webp?v=2);
 }
 .event-stage:is(.mode-night, .mode-lynch, .mode-ended, .mode-intel_positive):before {
-  background-image: linear-gradient(#09081195, #090910da 50%, #090a11 85%), url(assets/dikey.webp);
+  background-image: linear-gradient(#09081195, #090910da 50%, #090a11 85%), url(assets/dikey.webp?v=2);
 }
 .event-stage.is-exiting {
   opacity: 0;
@@ -2748,7 +2748,7 @@ footer:has(.confirmation) {
     background-repeat: no-repeat;
   }
   .event-stage:is(.mode-night, .mode-lynch, .mode-ended, .mode-intel_positive):before {
-    background-image: linear-gradient(#09081180, #090910c8 50%, #090a11eb), url(assets/kale.webp);
+    background-image: linear-gradient(#09081180, #090910c8 50%, #090a11eb), url(assets/kale.webp?v=2);
     background-size: cover;
     background-position: center;
   }

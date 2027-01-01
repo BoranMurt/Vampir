@@ -200,7 +200,7 @@ function testCutsceneSyncAcrossCardBonusValues() {
 function testAppAndServerStaticConsistency() {
   // Verify every role portrait & scene image & audio sample referenced by game exists on disk
   for (const roleId of Object.keys(ROLE_DEFS)) {
-    const file = path.join(ROOT, 'public', 'assets', 'roles', `${roleId}.png`);
+    const file = path.join(ROOT, 'public', 'assets', 'roles', `${roleId}.webp`);
     assert(fs.existsSync(file), `Missing role portrait asset: ${file}`);
   }
 
@@ -209,7 +209,7 @@ function testAppAndServerStaticConsistency() {
     'police_arrest', 'police_quiet', 'survivor_shield', 'thief_fail'
   ];
   for (const sc of requiredScenes) {
-    const file = path.join(ROOT, 'public', 'assets', 'scenes', `${sc}.png`);
+    const file = path.join(ROOT, 'public', 'assets', 'scenes', `${sc}.webp`);
     assert(fs.existsSync(file), `Missing scene asset: ${file}`);
   }
 

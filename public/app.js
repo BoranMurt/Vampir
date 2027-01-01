@@ -29,6 +29,13 @@
 
   let ws = null;
   let reconnectTimer = null;
+  let reconnectAttempts = 0;
+  let pendingOutbound = [];
+  let lastServerPacketAt = 0;
+  let probeTimer = null;
+  let connBannerTimer = null;
+  let wakeLockSentinel = null;
+  let assetsPreloaded = false;
   let session = { roomCode: null, playerId: null, token: null };
   let gameState = null;
   let serverRoleDefs = null;
@@ -134,6 +141,8 @@
   }
 
   function preloadGameAssets() {
+    if (assetsPreloaded) return;
+    assetsPreloaded = true;
     const roles = [
       'vampir', 'doktor', 'polis', 'gozcu', 'deli', 'survivor',
       'avci', 'buyucu', 'ispiyoncu', 'serikatil', 'hirsiz', 'bombaci', 'soytari',
@@ -144,15 +153,22 @@
       'police_arrest', 'police_quiet', 'survivor_shield', 'thief_fail'
     ];
     const urls = [
-      ...roles.map((r) => `/assets/roles/${r}.png?v=3`),
-      ...scenes.map((sc) => `/assets/scenes/${sc}.png?v=1`)
+      ...roles.map((r) => `/assets/roles/${r}.webp?v=4`),
+      ...scenes.map((sc) => `/assets/scenes/${sc}.webp?v=2`)
     ];
+    let idx = 0;
+    const maxConcurrent = 2;
+    const pump = () => {
+      if (idx >= urls.length) return;
+      const src = urls[idx++];
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = pump;
+      img.onerror = pump;
+      img.src = src;
+    };
     const run = () => {
-      urls.forEach((src) => {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = src;
-      });
+      for (let i = 0; i < maxConcurrent; i += 1) pump();
     };
     if (typeof requestIdleCallback === 'function') {
       requestIdleCallback(run, { timeout: 1500 });
@@ -160,7 +176,7 @@
       setTimeout(run, 400);
     }
   }
-  preloadGameAssets();
+  setTimeout(preloadGameAssets, 4000);
 
   function clearEventStageAll() {
     stageRunId += 1;
@@ -338,7 +354,7 @@
     visualEl.classList.toggle('is-scene', Boolean(item.scene));
     if (item.scene) {
       const img = document.createElement('img');
-      img.src = `/assets/scenes/${item.scene}.png?v=1`;
+      img.src = `/assets/scenes/${item.scene}.webp?v=2`;
       img.alt = '';
       img.onerror = () => {
         visualEl.classList.remove('is-scene');
@@ -347,7 +363,7 @@
       visualEl.appendChild(img);
     } else if (item.roleId) {
       const img = document.createElement('img');
-      img.src = `/assets/roles/${item.roleId}.png?v=3`;
+      img.src = `/assets/roles/${item.roleId}.webp?v=4`;
       img.alt = '';
       img.onerror = () => {
         visualEl.innerHTML = STAGE_ART[item.fallbackArt || 'ended'] || STAGE_ART.ended;
@@ -372,6 +388,10 @@
 
   function triggerPhaseCinematic(state, prevPhase) {
     clearEventStageAll();
+    if (state.phase !== 'ended' && state.phaseActiveAt && (Date.now() + clockOffsetMs) > state.phaseActiveAt + 1200) {
+      syncGameMusic();
+      return;
+    }
     const T = state.timing || DEFAULT_TIMING;
 
     // 1. Lynch execution or No-Lynch council decision overlay when transitioning out of Day
@@ -648,9 +668,54 @@
     } catch (_) {}
   }
 
+  function clearConnTimers() {
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+    }
+    if (probeTimer) {
+      clearTimeout(probeTimer);
+      probeTimer = null;
+    }
+    if (connBannerTimer) {
+      clearTimeout(connBannerTimer);
+      connBannerTimer = null;
+    }
+  }
+
+  function releaseWakeLock() {
+    if (!wakeLockSentinel) return;
+    const s = wakeLockSentinel;
+    wakeLockSentinel = null;
+    try { s.release().catch(() => {}); } catch (_) {}
+  }
+
+  async function syncWakeLock() {
+    const wantLock = Boolean((gameState || session.roomCode) && document.visibilityState === 'visible');
+    if (!wantLock) {
+      releaseWakeLock();
+      return;
+    }
+    if (wakeLockSentinel || !('wakeLock' in navigator)) return;
+    try {
+      const sentinel = await navigator.wakeLock.request('screen');
+      wakeLockSentinel = sentinel;
+      sentinel.addEventListener('release', () => {
+        if (wakeLockSentinel === sentinel) wakeLockSentinel = null;
+      }, { once: true });
+    } catch (_) {
+      // Unsupported or battery saver blocked — safe to ignore
+    }
+  }
+
   function clearSession() {
     const prevCode = session.roomCode || urlRoom;
     session = { roomCode: null, playerId: null, token: null };
+    pendingOutbound = [];
+    reconnectAttempts = 0;
+    clearConnTimers();
+    $('connection').hidden = true;
+    releaseWakeLock();
     try {
       sessionStorage.removeItem('vampir_session');
     } catch (_) {}
@@ -679,34 +744,77 @@
     return null;
   }
 
-  // WebSocket management
+  // WebSocket management (fast mobile backoff, zombie socket probe, queued outbound messages)
+  function scheduleReconnect() {
+    if (!session.roomCode || !session.token) return;
+    if (reconnectTimer) return;
+    if (!connBannerTimer) {
+      connBannerTimer = setTimeout(() => {
+        connBannerTimer = null;
+        if (session.roomCode && session.token && (!ws || ws.readyState !== WebSocket.OPEN)) {
+          $('connection').hidden = false;
+        }
+      }, 800);
+    }
+    const delay = Math.min(2500, Math.round(350 * Math.pow(1.7, reconnectAttempts)));
+    reconnectAttempts += 1;
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      connectSocket();
+    }, delay);
+  }
+
   function connectSocket(onOpenCallback) {
     if (ws && ws.readyState === WebSocket.OPEN) {
       if (onOpenCallback) onOpenCallback();
       return;
     }
     if (ws && ws.readyState === WebSocket.CONNECTING) {
-      if (onOpenCallback) ws.addEventListener('open', onOpenCallback, { once: true });
+      if (onOpenCallback) {
+        const current = ws;
+        current.addEventListener('open', () => {
+          if (ws === current) onOpenCallback();
+        }, { once: true });
+      }
       return;
     }
 
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    ws = new WebSocket(`${proto}//${location.host}`);
+    const socket = new WebSocket(`${proto}//${location.host}`);
+    ws = socket;
 
-    ws.addEventListener('open', () => {
+    socket.addEventListener('open', () => {
+      if (socket !== ws) return;
+      reconnectAttempts = 0;
+      lastServerPacketAt = Date.now();
+      clearConnTimers();
       $('connection').hidden = true;
-      if (reconnectTimer) {
-        clearTimeout(reconnectTimer);
-        reconnectTimer = null;
+
+      const queue = pendingOutbound;
+      pendingOutbound = [];
+      const firstIsAuth = Boolean(queue[0] && (queue[0].type === 'create_room' || queue[0].type === 'join_room'));
+
+      if (session.roomCode && session.token && !firstIsAuth && !onOpenCallback) {
+        socket.send(JSON.stringify({ type: 'join_room', roomCode: session.roomCode, token: session.token }));
       }
+
       if (onOpenCallback) {
         onOpenCallback();
-      } else if (session.roomCode && session.token) {
-        send({ type: 'join_room', roomCode: session.roomCode, token: session.token });
+      }
+      for (const item of queue) {
+        if (socket.readyState === WebSocket.OPEN) {
+          socket.send(JSON.stringify(item));
+        }
       }
     });
 
-    ws.addEventListener('message', (ev) => {
+    socket.addEventListener('message', (ev) => {
+      if (socket !== ws) return;
+      lastServerPacketAt = Date.now();
+      if (probeTimer) {
+        clearTimeout(probeTimer);
+        probeTimer = null;
+      }
       let msg;
       try {
         msg = JSON.parse(ev.data);
@@ -716,23 +824,73 @@
       handleServerMessage(msg);
     });
 
-    ws.addEventListener('close', () => {
-      if (session.roomCode && session.token) {
-        $('connection').hidden = false;
-        reconnectTimer = setTimeout(() => connectSocket(), 2000);
+    socket.addEventListener('close', () => {
+      if (socket !== ws) return;
+      ws = null;
+      if (probeTimer) {
+        clearTimeout(probeTimer);
+        probeTimer = null;
       }
+      scheduleReconnect();
     });
   }
 
-  function send(payload) {
-    if (!ws || ws.readyState !== WebSocket.OPEN) {
-      connectSocket(() => ws.send(JSON.stringify(payload)));
+  function verifyOrReconnectSocket() {
+    if (!session.roomCode || !session.token) return;
+    if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      connectSocket();
       return;
     }
-    ws.send(JSON.stringify(payload));
+    if (ws.readyState === WebSocket.OPEN) {
+      const probedWs = ws;
+      const packetBefore = lastServerPacketAt;
+      try {
+        probedWs.send(JSON.stringify({ type: 'ping', ts: Date.now() }));
+      } catch (_) {
+        try { probedWs.close(); } catch (__) {}
+        ws = null;
+        connectSocket();
+        return;
+      }
+      if (probeTimer) clearTimeout(probeTimer);
+      probeTimer = setTimeout(() => {
+        probeTimer = null;
+        if (ws === probedWs && lastServerPacketAt === packetBefore) {
+          ws = null;
+          try { probedWs.close(); } catch (_) {}
+          connectSocket();
+        }
+      }, 1500);
+    }
+  }
+
+  function send(payload) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(payload));
+      return;
+    }
+    if (payload && (payload.type === 'create_room' || payload.type === 'join_room')) {
+      pendingOutbound = pendingOutbound.filter((m) => m.type !== 'create_room' && m.type !== 'join_room');
+      pendingOutbound.unshift(payload);
+    } else if (payload) {
+      pendingOutbound.push(payload);
+      if (pendingOutbound.length > 10) pendingOutbound.shift();
+    }
+    connectSocket();
   }
 
   function handleServerMessage(msg) {
+    if (msg.type === 'pong') {
+      if (typeof msg.serverNow === 'number') {
+        clockOffsetMs = msg.serverNow - Date.now();
+      }
+      return;
+    }
+
     if (msg.type === 'error') {
       if (!gameState && session.token) {
         const code = session.roomCode;
@@ -757,6 +915,8 @@
       session.token = msg.token;
       if (msg.roleDefs) serverRoleDefs = msg.roleDefs;
       saveSession();
+      preloadGameAssets();
+      syncWakeLock();
       const url = new URL(location.href);
       url.searchParams.set('room', msg.roomCode);
       history.replaceState(null, '', url.toString());
@@ -1313,7 +1473,7 @@
     }
   });
 
-  // Render.com Free plan uyku önleme (oyun/lobi açıkken her 4dk /health pingi)
+  // Render.com Free plan uyku önleme + 15sn uygulama içi WebSocket ping + mobil ekran uyanma kontrolü
   function sendKeepAlivePing() {
     try {
       fetch('/health', { method: 'GET', cache: 'no-store' }).catch(() => {});
@@ -1322,11 +1482,26 @@
   setInterval(() => {
     if (gameState || session.roomCode) sendKeepAlivePing();
   }, 4 * 60 * 1000);
+  setInterval(() => {
+    if (document.visibilityState === 'visible' && ws && ws.readyState === WebSocket.OPEN) {
+      try { ws.send(JSON.stringify({ type: 'ping', ts: Date.now() })); } catch (_) {}
+    }
+  }, 15000);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && (gameState || session.roomCode)) {
-      sendKeepAlivePing();
+    if (document.visibilityState === 'visible') {
+      if (gameState || session.roomCode) {
+        sendKeepAlivePing();
+        verifyOrReconnectSocket();
+      }
+      syncWakeLock();
     }
   });
+  window.addEventListener('pageshow', () => {
+    verifyOrReconnectSocket();
+    syncWakeLock();
+  });
+  window.addEventListener('online', verifyOrReconnectSocket);
+  window.addEventListener('focus', verifyOrReconnectSocket);
 
   // Fullscreen & Installable PWA support (Android native Fullscreen API + iOS Add-to-Home-Screen guide)
   function isStandaloneMode() {
@@ -1427,9 +1602,7 @@
 
   if (saved && (!urlRoom || saved.roomCode === urlRoom)) {
     session = saved;
-    connectSocket(() => {
-      send({ type: 'join_room', roomCode: session.roomCode, token: session.token });
-    });
+    connectSocket();
   } else if (urlRoom) {
     ui.invite(urlRoom);
   }

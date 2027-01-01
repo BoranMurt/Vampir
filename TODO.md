@@ -4,6 +4,13 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **16. Polis Sıralama/Tutma, Gözcü Engelli Ziyaret, İspiyoncu→Deli Görme ve Adil Rol Dağılımı (`fix/police-watcher-spy-and-role-fairness`):**
+  - [x] Polis sıralama ve Polis-Polisi tutma düzeltmesi (`lib/gameEngine.js`): karşılıklı tutmada sıra bağımsız ikisinden birinin tutması, tutana `EVDEN ÇIKMAYA ÇALIŞTI!` (`police_arrest`), tutulana `ENGELLENDİN!` (`blocked_police`) gitmesi; zincirleme tutmada tutulan polisin hedefini tutamaması ve `lastBlockedTargetId` kilidinin tutulana uygulanmaması.
+  - [x] Polis tarafından tutulan/engellenen hiçbir oyuncunun (Polis, Kötü Polis, Deli-Polis dahil tüm hareketli roller) evden çıkamadığı için Gözcü / Kötü Gözcü tarafından hedef evde görülmemesi (`recordVisit` invariant + Phase 1/3 korumaları).
+  - [x] İspiyoncu ve Kötü İspiyoncu'nun (`ability`) sorguladığı oyuncu Deli ise bilgisinde sahte rolü yerine gerçek rolü olan **Deli** (`GİZLİ BİLGİ: DELİ`) olarak görmesi (Türkçe `toLocaleUpperCase('tr-TR')` dahil; Hırsız kuralı korunur).
+  - [x] Rastgele rol havuzu çekilişi (aynı rolden aşırı tekrarları önleyen katmanlı çekiliş + oyunlar arası havuz rotasyonu) ve oyunculara adil rol dağılımı (aynı kişilere sürekli Kötü veya aynı rol gelmesini azaltan, meta-game'e kapalı yumuşak seri-kırıcı ağırlık sistemi).
+  - [x] Tüm birim, uç senaryo, senkronizasyon ve 16 oyunculu yük testlerinin güncellenip yeni regresyon testleriyle doğrulanması, PR + yeşil CI kontrolü ve `master` / canlı sunucuya yayınlanması.
+
 - [x] **15. Railway Railpack Node.js Sağlayıcı Düzeltmesi (`fix/railway-node-provider`):**
   - [x] Kök dizindeki eski `pom.xml` dosyası yüzünden Railway Railpack'in Java imajı üretip `node: command not found` hatası vermesini önlemek için kök dizine `railpack.json` (`"provider": "node"`, Node 22) eklenmesi, test ve PR CI doğrulaması.
 

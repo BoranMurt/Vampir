@@ -251,7 +251,7 @@ function testBotOnlyNoSynchronousCascade() {
 }
 
 function testPoliceAndSpyEdgeCases() {
-  // 1) 3-way mutual police chain: A->B, B->C, C->A -> all 3 blocked fairly
+  // 1) 3-way mutual police cycle: A->B, B->C, C->A -> cycle broken fairly (1 arrest, 1 blocked, 1 quiet)
   {
     const { room, players } = makeRoomWithRoles('POL3', ['polis', 'polis', 'polis', 'vampir', 'doktor']);
     forceExactRoles(room, ['polis', 'polis', 'polis', 'vampir', 'doktor']);
@@ -260,9 +260,12 @@ function testPoliceAndSpyEdgeCases() {
     room.submitNightAction(pB.id, { type: 'target', targetId: pC.id });
     room.submitNightAction(pC.id, { type: 'target', targetId: pA.id });
     skipAllExcept(room, [pA.id, pB.id, pC.id]);
-    assert.strictEqual(pA.lastPersonalEvent?.kind, 'blocked_police');
-    assert.strictEqual(pB.lastPersonalEvent?.kind, 'blocked_police');
-    assert.strictEqual(pC.lastPersonalEvent?.kind, 'blocked_police');
+    const kinds = [pA, pB, pC].map((p) => p.lastPersonalEvent?.kind).sort();
+    assert.deepStrictEqual(kinds, ['blocked_police', 'police_arrest', 'police_quiet']);
+    const blockedOfficer = [pA, pB, pC].find((p) => p.lastPersonalEvent?.kind === 'blocked_police');
+    assert.strictEqual(blockedOfficer.privateNotes.length, 1, 'Blocked officer must have only the blocked note');
+    assert(blockedOfficer.privateNotes[0].text.includes('engellendin'));
+    assert.strictEqual(blockedOfficer.lastBlockedTargetId, null, 'Blocked officer must not gain target cooldown');
     room._clearTimer();
   }
 
@@ -859,10 +862,303 @@ function testWizardPoliceImmunity() {
   console.log('  [PASS] Büyücü & Kötü Büyücü (ability) stay-home immunity to Polis verified');
 }
 
+function testPoliceVsPoliceAndWatcherInvariants() {
+  // 1) Mutual Police <-> Police hold across 200 trials: always 1 police_arrest + 1 blocked_police, zero join-order bias
+  {
+    let seat0Wins = 0;
+    let seat1Wins = 0;
+    for (let t = 0; t < 200; t++) {
+      const { room, players } = makeRoomWithRoles('POLF', ['polis', 'polis', 'vampir', 'doktor']);
+      forceExactRoles(room, ['polis', 'polis', 'vampir', 'doktor']);
+      const [p0, p1] = players;
+      room.submitNightAction(p0.id, { type: 'target', targetId: p1.id });
+      room.submitNightAction(p1.id, { type: 'target', targetId: p0.id });
+      skipAllExcept(room, [p0.id, p1.id]);
+
+      const kinds = [p0.lastPersonalEvent?.kind, p1.lastPersonalEvent?.kind].sort();
+      assert.deepStrictEqual(kinds, ['blocked_police', 'police_arrest']);
+      const holder = p0.lastPersonalEvent?.kind === 'police_arrest' ? p0 : p1;
+      const held = holder === p0 ? p1 : p0;
+      if (holder === p0) seat0Wins += 1;
+      else seat1Wins += 1;
+
+      assert.strictEqual(holder.lastPersonalEvent?.title, 'EVDEN ÇIKMAYA ÇALIŞTI!');
+      assert.strictEqual(held.lastPersonalEvent?.title, 'ENGELLENDİN!');
+      assert.strictEqual(held.privateNotes.length, 1);
+      assert(held.privateNotes[0].text.includes('engellendin'));
+      assert.strictEqual(holder.lastBlockedTargetId, held.id);
+      assert.strictEqual(held.lastBlockedTargetId, null);
+      room._clearTimer();
+    }
+    assert(seat0Wins >= 60 && seat0Wins <= 140, `Mutual police hold must be fair (got seat0=${seat0Wins}, seat1=${seat1Wins})`);
+  }
+
+  // 2) Mutual Polis <-> Kötü Polis (ability) hold
+  {
+    const { room, players } = makeRoomWithRoles('POLK', ['polis', 'kotu_polis', 'doktor', 'gozcu']);
+    forceExactRoles(room, ['polis', 'kotu_polis', 'doktor', 'gozcu']);
+    const [pol, kpol] = players;
+    room.submitNightAction(pol.id, { type: 'target', targetId: kpol.id });
+    room.submitNightAction(kpol.id, { type: 'ability', targetId: pol.id });
+    skipAllExcept(room, [pol.id, kpol.id]);
+    const kinds = [pol.lastPersonalEvent?.kind, kpol.lastPersonalEvent?.kind].sort();
+    assert.deepStrictEqual(kinds, ['blocked_police', 'police_arrest']);
+    room._clearTimer();
+  }
+
+  // 3) Chained Police hold: A -> B -> Doktor C (both seat orders)
+  // A ALWAYS blocks B; B never blocks Doktor C; Doktor C saves target; Gözcü watching C does NOT see B
+  for (const order of ['AB', 'BA']) {
+    const roles = order === 'AB'
+      ? ['polis', 'polis', 'doktor', 'vampir', 'gozcu', 'survivor']
+      : ['polis', 'polis', 'doktor', 'vampir', 'gozcu', 'survivor'];
+    const { room, players } = makeRoomWithRoles(`POLC_${order}`, roles);
+    forceExactRoles(room, roles);
+    const pA = order === 'AB' ? players[0] : players[1];
+    const pB = order === 'AB' ? players[1] : players[0];
+    const [, , doc, vamp, goz, target] = players;
+    room.submitNightAction(pA.id, { type: 'target', targetId: pB.id });
+    room.submitNightAction(pB.id, { type: 'target', targetId: doc.id });
+    room.submitNightAction(doc.id, { type: 'target', targetId: target.id });
+    room.submitNightAction(vamp.id, { type: 'kill', targetId: target.id });
+    room.submitNightAction(goz.id, { type: 'target', targetId: doc.id });
+    skipAllExcept(room, [pA.id, pB.id, doc.id, vamp.id, goz.id]);
+
+    assert.strictEqual(pA.lastPersonalEvent?.kind, 'police_arrest', `[${order}] A must hold B`);
+    assert.strictEqual(pB.lastPersonalEvent?.kind, 'blocked_police', `[${order}] B must be blocked`);
+    assert.strictEqual(target.alive, true, `[${order}] Doctor C must not be blocked by held B`);
+    assert.strictEqual(doc.lastPersonalEvent?.kind, 'doctor_heal');
+    assert(!goz.lastPrivateResult.includes(pB.name), `[${order}] Gözcü watching C must NOT see held Police B`);
+    room._clearTimer();
+  }
+
+  // 4) 3-Police chain: A -> B -> C -> Doktor D => A holds B, freeing C to hold Doktor D
+  {
+    const { room, players } = makeRoomWithRoles('POLCH3', ['polis', 'polis', 'polis', 'doktor', 'vampir', 'survivor']);
+    forceExactRoles(room, ['polis', 'polis', 'polis', 'doktor', 'vampir', 'survivor']);
+    const [pA, pB, pC, doc, vamp, target] = players;
+    room.submitNightAction(pA.id, { type: 'target', targetId: pB.id });
+    room.submitNightAction(pB.id, { type: 'target', targetId: pC.id });
+    room.submitNightAction(pC.id, { type: 'target', targetId: doc.id });
+    room.submitNightAction(doc.id, { type: 'target', targetId: target.id });
+    room.submitNightAction(vamp.id, { type: 'kill', targetId: target.id });
+    skipAllExcept(room, [pA.id, pB.id, pC.id, doc.id, vamp.id]);
+
+    assert.strictEqual(pA.lastPersonalEvent?.kind, 'police_arrest');
+    assert.strictEqual(pB.lastPersonalEvent?.kind, 'blocked_police');
+    assert.strictEqual(pC.lastPersonalEvent?.kind, 'police_arrest');
+    assert.strictEqual(doc.lastPersonalEvent?.kind, 'blocked_police');
+    assert.strictEqual(target.alive, false, 'Blocked Doktor D cannot save target');
+    room._clearTimer();
+  }
+
+  // 5) Watcher (Gözcü & Kötü Gözcü) NEVER sees ANY Police-blocked actor at their intended target
+  const blockedActorCases = [
+    { role: 'polis', actType: 'target' },
+    { role: 'kotu_polis', actType: 'ability' },
+    { role: 'kotu_polis', actType: 'kill' },
+    { role: 'vampir', actType: 'kill' },
+    { role: 'doktor', actType: 'target' },
+    { role: 'avci', actType: 'target' },
+    { role: 'gozcu', actType: 'target' },
+    { role: 'ispiyoncu', actType: 'target' },
+    { role: 'hirsiz', actType: 'target' },
+    { role: 'bombaci', actType: 'bomb' },
+    { role: 'kotu_buyucu', actType: 'kill' },
+    { role: 'kotu_gozcu', actType: 'ability' },
+    { role: 'kotu_ispiyoncu', actType: 'ability' },
+    { role: 'deli', displayRole: 'polis', actType: 'target' },
+    { role: 'deli', displayRole: 'doktor', actType: 'target' },
+    { role: 'deli', displayRole: 'avci', actType: 'target' },
+    { role: 'deli', displayRole: 'gozcu', actType: 'target' },
+    { role: 'deli', displayRole: 'ispiyoncu', actType: 'target' }
+  ];
+
+  for (const tc of blockedActorCases) {
+    const { room, players } = makeRoomWithRoles('WTCH', ['polis', tc.role, 'gozcu', 'kotu_gozcu', 'survivor']);
+    forceExactRoles(room, ['polis', tc.role, 'gozcu', 'kotu_gozcu', 'survivor']);
+    const [pol, actor, goz, kgoz, house] = players;
+    if (tc.displayRole) {
+      actor.displayRole = tc.displayRole;
+      actor.spyUsesLeft = tc.displayRole === 'ispiyoncu' ? 1 : 0;
+    }
+    room.submitNightAction(pol.id, { type: 'target', targetId: actor.id });
+    room.submitNightAction(actor.id, { type: tc.actType, targetId: house.id });
+    room.submitNightAction(goz.id, { type: 'target', targetId: house.id });
+    room.submitNightAction(kgoz.id, { type: 'ability', targetId: house.id });
+    skipAllExcept(room, [pol.id, actor.id, goz.id, kgoz.id]);
+
+    assert.strictEqual(actor.lastPersonalEvent?.kind, 'blocked_police', `${tc.role}/${tc.displayRole || ''} must be blocked`);
+    assert(!goz.lastPrivateResult.includes(actor.name), `Gözcü must NOT see blocked ${tc.role}/${tc.displayRole || ''} (${tc.actType})`);
+    assert(!kgoz.lastPrivateResult.includes(actor.name), `Kötü Gözcü must NOT see blocked ${tc.role}/${tc.displayRole || ''} (${tc.actType})`);
+    assert(goz.lastPrivateResult.includes(kgoz.name), `Gözcü must still see unblocked Kötü Gözcü`);
+    assert(kgoz.lastPrivateResult.includes(goz.name), `Kötü Gözcü must still see unblocked Gözcü`);
+    room._clearTimer();
+  }
+
+  // Also verify: Gözcü watching the BLOCKED player's house sees the arresting Police, and unblocked Seri Katil is still seen
+  {
+    const { room, players } = makeRoomWithRoles('WTCH2', ['polis', 'vampir', 'serikatil', 'gozcu', 'survivor']);
+    forceExactRoles(room, ['polis', 'vampir', 'serikatil', 'gozcu', 'survivor']);
+    const [pol, vamp, sk, goz, house] = players;
+    room.submitNightAction(pol.id, { type: 'target', targetId: vamp.id });
+    room.submitNightAction(vamp.id, { type: 'kill', targetId: house.id });
+    room.submitNightAction(sk.id, { type: 'target', targetId: house.id });
+    room.submitNightAction(goz.id, { type: 'target', targetId: house.id });
+    skipAllExcept(room, [pol.id, vamp.id, sk.id, goz.id]);
+    assert(goz.lastPrivateResult.includes(sk.name), 'Gözcü must still see unblocked Seri Katil');
+    assert(!goz.lastPrivateResult.includes(vamp.name), 'Gözcü must NOT see blocked Vampir');
+    room._clearTimer();
+  }
+  {
+    const { room, players } = makeRoomWithRoles('WTCH3', ['polis', 'vampir', 'gozcu', 'survivor']);
+    forceExactRoles(room, ['polis', 'vampir', 'gozcu', 'survivor']);
+    const [pol, vamp, goz] = players;
+    room.submitNightAction(pol.id, { type: 'target', targetId: vamp.id });
+    room.submitNightAction(goz.id, { type: 'target', targetId: vamp.id });
+    skipAllExcept(room, [pol.id, goz.id]);
+    assert(goz.lastPrivateResult.includes(pol.name), 'Gözcü watching blocked player home MUST see arresting Polis');
+    room._clearTimer();
+  }
+
+  console.log('  [PASS] Police vs Police hold fairness, chains, and Watcher blocked-visit hiding');
+}
+
+function testSpySeesDeliAsDeli() {
+  for (const spyRole of ['ispiyoncu', 'kotu_ispiyoncu']) {
+    for (const disguise of ['doktor', 'avci', 'polis']) {
+      const { room, players } = makeRoomWithRoles('SPYDL', [spyRole, 'deli', 'vampir', 'gozcu', 'doktor']);
+      forceExactRoles(room, [spyRole, 'deli', 'vampir', 'gozcu', 'doktor']);
+      const [spy, deli] = players;
+      deli.displayRole = disguise;
+
+      room.submitNightAction(spy.id, { type: spyRole === 'kotu_ispiyoncu' ? 'ability' : 'target', targetId: deli.id });
+      skipAllExcept(room, [spy.id]);
+
+      assert.strictEqual(room.phase, 'day', `${spyRole}/${disguise} game must stay active`);
+      assert.strictEqual(spy.lastPersonalEvent?.kind, 'intel_info');
+      assert.strictEqual(spy.lastPersonalEvent?.roleId, 'deli', `${spyRole} must see roleId 'deli'`);
+      assert.strictEqual(spy.lastPersonalEvent?.title, 'GİZLİ BİLGİ: DELİ', `${spyRole} title must use Turkish uppercase DELİ`);
+      assert(spy.lastPrivateResult.includes('Deli'), `${spyRole} note must mention Deli`);
+      assert.strictEqual(room.getStateFor(deli.id).me.roleId, disguise, 'Deli itself must still see disguised role');
+      room._clearTimer();
+    }
+  }
+
+  // Ensure Thief stealing from Deli still steals displayRole (unchanged rule)
+  {
+    const { room, players } = makeRoomWithRoles('THFDM', ['hirsiz', 'deli', 'vampir', 'doktor']);
+    forceExactRoles(room, ['hirsiz', 'deli', 'vampir', 'doktor']);
+    const [thf, deli] = players;
+    deli.displayRole = 'avci';
+    room.submitNightAction(thf.id, { type: 'target', targetId: deli.id });
+    skipAllExcept(room, [thf.id]);
+    assert.strictEqual(thf.role, 'avci');
+    assert.strictEqual(thf.isDeli, false);
+    room._clearTimer();
+  }
+
+  console.log('  [PASS] İspiyoncu & Kötü İspiyoncu see Deli as Deli (Turkish DELİ), Thief rule preserved');
+}
+
+function testRoleDeckVarietyAndPlayerFairness() {
+  // 1) 10-player & 12-player decks must have ZERO duplicates when count <= pool length (100 trials each)
+  for (const cfg of [
+    { name: '10p', counts: { good: 6, bad: 2, neutral: 2 }, size: 10 },
+    { name: '12p', counts: { good: 7, bad: 3, neutral: 2 }, size: 12 }
+  ]) {
+    for (let i = 0; i < 100; i++) {
+      const room = new VampirRoom(`DK_${cfg.name}`, () => {});
+      for (let p = 0; p < cfg.size; p++) room.addPlayer({ name: `U${p}` });
+      room.updateSettings(room.hostId, {
+        fixedRoles: ALL_ZERO(),
+        randomCounts: cfg.counts
+      });
+      const deck = room._buildRoleDeck();
+      assert.strictEqual(deck.length, cfg.size);
+      assert.strictEqual(new Set(deck).size, cfg.size, `${cfg.name} deck must have no duplicate roles: ${deck.join(',')}`);
+    }
+  }
+
+  // 2) 16-player decks must never duplicate singleton-preferred roles
+  const singletons = ['deli', 'ispiyoncu', 'kotu_ispiyoncu', 'soytari', 'bombaci', 'hirsiz', 'serikatil'];
+  for (let i = 0; i < 100; i++) {
+    const room = new VampirRoom('DK16', () => {});
+    for (let p = 0; p < 16; p++) room.addPlayer({ name: `U${p}` });
+    room.updateSettings(room.hostId, {
+      fixedRoles: ALL_ZERO(),
+      randomCounts: { good: 10, bad: 3, neutral: 3 }
+    });
+    const deck = room._buildRoleDeck();
+    for (const r of singletons) {
+      const count = deck.filter((x) => x === r).length;
+      assert(count <= 1, `16p deck duplicated singleton role ${r}: ${deck.join(',')}`);
+    }
+  }
+
+  // 3) 40 consecutive 8-player games in the same room via returnToLobby
+  const room = new VampirRoom('FAIR8', () => {});
+  const players = [];
+  for (let i = 0; i < 8; i++) players.push(room.addPlayer({ name: `F${i}` }));
+  room.updateSettings(room.hostId, {
+    fixedRoles: ALL_ZERO(),
+    randomCounts: { good: 5, bad: 2, neutral: 1 }
+  });
+
+  const badCounts = new Map(players.map((p) => [p.id, 0]));
+  let consecutiveBadEvents = 0;
+  let consecutiveSameRoleEvents = 0;
+  const prevRole = new Map();
+  const prevTeam = new Map();
+
+  for (let g = 0; g < 40; g++) {
+    room.startGame(room.hostId);
+    for (const p of room.getPlayerList()) {
+      const team = ROLE_DEFS[p.role].team;
+      if (team === 'bad') badCounts.set(p.id, badCounts.get(p.id) + 1);
+      if (prevTeam.get(p.id) === 'bad' && team === 'bad') consecutiveBadEvents += 1;
+      if (prevRole.get(p.id) === p.role) consecutiveSameRoleEvents += 1;
+      prevTeam.set(p.id, team);
+      prevRole.set(p.id, p.role);
+    }
+    room.returnToLobby(room.hostId);
+  }
+
+  const vals = Array.from(badCounts.values());
+  const minBad = Math.min(...vals);
+  const maxBad = Math.max(...vals);
+  console.log(`  [FAIRNESS 40x8p] badCounts=${JSON.stringify(vals)} (min=${minBad}, max=${maxBad}), backToBackBad=${consecutiveBadEvents}, backToBackSameRole=${consecutiveSameRoleEvents}`);
+  assert(minBad >= 5 && maxBad <= 16, `Expected balanced bad role counts across 40 games (got min=${minBad}, max=${maxBad})`);
+  // Pure random expected back-to-back bad = 39 * 2 * (2/8) = 19.5; dampened should be well below 14
+  assert(consecutiveBadEvents <= 14, `Too many back-to-back bad streaks: ${consecutiveBadEvents}`);
+  assert(consecutiveSameRoleEvents <= 15, `Too many back-to-back identical roles: ${consecutiveSameRoleEvents}`);
+
+  // 4) Non-zero probability check: across 60 trials of Game 2, a player who was Bad in Game 1 can still get Bad again (anti-metagaming)
+  let repeatBadInGame2 = 0;
+  for (let t = 0; t < 60; t++) {
+    const r2 = new VampirRoom('METAG', () => {});
+    const ps = [];
+    for (let i = 0; i < 6; i++) ps.push(r2.addPlayer({ name: `M${i}` }));
+    r2.updateSettings(r2.hostId, { fixedRoles: ALL_ZERO(), randomCounts: { good: 4, bad: 2, neutral: 0 } });
+    r2.startGame(r2.hostId);
+    const badIds1 = new Set(r2.getPlayerList().filter((p) => isBadRole(p.role)).map((p) => p.id));
+    r2.returnToLobby(r2.hostId);
+    r2.startGame(r2.hostId);
+    if (r2.getPlayerList().some((p) => isBadRole(p.role) && badIds1.has(p.id))) repeatBadInGame2 += 1;
+    r2._clearTimer();
+  }
+  assert(repeatBadInGame2 > 0, 'Repeat Bad assignment must remain possible (weight > 0) to prevent metagaming');
+
+  console.log('  [PASS] Deck variety (10p/12p/16p) and multi-game player fairness verified');
+}
+
 console.log('Running Edge Case Test Suite...');
 testMagicShieldVsMultipleKillers();
 const orderCheck = testThiefShieldOrderSensitivity();
 testPoliceAndSpyEdgeCases();
+testPoliceVsPoliceAndWatcherInvariants();
+testSpySeesDeliAsDeli();
+testRoleDeckVarietyAndPlayerFairness();
 testWizardPoliceImmunity();
 testWinConditionsEdgeCases();
 testPrivacyLeakAudit16Players();

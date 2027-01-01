@@ -1062,41 +1062,46 @@ function testSpySeesDeliAsDeli() {
 }
 
 function testRoleDeckVarietyAndPlayerFairness() {
-  // 1) 10-player & 12-player decks must have ZERO duplicates when count <= pool length (100 trials each)
-  for (const cfg of [
-    { name: '10p', counts: { good: 6, bad: 2, neutral: 2 }, size: 10 },
-    { name: '12p', counts: { good: 7, bad: 3, neutral: 2 }, size: 12 }
-  ]) {
-    for (let i = 0; i < 100; i++) {
-      const room = new VampirRoom(`DK_${cfg.name}`, () => {});
-      for (let p = 0; p < cfg.size; p++) room.addPlayer({ name: `U${p}` });
-      room.updateSettings(room.hostId, {
-        fixedRoles: ALL_ZERO(),
-        randomCounts: cfg.counts
-      });
-      const deck = room._buildRoleDeck();
-      assert.strictEqual(deck.length, cfg.size);
-      assert.strictEqual(new Set(deck).size, cfg.size, `${cfg.name} deck must have no duplicate roles: ${deck.join(',')}`);
-    }
-  }
+  // 1) 12-player anti-deduction & anti-clumping check (300 trials, 7 Good / 3 Bad / 2 Neutral)
+  // Soft-diminishing weights must allow duplicates across Good, Bad, and Neutral so players
+  // cannot deduce roles, while sharply cutting triple+ role clumping.
+  let dupGoodDecks = 0;
+  let dupBadDecks = 0;
+  let dupNeutralDecks = 0;
+  let tripleOrMoreDecks = 0;
 
-  // 2) 16-player decks must never duplicate singleton-preferred roles
-  const singletons = ['deli', 'ispiyoncu', 'kotu_ispiyoncu', 'soytari', 'bombaci', 'hirsiz', 'serikatil'];
-  for (let i = 0; i < 100; i++) {
-    const room = new VampirRoom('DK16', () => {});
-    for (let p = 0; p < 16; p++) room.addPlayer({ name: `U${p}` });
+  for (let i = 0; i < 300; i++) {
+    const room = new VampirRoom('DK12S', () => {});
+    for (let p = 0; p < 12; p++) room.addPlayer({ name: `U${p}` });
     room.updateSettings(room.hostId, {
       fixedRoles: ALL_ZERO(),
-      randomCounts: { good: 10, bad: 3, neutral: 3 }
+      randomCounts: { good: 7, bad: 3, neutral: 2 }
     });
     const deck = room._buildRoleDeck();
-    for (const r of singletons) {
-      const count = deck.filter((x) => x === r).length;
-      assert(count <= 1, `16p deck duplicated singleton role ${r}: ${deck.join(',')}`);
-    }
+    assert.strictEqual(deck.length, 12);
+
+    const goodRoles = deck.filter((r) => ROLE_DEFS[r].team === 'good');
+    const badRoles = deck.filter((r) => ROLE_DEFS[r].team === 'bad');
+    const neutralRoles = deck.filter((r) => ROLE_DEFS[r].team === 'neutral');
+    if (new Set(goodRoles).size < goodRoles.length) dupGoodDecks += 1;
+    if (new Set(badRoles).size < badRoles.length) dupBadDecks += 1;
+    if (new Set(neutralRoles).size < neutralRoles.length) dupNeutralDecks += 1;
+
+    const counts = new Map();
+    for (const r of deck) counts.set(r, (counts.get(r) || 0) + 1);
+    if (Array.from(counts.values()).some((c) => c >= 3)) tripleOrMoreDecks += 1;
   }
 
-  // 3) 40 consecutive 8-player games in the same room via returnToLobby
+  console.log(`  [SOFT RANDOM 300x12p] dupGood=${dupGoodDecks}/300, dupBad=${dupBadDecks}/300, dupNeutral=${dupNeutralDecks}/300, triple+=${tripleOrMoreDecks}/300`);
+  assert(
+    dupGoodDecks >= 200 && dupGoodDecks <= 296,
+    `12p Good roles must neither be strictly fixed (0 dups) nor deterministically clumped (got ${dupGoodDecks}/300)`
+  );
+  assert(dupBadDecks > 0, `2 same Bad roles must remain possible (got ${dupBadDecks}/300)`);
+  assert(dupNeutralDecks > 0, `2 same Neutral roles must remain possible (got ${dupNeutralDecks}/300)`);
+  assert(tripleOrMoreDecks <= 35, `Triple+ role clumping should stay low (got ${tripleOrMoreDecks}/300)`);
+
+  // 2) 60 consecutive 8-player games in the same room via returnToLobby (expected 15 Bad per player)
   const room = new VampirRoom('FAIR8', () => {});
   const players = [];
   for (let i = 0; i < 8; i++) players.push(room.addPlayer({ name: `F${i}` }));
@@ -1106,16 +1111,25 @@ function testRoleDeckVarietyAndPlayerFairness() {
   });
 
   const badCounts = new Map(players.map((p) => [p.id, 0]));
+  const badStreak = new Map(players.map((p) => [p.id, 0]));
   let consecutiveBadEvents = 0;
+  let threeInARowBad = 0;
   let consecutiveSameRoleEvents = 0;
   const prevRole = new Map();
   const prevTeam = new Map();
 
-  for (let g = 0; g < 40; g++) {
+  for (let g = 0; g < 60; g++) {
     room.startGame(room.hostId);
     for (const p of room.getPlayerList()) {
       const team = ROLE_DEFS[p.role].team;
-      if (team === 'bad') badCounts.set(p.id, badCounts.get(p.id) + 1);
+      if (team === 'bad') {
+        badCounts.set(p.id, badCounts.get(p.id) + 1);
+        const s = badStreak.get(p.id) + 1;
+        badStreak.set(p.id, s);
+        if (s >= 3) threeInARowBad += 1;
+      } else {
+        badStreak.set(p.id, 0);
+      }
       if (prevTeam.get(p.id) === 'bad' && team === 'bad') consecutiveBadEvents += 1;
       if (prevRole.get(p.id) === p.role) consecutiveSameRoleEvents += 1;
       prevTeam.set(p.id, team);
@@ -1127,29 +1141,13 @@ function testRoleDeckVarietyAndPlayerFairness() {
   const vals = Array.from(badCounts.values());
   const minBad = Math.min(...vals);
   const maxBad = Math.max(...vals);
-  console.log(`  [FAIRNESS 40x8p] badCounts=${JSON.stringify(vals)} (min=${minBad}, max=${maxBad}), backToBackBad=${consecutiveBadEvents}, backToBackSameRole=${consecutiveSameRoleEvents}`);
-  assert(minBad >= 5 && maxBad <= 16, `Expected balanced bad role counts across 40 games (got min=${minBad}, max=${maxBad})`);
-  // Pure random expected back-to-back bad = 39 * 2 * (2/8) = 19.5; dampened should be well below 14
-  assert(consecutiveBadEvents <= 14, `Too many back-to-back bad streaks: ${consecutiveBadEvents}`);
-  assert(consecutiveSameRoleEvents <= 15, `Too many back-to-back identical roles: ${consecutiveSameRoleEvents}`);
+  console.log(`  [FAIRNESS 60x8p] badCounts=${JSON.stringify(vals)} (min=${minBad}, max=${maxBad}), backToBackBad=${consecutiveBadEvents}, tripleBad=${threeInARowBad}, backToBackSameRole=${consecutiveSameRoleEvents}`);
+  assert(minBad >= 7 && maxBad <= 24, `Expected balanced bad role counts across 60 games (got min=${minBad}, max=${maxBad})`);
+  assert(threeInARowBad <= 8, `3-in-a-row bad streaks should stay rare (got ${threeInARowBad})`);
+  assert(consecutiveBadEvents >= 3, `Back-to-back Bad must still happen naturally (got ${consecutiveBadEvents})`);
+  assert(consecutiveSameRoleEvents >= 1, `Back-to-back identical role must still be possible (got ${consecutiveSameRoleEvents})`);
 
-  // 4) Non-zero probability check: across 60 trials of Game 2, a player who was Bad in Game 1 can still get Bad again (anti-metagaming)
-  let repeatBadInGame2 = 0;
-  for (let t = 0; t < 60; t++) {
-    const r2 = new VampirRoom('METAG', () => {});
-    const ps = [];
-    for (let i = 0; i < 6; i++) ps.push(r2.addPlayer({ name: `M${i}` }));
-    r2.updateSettings(r2.hostId, { fixedRoles: ALL_ZERO(), randomCounts: { good: 4, bad: 2, neutral: 0 } });
-    r2.startGame(r2.hostId);
-    const badIds1 = new Set(r2.getPlayerList().filter((p) => isBadRole(p.role)).map((p) => p.id));
-    r2.returnToLobby(r2.hostId);
-    r2.startGame(r2.hostId);
-    if (r2.getPlayerList().some((p) => isBadRole(p.role) && badIds1.has(p.id))) repeatBadInGame2 += 1;
-    r2._clearTimer();
-  }
-  assert(repeatBadInGame2 > 0, 'Repeat Bad assignment must remain possible (weight > 0) to prevent metagaming');
-
-  console.log('  [PASS] Deck variety (10p/12p/16p) and multi-game player fairness verified');
+  console.log('  [PASS] Soft random anti-deduction deck & multi-game player fairness verified');
 }
 
 console.log('Running Edge Case Test Suite...');

@@ -4,6 +4,11 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **17. Çıkarım Yapılamayan Yumuşak Rastgele Rol ve Oyuncu Dağılımı (`fix/soft-random-no-deduction`):**
+  - [x] `_buildRoleDeck()` içindeki sert tekrarsız katman (`minTier`) kuralının kaldırılıp çıkarım yapılamayan yumuşak azalan ağırlıklı (`soft-diminishing weight`) rastgele çekilişe geçilmesi (her açık rol her çekilişte `> 0` olasılıklı kalır; 2 Doktor / 2 Vampir / 2 İspiyoncu olasılığı korunur ama 3'lü aşırı yığılmalar kırılır).
+  - [x] `_assignDeckToPlayers()` ardışık oyun ağırlıklarının tek el üzerinden meta-game/çıkarım yapılamayacak doğal seviyeye (`1 el Kötü -> 0.75x`, `2 el üst üste -> 0.40x`, `3+ -> 0.18x`; aynı rol tekrarı `0.45x`) çekilmesi.
+  - [x] `test/edge-cases.test.js` içinde hem yığılma azalmasının hem de **çıkarım yapılamamasının** (12 kişide farklı İyi kombinasyonları, 2 aynı İyi/Kötü/Tarafsız rolün çıkabildiği, geçen el Kötü olanın tekrar Kötü olabildiği) testlerle doğrulanması, PR + yeşil CI + `master` ve canlı sunucu yayını.
+
 - [x] **16. Polis Sıralama/Tutma, Gözcü Engelli Ziyaret, İspiyoncu→Deli Görme ve Adil Rol Dağılımı (`fix/police-watcher-spy-and-role-fairness`):**
   - [x] Polis sıralama ve Polis-Polisi tutma düzeltmesi (`lib/gameEngine.js`): karşılıklı tutmada sıra bağımsız ikisinden birinin tutması, tutana `EVDEN ÇIKMAYA ÇALIŞTI!` (`police_arrest`), tutulana `ENGELLENDİN!` (`blocked_police`) gitmesi; zincirleme tutmada tutulan polisin hedefini tutamaması ve `lastBlockedTargetId` kilidinin tutulana uygulanmaması.
   - [x] Polis tarafından tutulan/engellenen hiçbir oyuncunun (Polis, Kötü Polis, Deli-Polis dahil tüm hareketli roller) evden çıkamadığı için Gözcü / Kötü Gözcü tarafından hedef evde görülmemesi (`recordVisit` invariant + Phase 1/3 korumaları).

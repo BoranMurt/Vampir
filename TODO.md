@@ -4,6 +4,9 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **15. Railway Railpack Node.js Sağlayıcı Düzeltmesi (`fix/railway-node-provider`):**
+  - [x] Kök dizindeki eski `pom.xml` dosyası yüzünden Railway Railpack'in Java imajı üretip `node: command not found` hatası vermesini önlemek için kök dizine `railpack.json` (`"provider": "node"`, Node 22) eklenmesi, test ve PR CI doğrulaması.
+
 - [x] **14. 15-16 Kişilik Canlı Oyun Performans, Mobil Bağlantı Toparlama & Sunucu Yapılandırması (`feat/perf-16p-hosting-and-reconnect`):**
   - [x] Görsel optimizasyonu: `roles/*.png` (17 adet), `scenes/*.png` (7 adet) ve `bg-day`/`bg-night` görsellerinin kaliteli WebP formatına dönüştürülmesi; `arma`/`muhur`/`safak`/`salon`/`kale`/`dikey` WebP dosyalarının sıkıştırılması (`~16.4 MB → ~2.7 MB`; PWA/iOS uyumu için `logo.png` korunur).
   - [x] Sunucu statik dosya hızlandırması (`server.js`): Bellek içi (RAM) statik dosya önbelleği, metin dosyaları (HTML/CSS/JS/SVG/JSON) için Gzip sıkıştırma, `ETag` / `304 Not Modified` desteği ve bulut üretim ortamında gereksiz `fs.watch` izleyicilerinin devre dışı bırakılması.

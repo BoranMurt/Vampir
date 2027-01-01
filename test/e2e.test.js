@@ -271,7 +271,8 @@ async function testUnitEngine() {
   assert(avci3.lastPrivateResult.includes('POZİTİF'), 'Avcı investigating Kötü Polis must get POZİTİF');
   assert.strictEqual(avci3.lastPersonalEvent?.kind, 'intel_positive');
 
-  // Verify mutual Police block on a fresh room where Pol1 & Pol2 live:
+  // Verify mutual Police hold on a fresh room where Pol1 & Pol2 live:
+  // Exactly ONE holds the other (police_arrest) and the other is held (blocked_police).
   const room4 = new VampirRoom('TEST4', () => {});
   const c1 = room4.addPlayer({ name: 'M1' });
   const c2 = room4.addPlayer({ name: 'M2' });
@@ -292,8 +293,12 @@ async function testUnitEngine() {
   room4.submitNightAction(kbuy.id, { type: 'ability', targetId: kbuy.id }); // self-protect
   assert.throws(() => room4.submitNightAction(doc4.id, { type: 'target', targetId: doc4.id }), /Kendini hedef/, 'Doktor must NOT self-protect');
   room4.submitNightAction(doc4.id, { type: 'target', targetId: kbuy.id });
-  assert.strictEqual(mp[0].lastPersonalEvent?.kind, 'blocked_police', 'Pol1 must be mutually blocked');
-  assert.strictEqual(mp[1].lastPersonalEvent?.kind, 'blocked_police', 'Pol2 must be mutually blocked');
+  const mutualKinds = [mp[0].lastPersonalEvent?.kind, mp[1].lastPersonalEvent?.kind].sort();
+  assert.deepStrictEqual(mutualKinds, ['blocked_police', 'police_arrest'], 'Mutual police hold must yield 1 arrest and 1 blocked');
+  const holder4 = mp.find((p) => p.lastPersonalEvent?.kind === 'police_arrest');
+  const held4 = mp.find((p) => p.lastPersonalEvent?.kind === 'blocked_police');
+  assert.strictEqual(holder4.lastBlockedTargetId, held4.id, 'Holder police keeps consecutive-night cooldown');
+  assert.strictEqual(held4.lastBlockedTargetId, null, 'Held police must NOT get consecutive-night cooldown');
   room3._clearTimer();
   room4._clearTimer();
 

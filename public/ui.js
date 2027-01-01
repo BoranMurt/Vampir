@@ -17,7 +17,7 @@ function createGameUI({
   const $ = (id) => document.getElementById(id),
     app = $('app'),
     layer = $('overlay');
-  const img = (path) => '/assets/' + path + '.png?v=3';
+  const img = (path) => '/assets/' + path + '.webp?v=4';
   const esc = (s) =>
     String(s)
       .replaceAll('&', '&amp;')

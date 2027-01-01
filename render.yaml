@@ -2,8 +2,12 @@ services:
   - type: web
     name: kizil-gece
     runtime: node
-    plan: free
+    region: frankfurt
+    plan: starter
     buildCommand: ""
     startCommand: node server.js
     healthCheckPath: /health
     autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production

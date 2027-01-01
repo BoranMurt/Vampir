@@ -150,7 +150,7 @@ function chooseLegalNightAction(client) {
 
 async function run16PlayerLoadTest() {
   const memStart = process.memoryUsage();
-  const { server } = createVampirServer();
+  const { server, wss } = createVampirServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const port = server.address().port;
   const httpBase = `http://127.0.0.1:${port}`;
@@ -158,6 +158,7 @@ async function run16PlayerLoadTest() {
 
   const metrics = {
     httpHealthMs: [],
+    staticBurstMs: [],
     connectMs: [],
     joinFanoutMs: [],
     phaseTransitionMs: [],
@@ -187,6 +188,42 @@ async function run16PlayerLoadTest() {
       metrics.httpHealthMs.push(performance.now() - t0);
     })
   );
+
+  // 1b. 16-player simultaneous static burst + gzip + ETag 304 check
+  const staticPaths = [
+    '/',
+    '/app.js',
+    '/ui.js',
+    '/gothic.css',
+    '/assets/roles/vampir.webp',
+    '/assets/scenes/doctor_heal.webp'
+  ];
+  let appJsEtag = null;
+  {
+    const t0 = performance.now();
+    await Promise.all(
+      Array.from({ length: 16 }, async () => {
+        for (const p of staticPaths) {
+          const res = await fetch(`${httpBase}${p}`, {
+            headers: { 'Accept-Encoding': 'gzip' }
+          });
+          assert.strictEqual(res.status, 200, `Expected 200 for ${p}`);
+          if (p === '/app.js') {
+            assert.strictEqual(res.headers.get('content-encoding'), 'gzip', '/app.js must be gzip-encoded');
+            const etag = res.headers.get('etag');
+            assert(etag, '/app.js must include ETag');
+            appJsEtag = etag;
+          }
+          await res.arrayBuffer();
+        }
+      })
+    );
+    metrics.staticBurstMs.push(performance.now() - t0);
+    const res304 = await fetch(`${httpBase}/app.js`, {
+      headers: { 'Accept-Encoding': 'gzip', 'If-None-Match': appJsEtag }
+    });
+    assert.strictEqual(res304.status, 304, 'Expected 304 Not Modified for matching ETag');
+  }
 
   // 2. Connect 16 real WebSocket clients concurrently
   const names = [
@@ -248,6 +285,14 @@ async function run16PlayerLoadTest() {
     metrics.chatBroadcastMs.push(performance.now() - t0);
   }
 
+  // App-level ping -> pong check
+  {
+    const pongP = host.waitFor((m) => m.type === 'pong' && m.ts === 12345);
+    host.send({ type: 'ping', ts: 12345 });
+    const pong = await pongP;
+    assert.strictEqual(typeof pong.serverNow, 'number', 'pong must include numeric serverNow');
+  }
+
   // Test reconnect of 2 players while in lobby (token resume)
   for (const idx of [3, 11]) {
     const oldClient = clients[idx];
@@ -266,6 +311,35 @@ async function run16PlayerLoadTest() {
     metrics.reconnectMs.push(performance.now() - t0);
     assert.strictEqual(rejoined.playerId, savedId, 'Reconnect must preserve playerId');
     clients[idx] = rejoined;
+  }
+
+  // Zombie socket replacement check: open second socket while old socket is STILL open
+  {
+    const targetIdx = 5;
+    const oldClient = clients[targetIdx];
+    const savedToken = oldClient.token;
+    const savedId = oldClient.playerId;
+    const clientsBefore = wss.clients.size;
+    assert.strictEqual(clientsBefore, 16, 'Expected 16 active sockets before zombie replacement');
+    const replacement = new LoadClient(oldClient.name, wsUrl);
+    await replacement.connect();
+    const oldClosedP = new Promise((resolve) => {
+      if (oldClient.ws.readyState === WebSocket.CLOSED) return resolve();
+      oldClient.ws.addEventListener('close', resolve, { once: true });
+      setTimeout(resolve, 2000);
+    });
+    const jp = replacement.waitFor((m) => m.type === 'joined');
+    const sp = replacement.waitFor((m) => m.type === 'state' && m.state.players.length === 16);
+    replacement.send({ type: 'join_room', roomCode, token: savedToken });
+    await jp;
+    await sp;
+    await oldClosedP;
+    await new Promise((r) => setTimeout(r, 25));
+    assert.strictEqual(replacement.playerId, savedId, 'Zombie replacement must preserve playerId');
+    assert.strictEqual(wss.clients.size, 16, 'Zombie socket must be evicted (no duplicate sockets)');
+    const playerEntry = host.state.players.find((p) => p.id === savedId);
+    assert.strictEqual(playerEntry?.connected, true, 'Replaced player must stay connected=true');
+    clients[targetIdx] = replacement;
   }
 
   // Play 2 full 16-player games back-to-back (including return_lobby)
@@ -395,6 +469,7 @@ async function run16PlayerLoadTest() {
     totalMessagesReceived: totalMsgs,
     totalTrafficMB: Number((totalBytes / (1024 * 1024)).toFixed(2)),
     httpHealthMs: stats(metrics.httpHealthMs),
+    staticBurst16x6Ms: stats(metrics.staticBurstMs),
     wsConnectMs: stats(metrics.connectMs),
     lobby16JoinFanoutMs: stats(metrics.joinFanoutMs),
     phaseTransitionMs: stats(metrics.phaseTransitionMs),

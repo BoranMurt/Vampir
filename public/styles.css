@@ -61,11 +61,11 @@ body {
 }
 
 .atmosphere-art.bg-night {
-  background-image: url('/assets/bg-night.png'), url('/assets/bg-night.svg');
+  background-image: url('/assets/bg-night.webp'), url('/assets/bg-night.svg');
 }
 
 .atmosphere-art.bg-day {
-  background-image: url('/assets/bg-day.png'), url('/assets/bg-day.svg');
+  background-image: url('/assets/bg-day.webp'), url('/assets/bg-day.svg');
 }
 
 body[data-phase="lobby"] .atmosphere-art.bg-night,

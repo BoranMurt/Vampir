@@ -4,10 +4,14 @@ const http = require('http');
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
+const crypto = require('crypto');
 const { SimpleWebSocketServer } = require('./lib/ws');
 const { VampirRoom, generateRoomCode, ROLE_DEFS, NIGHT_PHASES } = require('./lib/gameEngine');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const COMPRESSIBLE_EXTS = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt']);
+const MEDIA_ASSET_EXTS = new Set(['.woff2', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp3', '.ogg', '.wav', '.ico']);
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -18,7 +22,8 @@ const MIME_TYPES = {
   '.mp3': 'audio/mpeg',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
-  '.json': 'application/json; charset=utf-8'
+  '.json': 'application/json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8'
 };
 
 function createVampirServer() {
@@ -51,32 +56,41 @@ function createVampirServer() {
     }
   }
 
-  // Watch workspace files so the user can see live file edits in /monitor
+  const isCloudProd = Boolean(
+    process.env.RENDER || process.env.RAILWAY_ENVIRONMENT || process.env.NODE_ENV === 'production'
+  );
+  const staticCache = new Map(); // safePath -> { raw, gzip, etag, contentType, cacheControl }
+
+  // Watch workspace files only in local dev so cloud instances avoid extra kernel watchers
   const watchers = [];
-  const watchDirs = [
-    __dirname,
-    path.join(__dirname, 'lib'),
-    path.join(__dirname, 'public'),
-    path.join(__dirname, 'public', 'assets'),
-    path.join(__dirname, 'public', 'assets', 'roles')
-  ];
-  let lastFileLog = { key: '', ts: 0 };
-  for (const dir of watchDirs) {
-    try {
-      const relPrefix = path.relative(__dirname, dir);
-      const w = fs.watch(dir, (eventType, filename) => {
-        if (!filename) return;
-        if (filename.startsWith('.git') || filename === 'target' || filename === '.idea') return;
-        const relFile = relPrefix ? `${relPrefix}/${filename}` : filename;
-        const key = `${eventType}:${relFile}`;
-        const now = Date.now();
-        if (lastFileLog.key === key && now - lastFileLog.ts < 800) return;
-        lastFileLog = { key, ts: now };
-        pushLog('file', `Dosya güncellendi: ${relFile}`);
-      });
-      watchers.push(w);
-    } catch (_) {
-      // ignore watch errors on restricted dirs
+  if (!isCloudProd) {
+    const watchDirs = [
+      __dirname,
+      path.join(__dirname, 'lib'),
+      path.join(__dirname, 'public'),
+      path.join(__dirname, 'public', 'assets'),
+      path.join(__dirname, 'public', 'assets', 'roles'),
+      path.join(__dirname, 'public', 'assets', 'scenes')
+    ];
+    let lastFileLog = { key: '', ts: 0 };
+    for (const dir of watchDirs) {
+      try {
+        const relPrefix = path.relative(__dirname, dir);
+        const w = fs.watch(dir, (eventType, filename) => {
+          if (!filename) return;
+          if (filename.startsWith('.git') || filename === 'target' || filename === '.idea') return;
+          staticCache.clear();
+          const relFile = relPrefix ? `${relPrefix}/${filename}` : filename;
+          const key = `${eventType}:${relFile}`;
+          const now = Date.now();
+          if (lastFileLog.key === key && now - lastFileLog.ts < 800) return;
+          lastFileLog = { key, ts: now };
+          pushLog('file', `Dosya güncellendi: ${relFile}`);
+        });
+        watchers.push(w);
+      } catch (_) {
+        // ignore watch errors on restricted dirs
+      }
     }
   }
 
@@ -107,9 +121,20 @@ function createVampirServer() {
 
   function attachSocket(ws, roomCode, playerId) {
     detachSocket(ws);
-    socketMeta.set(ws, { roomCode, playerId });
     if (!roomSockets.has(roomCode)) roomSockets.set(roomCode, new Set());
-    roomSockets.get(roomCode).add(ws);
+    const set = roomSockets.get(roomCode);
+    // Evict any zombie/stale socket belonging to the same player immediately without broadcasting offline
+    for (const existingWs of Array.from(set)) {
+      if (existingWs === ws) continue;
+      const om = socketMeta.get(existingWs);
+      if (om && om.playerId === playerId) {
+        set.delete(existingWs);
+        socketMeta.delete(existingWs);
+        try { existingWs.close(4000); } catch (_) {}
+      }
+    }
+    socketMeta.set(ws, { roomCode, playerId });
+    set.add(ws);
     const room = rooms.get(roomCode);
     if (room) room.setConnected(playerId, true);
   }
@@ -212,6 +237,37 @@ function createVampirServer() {
       return;
     }
 
+    function sendStaticEntry(entry) {
+      if (req.headers['if-none-match'] === entry.etag) {
+        res.writeHead(304, {
+          ETag: entry.etag,
+          'Cache-Control': entry.cacheControl
+        });
+        res.end();
+        return;
+      }
+      const acceptsGzip = Boolean(entry.gzip && /\bgzip\b/i.test(req.headers['accept-encoding'] || ''));
+      const body = acceptsGzip ? entry.gzip : entry.raw;
+      const headers = {
+        'Content-Type': entry.contentType,
+        'Cache-Control': entry.cacheControl,
+        ETag: entry.etag,
+        'Content-Length': body.length
+      };
+      if (acceptsGzip) {
+        headers['Content-Encoding'] = 'gzip';
+        headers.Vary = 'Accept-Encoding';
+      }
+      res.writeHead(200, headers);
+      res.end(req.method === 'HEAD' ? undefined : body);
+    }
+
+    const cached = staticCache.get(safePath);
+    if (cached) {
+      sendStaticEntry(cached);
+      return;
+    }
+
     fs.readFile(safePath, (err, content) => {
       if (err) {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -219,12 +275,15 @@ function createVampirServer() {
         return;
       }
       const ext = path.extname(safePath).toLowerCase();
-      const isMediaAsset = ['.woff2', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp3', '.ogg', '.wav'].includes(ext);
-      res.writeHead(200, {
-        'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-        'Cache-Control': isMediaAsset ? 'public, max-age=604800, immutable' : 'no-cache'
-      });
-      res.end(content);
+      const entry = {
+        raw: content,
+        gzip: COMPRESSIBLE_EXTS.has(ext) && content.length >= 512 ? zlib.gzipSync(content, { level: 6 }) : null,
+        etag: `W/"${content.length.toString(16)}-${crypto.createHash('sha1').update(content).digest('hex').slice(0, 12)}"`,
+        contentType: MIME_TYPES[ext] || 'application/octet-stream',
+        cacheControl: MEDIA_ASSET_EXTS.has(ext) ? 'public, max-age=604800, immutable' : 'no-cache'
+      };
+      staticCache.set(safePath, entry);
+      sendStaticEntry(entry);
     });
   });
 
@@ -257,6 +316,11 @@ function createVampirServer() {
 
   function handleMessage(ws, msg) {
     const { type } = msg;
+
+    if (type === 'ping') {
+      ws.send({ type: 'pong', ts: Number(msg.ts) || 0, serverNow: Date.now() });
+      return;
+    }
 
     if (type === 'create_room') {
       let code = generateRoomCode();

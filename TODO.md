@@ -4,6 +4,13 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **14. 15-16 Kişilik Canlı Oyun Performans, Mobil Bağlantı Toparlama & Sunucu Yapılandırması (`feat/perf-16p-hosting-and-reconnect`):**
+  - [x] Görsel optimizasyonu: `roles/*.png` (17 adet), `scenes/*.png` (7 adet) ve `bg-day`/`bg-night` görsellerinin kaliteli WebP formatına dönüştürülmesi; `arma`/`muhur`/`safak`/`salon`/`kale`/`dikey` WebP dosyalarının sıkıştırılması (`~16.4 MB → ~2.7 MB`; PWA/iOS uyumu için `logo.png` korunur).
+  - [x] Sunucu statik dosya hızlandırması (`server.js`): Bellek içi (RAM) statik dosya önbelleği, metin dosyaları (HTML/CSS/JS/SVG/JSON) için Gzip sıkıştırma, `ETag` / `304 Not Modified` desteği ve bulut üretim ortamında gereksiz `fs.watch` izleyicilerinin devre dışı bırakılması.
+  - [x] Mobil bağlantı kopması ve ekran kilidi koruması (`public/app.js`, `server.js`): `send()` yeniden bağlanma sırasında otomatik `join_room` hatasının giderilmesi, 15sn uygulama içi `ping`/`pong`, ekran açıldığında (`visibilitychange`/`pageshow`/`online`/`focus`) 1.5sn zombi soket testi ve anında yeniden bağlanma, sunucuda aynı oyuncunun eski zombi soketini anında temizleme, Screen Wake Lock API desteği ve geç uyanan telefonlarda geçmiş ara sahneleri bekletmeme.
+  - [x] Kademeli görsel ön-yükleme (`public/app.js`): Sayfa açılışında 24 görseli aynı anda indirmek yerine odaya giriş sonrası 2'şerli kuyrukla WebSocket trafiğini boğmadan arka planda yükleme.
+  - [x] Bulut sunucu yapılandırması (`render.yaml` & `railway.json`): Render Frankfurt (Avrupa) + Starter plan tanımı ve Railway tek tık deploy yapılandırması; tüm birim/senkron/16-oyuncu yük testleri ve PR CI doğrulaması.
+
 - [x] **13. Büyücü Polis Engellememe Kontrolü & Açıklama Güncellemesi (`fix/buyucu-police-immunity-desc`):**
   - [x] Oyun motorunda (`lib/gameEngine.js`) Polis / Kötü Polis kapıya gittiğinde Büyücü'nün (ve koruma yapan Kötü Büyücü'nün) engellenmediğinin doğrulanması ve `test/edge-cases.test.js` içine kalıcı regresyon testlerinin eklenmesi.
   - [x] Büyücü açıklamalarına (Rol Rehberi, `role_reveal` açılış kartı, gece görev başlığı ve `Rolüm` özel bilgi kartı) Polis'in rol kullanımını engelleyemeyeceği detayının eklenmesi (`lib/gameEngine.js`, `public/ui.js`, `public/app.js`, `public/index.html`).

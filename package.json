@@ -1,6 +1,6 @@
 {
   "name": "vampir-web",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Feign esintili, tarayıcıdan oynanan çok oyunculu Vampir Köylü oyunu",
   "main": "server.js",
   "scripts": {

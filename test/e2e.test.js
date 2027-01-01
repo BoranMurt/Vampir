@@ -643,8 +643,13 @@ async function testWebSocketE2E() {
   const port = server.address().port;
 
   // Verify HTTP health and static files
+  const pkg = require('../package.json');
   const healthRes = await fetch(`http://127.0.0.1:${port}/health`);
   assert.strictEqual(healthRes.status, 200);
+  const healthJson = await healthRes.json();
+  assert.strictEqual(healthJson.ok, true);
+  assert.strictEqual(healthJson.version, pkg.version);
+  assert.strictEqual(healthJson.version, '1.1.0');
   const indexRes = await fetch(`http://127.0.0.1:${port}/`);
   assert.strictEqual(indexRes.status, 200);
   const html = await indexRes.text();

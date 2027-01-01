@@ -16,7 +16,8 @@ function createGameUI({
 }) {
   const $ = (id) => document.getElementById(id),
     app = $('app'),
-    layer = $('overlay');
+    layer = $('overlay'),
+    APP_VERSION = 'v1.1.0';
   const img = (path) => '/assets/' + path + '.webp?v=4';
   const esc = (s) =>
     String(s)
@@ -139,7 +140,8 @@ function createGameUI({
     alternate = false,
     editing = false,
     privateMode = false,
-    lastRead = null;
+    seenChatKeys = new Set(),
+    seenRoomKey = '';
   let nickname = '',
     room = '',
     activePlayer = '',
@@ -209,7 +211,7 @@ function createGameUI({
 <div class="brand"><h1>Kızıl Gece</h1>${cap('VAMPİR & KÖYLÜ')}${line}</div>
 <div class="menu">${primary('join', 'Odaya katıl', 'door-open')}${B('create', 'Oda kur', 'plus')}
 <nav>${B('how', 'Nasıl oynanır?', 'circle-help', 'text')}${B('guide', 'Roller', 'book-open', 'text')}</nav></div>
-<div class="index">${I('users', 16)} 4–16 oyuncu</div></div>`
+<div class="index"><span>${I('users', 16)} 4–16 oyuncu</span><span id="app-version" class="app-version">${APP_VERSION}</span></div></div>`
     );
   }
   function entry() {
@@ -248,8 +250,123 @@ ${first ? '<p>Bir taraf kazanana kadar gece ve gündüz sırayla devam eder.</p>
       bar('', first ? 'back' : 'guide'),
     );
   }
-  const chatLabel = () =>
-    state.chat.length && lastRead !== JSON.stringify(state.chat.at(-1)) ? 'Sohbet •' : 'Sohbet';
+  const chatKey = (m) => m.id || `${m.ts || 0}:${m.senderId || m.senderName || ''}:${m.text}`;
+  const chatStorageKey = (rk) => 'kg_chat_seen_' + rk;
+  function loadSeenChat(rk) {
+    try {
+      const raw = sessionStorage.getItem(chatStorageKey(rk));
+      if (!raw) return null;
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : null;
+    } catch {
+      return null;
+    }
+  }
+  function saveSeenChat(rk, keys) {
+    if (!rk || rk === ':') return;
+    try {
+      sessionStorage.setItem(chatStorageKey(rk), JSON.stringify(Array.from(keys).slice(-150)));
+    } catch {}
+  }
+  function syncChatTracking(prev, next) {
+    const chat = Array.isArray(next?.chat) ? next.chat : [];
+    const rk = `${next?.code || ''}:${next?.me?.id || ''}`;
+    let dirty = false;
+    if (rk !== seenRoomKey) {
+      seenRoomKey = rk;
+      const saved = rk !== ':' ? loadSeenChat(rk) : null;
+      if (saved !== null) {
+        seenChatKeys = new Set(saved);
+      } else {
+        seenChatKeys = new Set(chat.map(chatKey));
+        dirty = true;
+      }
+    }
+    if (prev && prev.phase === 'lobby' && next.phase !== 'lobby' && chat.length === 0) {
+      seenChatKeys = new Set();
+      dirty = true;
+    }
+    if (prev?.code === next.code && prev.me?.alive && next.me && !next.me.alive) {
+      for (const m of chat) {
+        if (m.deadOnly) {
+          seenChatKeys.add(chatKey(m));
+          dirty = true;
+        }
+      }
+    }
+    if (prev?.code === next.code && prev.phase !== 'ended' && next.phase === 'ended') {
+      for (const m of chat) {
+        if (m.vampOnly || m.deadOnly) {
+          seenChatKeys.add(chatKey(m));
+          dirty = true;
+        }
+      }
+    }
+    if (next?.me?.id) {
+      for (const m of chat) {
+        if (m.senderId === next.me.id) {
+          const k = chatKey(m);
+          if (!seenChatKeys.has(k)) {
+            seenChatKeys.add(k);
+            dirty = true;
+          }
+        }
+      }
+    }
+    if (dirty) saveSeenChat(rk, seenChatKeys);
+  }
+  function unreadChatCount() {
+    if (!Array.isArray(state?.chat) || !state.chat.length || panel === 'chat') return 0;
+    const myId = state.me?.id;
+    let count = 0;
+    for (const m of state.chat) {
+      if (myId && m.senderId === myId) continue;
+      if (!seenChatKeys.has(chatKey(m))) count++;
+    }
+    return count;
+  }
+  function chatBadgeHtml(n = unreadChatCount()) {
+    return n > 0
+      ? `<b class="chat-badge" aria-label="${n} okunmamış mesaj">${n > 99 ? '99+' : n}</b>`
+      : '';
+  }
+  function chatBtn() {
+    const n = unreadChatCount();
+    return `<button class="text${n ? ' has-unread' : ''}" data-a="chat">${I('message-circle')}<span>Sohbet</span>${chatBadgeHtml(n)}</button>`;
+  }
+  function syncChatButtons() {
+    const n = unreadChatCount();
+    const badge = chatBadgeHtml(n);
+    document.querySelectorAll('[data-a="chat"]').forEach((el) => {
+      el.classList.toggle('has-unread', n > 0);
+      el.querySelector('.chat-badge')?.remove();
+      if (badge) el.insertAdjacentHTML('beforeend', badge);
+    });
+    document.querySelectorAll('[data-a="tab:chat"] span').forEach((el) => {
+      el.innerHTML = 'Sohbet' + badge;
+    });
+  }
+  function markChatRead() {
+    if (Array.isArray(state?.chat)) {
+      let dirty = false;
+      for (const m of state.chat) {
+        const k = chatKey(m);
+        if (!seenChatKeys.has(k)) {
+          seenChatKeys.add(k);
+          dirty = true;
+        }
+      }
+      if (dirty) saveSeenChat(seenRoomKey, seenChatKeys);
+    }
+    document.querySelectorAll('[data-a="chat"]').forEach((el) => {
+      el.classList.remove('has-unread');
+      el.querySelector('.chat-badge')?.remove();
+    });
+    document.querySelectorAll('[data-a="tab:chat"] span').forEach((el) => {
+      el.textContent = 'Sohbet';
+    });
+    app.lastPaint = '';
+  }
   function lobby() {
     const { players, me, code, configuredRoleTotal } = state,
       n = players.length,
@@ -271,7 +388,7 @@ ${section('Oyuncular', row(`<strong>${n} / 16</strong>`, host && n < 16 ? B('bot
         .join('')}</div>
 <div class="box">${list(host ? 'config' : 'overview', 'settings', host ? 'Oyun ayarları' : 'Oda kuralları', teams.map((t) => total(t) + ' ' + team[t].toLocaleLowerCase('tr')).join(' · '))}${host ? '' : list('how', 'circle-help', 'İlk kez mi oynuyorsun?', 'Dört adımda oyunu öğren')}</div>
 ${!host ? '<p class="hint">Kurucunun oyunu başlatması bekleniyor.</p>' : ''}`,
-      row(B('chat', chatLabel(), 'message-circle', 'text'), B('guide', 'Roller', 'book-open', 'text')) +
+      row(chatBtn(), B('guide', 'Roller', 'book-open', 'text')) +
         (host
           ? primary(
               'start',
@@ -575,7 +692,7 @@ ${face(p, players.length > 10 ? 32 : 42)}<span>${esc(p.name)}<small class="${p.i
     const nav = row(
       B('myrole', 'Rolüm', privateMode ? 'eye-off' : 'eye', 'text'),
       B('journal', 'Günlük', 'scroll-text', 'text'),
-      B('chat', chatLabel(), 'message-circle', 'text'),
+      chatBtn(),
     );
     const header = `<header>${icon('settings', 'settings', 'Ayarlar')}<b id="phase-title">${mayor ? 'Muhtar seçimi' : round + (night ? '. Gece' : '. Gün · Konsey')}</b><strong id="timer-text">--:--</strong></header><div class="track"><i id="timer-fill"></i></div>`;
     const veil = privateMode && night && !act.readOnly;
@@ -633,7 +750,7 @@ ${section('Tüm roller', B('log', 'Tur özeti', 'scroll-text', 'text'))}
         })
         .join('')}</div>
 ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
-      row(B('chat', chatLabel(), 'message-circle', 'text'), B('guide', 'Roller', 'book-open', 'text')) +
+      row(chatBtn(), B('guide', 'Roller', 'book-open', 'text')) +
         row(
           B('leave', 'Ana menü'),
           me.isHost ? primary('restart', 'Lobiye dön', 'rotate-ccw') : B('log', 'Günlük', 'scroll-text'),
@@ -707,7 +824,7 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
         ? ''
         : tabs(
             [
-              ['chat', 'Sohbet'],
+              ['chat', 'Sohbet' + chatBadgeHtml()],
               ['journal', 'Notlarım'],
               ['log', 'Günlük'],
             ],
@@ -761,8 +878,7 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
         .join('') || '<p>İlk mesajı sen yaz.</p>';
     if (el.innerHTML !== html) el.innerHTML = html;
     if (bottom) el.scrollTop = el.scrollHeight;
-    lastRead = JSON.stringify(state.chat.at(-1));
-    document.querySelectorAll('[data-a="chat"] span').forEach((el) => (el.textContent = 'Sohbet'));
+    markChatRead();
   }
   function open(key, v) {
     panel = key;
@@ -1068,8 +1184,10 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
     }
   }
   function update(s, changed) {
+    const prevState = state;
     const wasHost = state?.me?.isHost;
     state = s;
+    syncChatTracking(prevState, s);
     if (s.roleDefs) roles = s.roleDefs;
     if (changed) {
       close();
@@ -1080,7 +1198,6 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
       if (s.phase === 'lobby') {
         privateMode = false;
         personalNotes = [];
-        lastRead = null;
       }
     }
     if (wasHost && !s.me.isHost && ['config', 'rules'].includes(page)) setPage('lobby');
@@ -1092,6 +1209,7 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
       else if (changed && s.me.roleId === 'kotu_ispiyoncu' && !s.me.spyUsesLeft) alternate = true;
     }
     if (panel === 'chat') messages();
+    else if (panel === 'journal' || panel === 'log') syncChatButtons();
     if (panel === 'pool' || panel === 'votes' || panel === 'overview') {
       const pos = layer.querySelector('.inside')?.scrollTop || 0;
       open(panel);
@@ -1104,7 +1222,8 @@ ${me.isHost ? '' : '<p class="hint">Yeni oyun için kurucu bekleniyor.</p>'}`,
     previous = 'home';
     room = '';
     personalNotes = [];
-    lastRead = null;
+    seenChatKeys = new Set();
+    seenRoomKey = '';
     setPage('home');
   }
   function decorateStage(item) {

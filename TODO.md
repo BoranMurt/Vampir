@@ -4,6 +4,10 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **16. Railway Canlı Sunucu Avrupa (Amsterdam) Bölgesi & Üretim Ayarları (`chore/railway-eu-production-setup`):**
+  - [x] Railway `kizil-gece` (`production`) servisinin ABD (`iad`) bölgesinden Avrupa (Hollanda/Amsterdam, tek replika) bölgesine taşınması, `sleepApplication: false`, `ON_FAILURE` yeniden başlatma ve `/health` ayarlarının sabitlenmesi.
+  - [x] Canlı dağıtım (`SUCCESS`), konteyner sağlık logları ve `https://kizil-gece-production.up.railway.app/health` HTTPS uçtan uca erişim kontrolünün doğrulanması.
+
 - [x] **15. Railway Railpack Node.js Sağlayıcı Düzeltmesi (`fix/railway-node-provider`):**
   - [x] Kök dizindeki eski `pom.xml` dosyası yüzünden Railway Railpack'in Java imajı üretip `node: command not found` hatası vermesini önlemek için kök dizine `railpack.json` (`"provider": "node"`, Node 22) eklenmesi, test ve PR CI doğrulaması.
 

@@ -229,6 +229,15 @@ function testAppAndServerStaticConsistency() {
     assert(fs.existsSync(path.join(ROOT, 'public', asset)), `public/${asset} missing`);
   }
 
+  // Verify homepage version badge matches package.json and unread chat badge logic exists
+  const pkg = require('../package.json');
+  const uiJs = fs.readFileSync(path.join(ROOT, 'public', 'ui.js'), 'utf8');
+  assert(uiJs.includes(`APP_VERSION = 'v${pkg.version}'`), `ui.js APP_VERSION must match v${pkg.version}`);
+  assert(uiJs.includes('id="app-version"'), 'ui.js missing #app-version on homepage');
+  assert(uiJs.includes('class="chat-badge"'), 'ui.js missing .chat-badge unread indicator');
+  assert(uiJs.includes('unreadChatCount'), 'ui.js missing unreadChatCount logic');
+  assert(uiJs.includes("app.lastPaint = ''"), 'ui.js markChatRead must clear app.lastPaint');
+
   // Verify demo.html exists and includes the key cards
   const demoHtml = fs.readFileSync(path.join(ROOT, 'public', 'demo.html'), 'utf8');
   assert(demoHtml.includes('spy_announce'), 'demo.html missing spy_announce');

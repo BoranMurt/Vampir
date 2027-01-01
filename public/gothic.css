@@ -430,6 +430,71 @@ footer:has(> .row + .row) {
   color: #b5b0b2;
   font-size: 12px;
 }
+.index > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.app-version {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid #c9a87c36;
+  background: #0b0c158c;
+  color: #d7c3a6bd;
+  font-size: 0.92em;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+[data-a='chat'].has-unread {
+  color: #fff2dc;
+}
+[data-a='chat'].has-unread svg {
+  color: #ff9a9a;
+}
+.tabs button span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.chat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d92d47, #9e142d);
+  border: 1px solid #ffb598d8;
+  color: #fff7ec;
+  font: 800 11px/1 Text;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 10px #dc264580;
+  animation:
+    chatBadgePop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both,
+    chatBadgePulse 2.4s ease-in-out 0.35s infinite;
+}
+@keyframes chatBadgePop {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes chatBadgePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 8px #dc264566;
+  }
+  50% {
+    box-shadow: 0 0 14px #ff4b64c0;
+  }
+}
 .intro {
   text-align: center;
   padding: clamp(22px, 6vh, 70px) 0 22px;
@@ -2715,6 +2780,12 @@ footer:has(.confirmation) {
   .board-list + footer .text svg {
     display: none;
   }
+  .board-list + footer .chat-badge {
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
+    padding: 0 4px;
+  }
   .board-list + footer .round-note {
     min-height: 30px;
   }
@@ -2880,6 +2951,13 @@ footer:has(.confirmation) {
   }
   .index {
     font-size: 15px;
+    gap: 10px;
+  }
+  .chat-badge {
+    min-width: 22px;
+    height: 22px;
+    font-size: 12px;
+    padding: 0 6px;
   }
 
   /* Setup, forms, rules & how-to-play */

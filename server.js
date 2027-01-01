@@ -8,6 +8,7 @@ const zlib = require('zlib');
 const crypto = require('crypto');
 const { SimpleWebSocketServer } = require('./lib/ws');
 const { VampirRoom, generateRoomCode, ROLE_DEFS, NIGHT_PHASES } = require('./lib/gameEngine');
+const { version: APP_VERSION } = require('./package.json');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const COMPRESSIBLE_EXTS = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt']);
@@ -36,6 +37,7 @@ function createVampirServer() {
 
   function getStats() {
     return {
+      version: APP_VERSION,
       uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
       rooms: rooms.size,
       clients: wss ? wss.clients.size : 0

@@ -4,6 +4,13 @@
 
 ## 📋 Yapılacaklar (Sıradaki Notlar)
 
+- [x] **18. Ana Sayfa Versiyon Numarası & Okunmamış Sohbet Sayacı (`feat/home-version-and-chat-unread-badge`):**
+  - [x] `package.json` sürümünü `1.1.0` olarak yükselt ve `/health` cevabına (`server.js`) `version` alanını ekle.
+  - [x] Ana sayfa alt bilgi satırına (`.index` içine `#app-version`) ufak, temaya uygun gotik `v1.1.0` versiyon rozeti ekle (`public/ui.js`, `public/gothic.css`).
+  - [x] `public/ui.js` içindeki belirsiz `Sohbet •` göstergesini kaldırıp kimlik tabanlı (`seenChatKeys` + `sessionStorage`) okunmamış mesaj sayısı sayacı (`.chat-badge`, `99+` sınırı) ve `.has-unread` vurgusu ekle; lobi, oyun ekranları, oyun sonu ve `Köy defteri` içindeki `Sohbet` sekmesinde göster.
+  - [x] Kendi mesajını saymama, odaya yeni katılımda geçmiş mesajları okunmuş sayma, yeni oyun başında sıfırlama, ölüm/oyun sonu gizli mesaj açılışında sahte artış yapmama, `returnToLobby`'de sohbet geçmişini koruma ve `app.lastPaint = ''` ile yeniden çizim kenar durumlarını doğrula.
+  - [x] `test/e2e.test.js`, `test/transitions-sync.test.js`, sözdizimi kontrolleri, 4 Node test paketi (`test:all`) ve Chrome CDP anasayfa/sohbet rozet testini çalıştırıp PR + yeşil CI ile kullanıcı onayına sun (`playwright-core` yerel ortamda kurulu olmadığından `board.cjs`/`roles.cjs` çalıştırılmadı; yerine gerçek headless Chrome CDP doğrulaması yapıldı).
+
 - [x] **17. Çıkarım Yapılamayan Yumuşak Rastgele Rol ve Oyuncu Dağılımı (`fix/soft-random-no-deduction`):**
   - [x] `_buildRoleDeck()` içindeki sert tekrarsız katman (`minTier`) kuralının kaldırılıp çıkarım yapılamayan yumuşak azalan ağırlıklı (`soft-diminishing weight`) rastgele çekilişe geçilmesi (her açık rol her çekilişte `> 0` olasılıklı kalır; 2 Doktor / 2 Vampir / 2 İspiyoncu olasılığı korunur ama 3'lü aşırı yığılmalar kırılır).
   - [x] `_assignDeckToPlayers()` ardışık oyun ağırlıklarının tek el üzerinden meta-game/çıkarım yapılamayacak doğal seviyeye (`1 el Kötü -> 0.75x`, `2 el üst üste -> 0.40x`, `3+ -> 0.18x`; aynı rol tekrarı `0.45x`) çekilmesi.
